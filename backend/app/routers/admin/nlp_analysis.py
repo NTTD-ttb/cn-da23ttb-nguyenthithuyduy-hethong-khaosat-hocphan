@@ -59,6 +59,37 @@ class TopicSentimentItem(BaseModel):
     details: list[SentimentStatItem]
 
 
+class AspectRatingItem(BaseModel):
+    topic_code: str
+    topic_name: str
+    average_score: float | None = None
+    score_count: int = 0
+    total_mentions: int = 0
+    positive_count: int = 0
+    neutral_count: int = 0
+    negative_count: int = 0
+    positive_percentage: float = 0.0
+    negative_percentage: float = 0.0
+
+
+class FacultyOption(BaseModel):
+    faculty_id: int
+    faculty_code: str
+    faculty_name: str
+
+
+class SectionOption(BaseModel):
+    section_id: int
+    section_code: str
+    course_id: int
+    course_code: str
+    course_name: str
+    lecturer_id: int
+    lecturer_name: str
+    faculty_id: int | None = None
+    faculty_name: str | None = None
+
+
 class CourseNlpSummary(BaseModel):
     course_id: int
     course_code: str
@@ -69,6 +100,8 @@ class CourseNlpSummary(BaseModel):
     negative_percentage: float
     teaching_comments: int
     teaching_negative_percentage: float
+    average_rating: float | None = None
+    respondent_count: int = 0
     sentiment_counts: dict[str, int]
     top_topics: list[TopicStatItem]
 
@@ -84,6 +117,27 @@ class CourseLecturerNlpSummary(BaseModel):
     negative_percentage: float
     teaching_comments: int
     teaching_negative_percentage: float
+    average_rating: float | None = None
+    respondent_count: int = 0
+    sentiment_counts: dict[str, int]
+    top_topics: list[TopicStatItem]
+
+
+class CourseSectionNlpSummary(BaseModel):
+    section_id: int
+    section_code: str
+    course_id: int
+    course_code: str
+    course_name: str
+    lecturer_id: int
+    lecturer_name: str
+    total_comments: int
+    analyzed_comments: int
+    negative_percentage: float
+    teaching_comments: int
+    teaching_negative_percentage: float
+    average_rating: float | None = None
+    respondent_count: int = 0
     sentiment_counts: dict[str, int]
     top_topics: list[TopicStatItem]
 
@@ -91,14 +145,24 @@ class CourseLecturerNlpSummary(BaseModel):
 class NlpAnalyticsResponse(BaseModel):
     campaign_id: int
     course_id: int | None
+    faculty_id: int | None = None
+    lecturer_id: int | None = None
+    section_id: int | None = None
     total_comments: int
     analyzed_comments: int
     pending_comments: int
+    average_rating: float | None = None
+    rating_count: int = 0
+    respondent_count: int = 0
     sentiment_details: list[SentimentStatItem]
     topic_details: list[TopicStatItem]
     topic_sentiments: list[TopicSentimentItem]
+    aspect_ratings: list[AspectRatingItem] = Field(default_factory=list)
     courses: list[CourseNlpSummary]
     course_lecturers: list[CourseLecturerNlpSummary]
+    course_sections: list[CourseSectionNlpSummary] = Field(default_factory=list)
+    faculties: list[FacultyOption] = Field(default_factory=list)
+    section_options: list[SectionOption] = Field(default_factory=list)
 
 
 class TopicConfidenceItem(BaseModel):
@@ -130,15 +194,25 @@ class FeedbackSearchResponse(BaseModel):
 @router.get(
     "/analytics",
     response_model=NlpAnalyticsResponse,
-    summary="Tổng hợp NLP theo đợt khảo sát và học phần",
+    summary="Tổng hợp NLP theo đợt khảo sát, khoa, học phần, giảng viên và lớp học phần",
 )
 def get_nlp_analytics(
     campaign_id: int = Query(..., ge=1, description="Đợt khảo sát"),
     course_id: int | None = Query(None, ge=1, description="Lọc theo học phần"),
+    faculty_id: int | None = Query(None, ge=1, description="Lọc theo khoa"),
+    lecturer_id: int | None = Query(None, ge=1, description="Lọc theo giảng viên"),
+    section_id: int | None = Query(None, ge=1, description="Lọc theo lớp học phần"),
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    return nlp_analytics_service.get_campaign_analytics(db, campaign_id, course_id)
+    return nlp_analytics_service.get_campaign_analytics(
+        db=db,
+        campaign_id=campaign_id,
+        course_id=course_id,
+        faculty_id=faculty_id,
+        lecturer_id=lecturer_id,
+        section_id=section_id,
+    )
 
 
 @router.get(
@@ -149,6 +223,9 @@ def get_nlp_analytics(
 def search_nlp_feedback(
     campaign_id: int = Query(..., ge=1, description="Đợt khảo sát"),
     course_id: int | None = Query(None, ge=1, description="Lọc theo học phần"),
+    faculty_id: int | None = Query(None, ge=1, description="Lọc theo khoa"),
+    lecturer_id: int | None = Query(None, ge=1, description="Lọc theo giảng viên"),
+    section_id: int | None = Query(None, ge=1, description="Lọc theo lớp học phần"),
     sentiment: str | None = Query(None, description="positive, neutral hoặc negative"),
     topic: str | None = Query(None, description="Mã chủ đề"),
     search: str | None = Query(None, max_length=300, description="Tìm trong nội dung nhận xét"),
@@ -161,6 +238,9 @@ def search_nlp_feedback(
         db=db,
         campaign_id=campaign_id,
         course_id=course_id,
+        faculty_id=faculty_id,
+        lecturer_id=lecturer_id,
+        section_id=section_id,
         sentiment=sentiment,
         topic=topic,
         search=search,
