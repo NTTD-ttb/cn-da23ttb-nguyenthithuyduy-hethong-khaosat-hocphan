@@ -142,7 +142,7 @@ const StudentLayout = () => {
     )?.label ?? 'Hệ thống khảo sát sinh viên';
 
   return (
-    <div className="min-h-screen bg-[#f6f8ff] text-slate-800">
+    <div className="min-h-screen bg-[#f4fbfd] text-slate-800">
       {/* HEADER TRÊN CÙNG */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6">
         {/* LOGO & MENU MOBILE */}
@@ -152,7 +152,7 @@ const StudentLayout = () => {
             aria-label={sidebarOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen((open) => !open)}
-            className="rounded-md p-2 text-[#08245f] hover:bg-slate-100 lg:hidden"
+            className="rounded-md p-2 text-[#0F6F8C] hover:bg-slate-100 lg:hidden"
           >
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -160,7 +160,7 @@ const StudentLayout = () => {
             <img src={logoImg} alt="Logo Trường Đại học Trà Vinh" className="h-9 w-9 object-contain" />
           </NavLink>
           <div className="hidden min-w-0 border-l border-slate-200 pl-3 sm:block">
-            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#08245f]">
+            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#0F6F8C]">
               Hệ thống khảo sát sinh viên
             </p>
             <p className="text-[11px] text-slate-500">Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh</p>
@@ -183,8 +183,8 @@ const StudentLayout = () => {
               }}
               className={`relative rounded-lg p-2 transition ${
                 notifOpen
-                  ? 'bg-blue-50 text-[#08245f]'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#08245f]'
+                  ? 'bg-[#E8F7FC] text-[#0F6F8C]'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F6F8C]'
               }`}
             >
               <Bell size={19} />
@@ -202,7 +202,7 @@ const StudentLayout = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">Thông báo</span>
                     {unreadCount > 0 && (
-                      <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#08245f]">
+                      <span className="text-[11px] font-bold text-[#0F6F8C]">
                         {unreadCount} mới
                       </span>
                     )}
@@ -210,7 +210,7 @@ const StudentLayout = () => {
                   <button
                     type="button"
                     onClick={fetchNotifications}
-                    className="text-[11px] text-blue-600 hover:underline font-medium"
+                    className="text-[11px] text-[#1E96BA] hover:underline font-medium"
                   >
                     Làm mới
                   </button>
@@ -241,7 +241,7 @@ const StudentLayout = () => {
                           className={`rounded-xl p-2.5 transition cursor-pointer ${
                             n.is_read
                               ? 'hover:bg-slate-50 opacity-80'
-                              : 'bg-blue-50/50 hover:bg-blue-50/80 font-medium'
+                              : 'bg-[#E8F7FC]/60 hover:bg-[#E8F7FC] font-medium'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -249,7 +249,7 @@ const StudentLayout = () => {
                               {n.title}
                             </p>
                             {!n.is_read && (
-                              <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600 mt-1" />
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-[#29AFD6] mt-1" />
                             )}
                           </div>
                           {n.content_notification && (
@@ -286,7 +286,7 @@ const StudentLayout = () => {
               }}
               className="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-50 cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e6edff] text-xs font-bold text-[#08245f]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8F7FC] text-xs font-bold text-[#0F6F8C]">
                 {getInitials(studentInfo.full_name)}
               </span>
               <span className="hidden text-left sm:block">
@@ -300,7 +300,7 @@ const StudentLayout = () => {
               <ChevronDown
                 size={14}
                 className={`hidden text-slate-400 transition-transform duration-200 sm:block ${
-                  profileOpen ? 'rotate-180 text-[#08245f]' : ''
+                  profileOpen ? 'rotate-180 text-[#0F6F8C]' : ''
                 }`}
               />
             </button>
@@ -327,7 +327,7 @@ const StudentLayout = () => {
                       setProfileOpen(false);
                       navigate('/student/profile');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#08245f] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#0F6F8C] transition font-medium"
                   >
                     <User size={15} className="text-slate-400" />
                     <span>Thông tin cá nhân</span>
@@ -340,7 +340,7 @@ const StudentLayout = () => {
                       setProfileOpen(false);
                       navigate('/student/profile');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#08245f] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#0F6F8C] transition font-medium"
                   >
                     <Key size={15} className="text-slate-400" />
                     <span>Đổi mật khẩu</span>
@@ -377,9 +377,9 @@ const StudentLayout = () => {
         />
       )}
 
-      {/* SIDEBAR BÊN TRÁI (#08245f) */}
+      {/* SIDEBAR BÊN TRÁI (#29AFD6) */}
       <aside
-        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#08245f] text-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#29AFD6] text-white transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -393,8 +393,8 @@ const StudentLayout = () => {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-xs font-medium transition ${
                   isActive
-                    ? 'border-lime-400 bg-white/10 text-white'
-                    : 'border-transparent text-blue-100 hover:bg-white/10 hover:text-white'
+                    ? 'border-white bg-white/20 text-white font-semibold'
+                    : 'border-transparent text-white/90 hover:bg-white/15 hover:text-white'
                 }`
               }
             >
@@ -407,7 +407,7 @@ const StudentLayout = () => {
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-3 border-t border-white/10 px-5 py-3.5 text-xs font-medium text-blue-100 transition hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-3 border-t border-white/20 px-5 py-3.5 text-xs font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
         >
           <LogOut size={16} />
           Đăng xuất
@@ -420,7 +420,7 @@ const StudentLayout = () => {
           <div className="mb-4 flex items-center gap-2 text-[11px] text-slate-500">
             <span>Trang chủ</span>
             <span aria-hidden="true">›</span>
-            <span className="font-medium text-[#08245f]">{currentPage}</span>
+            <span className="font-medium text-[#0F6F8C]">{currentPage}</span>
           </div>
           <Outlet />
         </div>
@@ -428,7 +428,7 @@ const StudentLayout = () => {
 
       {/* FOOTER */}
       <footer className="fixed inset-x-0 bottom-0 z-10 flex min-h-10 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2 text-[10px] text-slate-600 lg:pl-64">
-        <span className="font-medium text-[#08245f]">
+        <span className="font-medium text-[#0F6F8C]">
           © Hệ thống khảo sát sinh viên | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
         </span>
         <div className="hidden items-center gap-3 sm:flex">

@@ -216,7 +216,7 @@ export default function StudentHomePage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Xin chào, {studentInfo.full_name}{' '}
-            <span className="inline-block animate-bounce">👋</span>
+           
           </h1>
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">
             Chào mừng bạn quay trở lại. Hãy dành chút thời gian đánh giá các học phần để nâng cao chất lượng giảng dạy và hoàn tất quyền lợi sinh viên.
@@ -224,12 +224,12 @@ export default function StudentHomePage() {
         </div>
 
         {/* COMBOBOX TẤT CẢ CÁC HỌC KỲ TỰ ĐỘNG CHỌN THEO THỜI GIAN HIỆN TẠI */}
-        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-blue-200/80 bg-blue-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
+        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#B8E6F4] bg-[#E8F7FC]/80 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <select
             value={selectedTermId}
             onChange={(e) => setSelectedTermId(e.target.value)}
-            className="cursor-pointer bg-transparent text-xs font-bold text-[#08245f] outline-none"
+            className="cursor-pointer bg-transparent text-xs font-bold text-[#0F6F8C] outline-none"
           >
             {terms.length > 0 ? (
               terms.map((t) => (
@@ -252,7 +252,7 @@ export default function StudentHomePage() {
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Khảo sát đang mở</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
               <FileText size={20} />
             </div>
           </div>
@@ -309,7 +309,7 @@ export default function StudentHomePage() {
             <span className="text-3xl font-extrabold text-slate-900">{stats.urgent}</span>
           </div>
           <div className="mt-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/60 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               <span>Hạn chót học kỳ</span>
               <span className="text-amber-600 font-semibold">• Theo dõi tiến độ</span>
@@ -433,7 +433,7 @@ export default function StudentHomePage() {
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-[#08245f]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8F7FC] text-[#0F6F8C]">
                   <Bell size={16} />
                 </span>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -450,7 +450,7 @@ export default function StudentHomePage() {
                 notifications.slice(0, 3).map((notif) => (
                   <div
                     key={notif.notification_id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-blue-200 hover:bg-blue-50/30"
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#B8E6F4] hover:bg-[#E8F7FC]/40"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-xs font-bold text-slate-900 leading-snug">
@@ -470,7 +470,7 @@ export default function StudentHomePage() {
                       <button
                         type="button"
                         onClick={() => navigate('/student/support')}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-[#08245f] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6F8C] hover:text-[#1E96BA] hover:underline"
                       >
                         <span>Xem chi tiết</span>
                         <ChevronRight size={13} />
@@ -488,10 +488,10 @@ export default function StudentHomePage() {
         </div>
 
         {/* CỘT PHẢI (5 PHẦN): CẨM NANG & HƯỚNG DẪN KHẢO SÁT */}
-        <div className="flex flex-col justify-between rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/40 p-5 shadow-xs lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#B8E6F4] bg-gradient-to-br from-[#E8F7FC]/80 via-white to-cyan-50/40 p-5 shadow-xs lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 border-b border-blue-100 pb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#08245f] text-white">
+            <div className="flex items-center gap-2 border-b border-[#B8E6F4]/70 pb-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#29AFD6] text-white">
                 <Compass size={16} />
               </span>
               <h2 className="text-sm font-bold text-slate-900">
@@ -504,9 +504,9 @@ export default function StudentHomePage() {
                 Khảo sát ý kiến sinh viên là hoạt động thường niên nhằm nâng cao chất lượng giảng dạy và dịch vụ đào tạo tại <strong>Đại học Trà Vinh</strong>.
               </p>
 
-              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-blue-100/70">
+              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#B8E6F4]/60">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-[#08245f]">
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E8F7FC] text-[10px] font-bold text-[#0F6F8C]">
                     1
                   </span>
                   <p className="text-[11px] leading-snug">
@@ -535,11 +535,11 @@ export default function StudentHomePage() {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-blue-100">
+          <div className="mt-4 pt-3 border-t border-[#B8E6F4]/70">
             <button
               type="button"
               onClick={() => setShowGuideModal(true)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#08245f] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#0b3387] transition"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#29AFD6] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#1E96BA] transition"
             >
               <span>Xem hướng dẫn chi tiết</span>
               <ArrowRight size={13} />
@@ -552,7 +552,7 @@ export default function StudentHomePage() {
       <div className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-5 w-1.5 rounded-full bg-[#08245f]" />
+            <span className="h-5 w-1.5 rounded-full bg-[#29AFD6]" />
             <h2 className="text-base font-bold text-slate-900">Khảo sát gần đây</h2>
           </div>
 
@@ -562,7 +562,7 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('all')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'all'
-                  ? 'bg-white text-[#08245f] shadow-2xs font-semibold'
+                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
                   : 'hover:text-slate-900'
               }`}
             >
@@ -573,7 +573,7 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('completed')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'completed'
-                  ? 'bg-white text-[#08245f] shadow-2xs font-semibold'
+                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
                   : 'hover:text-slate-900'
               }`}
             >
@@ -584,7 +584,7 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('expired')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'expired'
-                  ? 'bg-white text-[#08245f] shadow-2xs font-semibold'
+                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
                   : 'hover:text-slate-900'
               }`}
             >
@@ -616,7 +616,7 @@ export default function StudentHomePage() {
                     {item.end_date ? formatDate(item.end_date) : 'Đã nộp thành công'}
                   </td>
                   <td className="px-5 py-3.5 text-center">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                       Đã hoàn thành
                     </span>
@@ -625,7 +625,7 @@ export default function StudentHomePage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/student/surveys/${item.assignment_id}`)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#08245f]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#0F6F8C]"
                     >
                       <Eye size={13} />
                       <span>Xem lại phiếu</span>
@@ -681,7 +681,7 @@ export default function StudentHomePage() {
           <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#08245f]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
                   <BookOpen size={18} />
                 </div>
                 <div>
@@ -725,7 +725,7 @@ export default function StudentHomePage() {
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="ml-auto rounded-xl bg-[#08245f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0b3387]"
+                className="ml-auto rounded-xl bg-[#29AFD6] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E96BA]"
               >
                 Đóng
               </button>

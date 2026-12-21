@@ -277,7 +277,7 @@ export default function SurveyDetailPage() {
 
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
         <div>
-          <span className="inline-block rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-700">
+          <span className="inline-block font-mono text-[11px] font-bold text-slate-500">
             MÃ LHP: {survey.section_code}
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
@@ -287,7 +287,7 @@ export default function SurveyDetailPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100/70 text-blue-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
               <User size={18} />
             </div>
             <div>
@@ -299,7 +299,7 @@ export default function SurveyDetailPage() {
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100/70 text-blue-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
               <Calendar size={18} />
             </div>
             <div>
@@ -343,7 +343,7 @@ export default function SurveyDetailPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#08245f] text-xs font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#29AFD6] text-xs font-bold text-white">
               {progress.total}
             </span>
             <h2 className="text-sm font-bold text-slate-900">Câu hỏi khảo sát</h2>
@@ -413,14 +413,14 @@ export default function SurveyDetailPage() {
                           onClick={() => updateAnswer(question.question_id, rating)}
                           className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-70 ${
                             selected
-                              ? 'border-[#08245f] bg-[#08245f] text-white shadow-sm'
+                              ? 'border-[#29AFD6] bg-[#29AFD6] text-white shadow-sm'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                           }`}
                         >
                           <span className="text-base font-bold">{rating}</span>
                           <span
                             className={`mt-1 text-[11px] leading-tight ${
-                              selected ? 'font-medium text-blue-100' : 'text-slate-500'
+                              selected ? 'font-medium text-white/90' : 'text-slate-500'
                             }`}
                           >
                             {option?.label || rating}
@@ -457,7 +457,7 @@ export default function SurveyDetailPage() {
                           }}
                           className={`flex items-center gap-3 rounded-xl border p-3 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-70 ${
                             selected
-                              ? 'border-blue-200 bg-blue-50/40 text-slate-900'
+                              ? 'border-[#B8E6F4] bg-[#E8F7FC]/60 text-slate-900'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                           }`}
                         >
@@ -466,7 +466,7 @@ export default function SurveyDetailPage() {
                               isSingleChoice ? 'rounded-full' : 'rounded'
                             } ${
                               selected
-                                ? 'border-[#08245f] bg-[#08245f] text-white'
+                                ? 'border-[#29AFD6] bg-[#29AFD6] text-white'
                                 : 'border-slate-300 bg-white'
                             }`}
                           >
@@ -494,7 +494,7 @@ export default function SurveyDetailPage() {
                       updateAnswer(question.question_id, event.target.value)
                     }
                     placeholder="Nhập ý kiến của bạn..."
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20 disabled:cursor-not-allowed disabled:opacity-70"
                   />
                 )}
 
@@ -544,7 +544,7 @@ export default function SurveyDetailPage() {
               type="button"
               onClick={() => setShowSubmitModal(true)}
               disabled={submitting || questions.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#08245f] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#0b3387] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#29AFD6] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#1E96BA] disabled:opacity-60"
             >
               <span>Gửi khảo sát</span>
               <Send size={13} />
@@ -556,7 +556,7 @@ export default function SurveyDetailPage() {
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#08245f]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F7FC] text-[#0F6F8C]">
               <Send size={24} />
             </div>
 
@@ -582,7 +582,7 @@ export default function SurveyDetailPage() {
                 type="button"
                 onClick={handleSubmitSurvey}
                 disabled={submitting}
-                className="rounded-xl bg-[#08245f] px-5 py-2 text-xs font-bold text-white hover:bg-[#0b3387] disabled:opacity-60"
+                className="rounded-xl bg-[#29AFD6] px-5 py-2 text-xs font-bold text-white hover:bg-[#1E96BA] disabled:opacity-60"
               >
                 {submitting ? 'Đang gửi...' : 'Xác nhận nộp'}
               </button>

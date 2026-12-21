@@ -49,7 +49,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#f8faff] text-slate-700">
+    <div className="min-h-screen flex flex-col justify-between bg-[#f4fbfd] text-slate-700">
       
       {/* 1. HEADER */}
       <header className="w-full bg-white border-b border-slate-100 py-3.5 px-4 sm:px-8 flex items-center justify-between shadow-xs">
@@ -73,14 +73,14 @@ const LoginPage = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 bg-emerald-50 px-2 py-1 rounded-full text-emerald-600 text-[11px] font-medium hidden sm:flex">
+          <div className="hidden sm:flex items-center gap-1.5 text-emerald-600 text-[11px] font-medium">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Hệ thống hoạt động</span>
           </div>
           <button 
             type="button"
             onClick={() => alert("Vui lòng liên hệ Phòng Đào tạo / CTSV hoặc hotline bên dưới để được hỗ trợ!")}
-            className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#002060] font-medium transition cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#0F6F8C] font-medium transition cursor-pointer"
           >
             <HelpCircle size={15} />
             <span className="hidden sm:inline">Hỗ trợ sinh viên</span>
@@ -116,7 +116,7 @@ const LoginPage = () => {
 
               {/* Tab/Badge Vai trò */}
               <div className="mt-5">
-                <div className="w-full py-2 px-3 rounded-lg bg-[#002060] text-white flex items-center justify-center gap-2 text-xs font-semibold shadow-xs">
+                <div className="w-full py-2 px-3 rounded-lg bg-[#29AFD6] text-white flex items-center justify-center gap-2 text-xs font-semibold shadow-xs">
                   <GraduationCap size={16} />
                   <span>Sinh viên</span>
                 </div>
@@ -147,7 +147,7 @@ const LoginPage = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Nhập email sinh viên hoặc MSSV"
-                      className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-slate-800 outline-none transition focus:border-[#002060] focus:ring-1 focus:ring-[#002060]"
+                      className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-slate-800 outline-none transition focus:border-[#29AFD6] focus:ring-1 focus:ring-[#29AFD6]"
                     />
                   </div>
                 </div>
@@ -161,7 +161,7 @@ const LoginPage = () => {
                     <button
                       type="button"
                       onClick={() => alert("Vui lòng liên hệ Admin qua email ctsv@tvu.edu.vn để được cấp lại mật khẩu.")}
-                      className="text-[11px] text-slate-500 hover:text-[#002060] transition cursor-pointer"
+                      className="text-[11px] text-slate-500 hover:text-[#0F6F8C] transition cursor-pointer"
                     >
                       Quên mật khẩu?
                     </button>
@@ -176,7 +176,7 @@ const LoginPage = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Nhập mật khẩu"
-                      className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-slate-800 outline-none transition focus:border-[#002060] focus:ring-1 focus:ring-[#002060]"
+                      className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-slate-800 outline-none transition focus:border-[#29AFD6] focus:ring-1 focus:ring-[#29AFD6]"
                     />
                     <button
                       type="button"
@@ -195,18 +195,18 @@ const LoginPage = () => {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-[#002060] focus:ring-[#002060] cursor-pointer"
+                    className="h-3.5 w-3.5 rounded border-slate-300 accent-[#29AFD6] text-[#29AFD6] focus:ring-[#29AFD6] cursor-pointer"
                   />
                   <label htmlFor="remember_me" className="ml-2 block text-xs text-slate-600 cursor-pointer select-none">
                     Ghi nhớ đăng nhập trên thiết bị này
                   </label>
                 </div>
 
-                {/* Nút Đăng nhập với mã màu #002060 */}
+                {/* Nút Đăng nhập với mã màu #29AFD6 */}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full mt-2 py-2.5 px-4 rounded-lg bg-[#002060] hover:bg-[#001848] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-950/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
+                  className="w-full mt-2 py-2.5 px-4 rounded-lg bg-[#29AFD6] hover:bg-[#1E96BA] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-cyan-500/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
                 >
                   <LogIn size={16} />
                   <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập'}</span>
@@ -243,7 +243,7 @@ const LoginPage = () => {
           <span className="flex items-center gap-1 hover:text-slate-700">
             <Phone size={13} className="text-slate-400" /> (0123) 0456 789
           </span>
-          <a href="#privacy" className="hover:text-[#002060] transition">
+          <a href="#privacy" className="hover:text-[#0F6F8C] transition">
             Chính sách bảo mật
           </a>
         </div>

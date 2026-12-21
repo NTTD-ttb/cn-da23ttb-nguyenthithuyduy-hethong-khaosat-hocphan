@@ -187,7 +187,7 @@ export default function SurveyListPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Nhập tên môn học, mã học phần hoặc giảng viên..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20"
             />
             {searchTerm && (
               <button
@@ -205,7 +205,7 @@ export default function SurveyListPage() {
             <select
               value={selectedTerm}
               onChange={(e) => setSelectedTerm(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20"
             >
               <option value="all">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -221,7 +221,7 @@ export default function SurveyListPage() {
             <select
               value={selectedStatusDropdown}
               onChange={(e) => setSelectedStatusDropdown(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="not_started">Chưa thực hiện</option>
@@ -259,7 +259,7 @@ export default function SurveyListPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-[#08245f] text-white shadow-xs'
+                    ? 'bg-[#29AFD6] text-white shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
                 }`}
               >
@@ -302,7 +302,7 @@ export default function SurveyListPage() {
                   <tr key={item.assignment_id} className="transition hover:bg-slate-50/80">
                     {/* Mã LHP */}
                     <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] font-semibold text-slate-800">
+                      <span className="font-mono text-[11px] font-semibold text-slate-800">
                         {item.section_code}
                       </span>
                     </td>
@@ -318,7 +318,7 @@ export default function SurveyListPage() {
                     {/* Giảng viên phụ trách có avatar tròn */}
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-[10px] text-blue-700">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E8F7FC] font-bold text-[10px] text-[#0F6F8C]">
                           {item.lecturer_initials}
                         </span>
                         <span className="font-medium text-slate-800">{item.lecturer_name}</span>
@@ -353,20 +353,20 @@ export default function SurveyListPage() {
                     {/* Trạng thái */}
                     <td className="px-5 py-4 whitespace-nowrap text-center">
                       {isNotStarted && (
-                        <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-600">
+                        <span className="inline-flex items-center text-[11px] font-medium text-slate-600">
                           Chưa thực hiện
                         </span>
                       )}
 
                       {isInProgress && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/60 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
                           <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                           Đang làm dở
                         </span>
                       )}
 
                       {isCompleted && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/60 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                           <CheckCircle2 size={12} className="text-emerald-600" />
                           Đã hoàn thành
                         </span>
@@ -379,7 +379,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(`/student/surveys/${item.assignment_id}`)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#08245f] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#0b3387]"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#29AFD6] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1E96BA]"
                         >
                           <span>Bắt đầu</span>
                           <ArrowRight size={13} />
@@ -390,7 +390,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(`/student/surveys/${item.assignment_id}`)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#08245f] shadow-2xs transition hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8E6F4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F6F8C] shadow-2xs transition hover:bg-[#E8F7FC]/60"
                         >
                           <Edit3 size={13} />
                           <span>Tiếp tục</span>
@@ -401,7 +401,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(`/student/surveys/${item.assignment_id}`)}
-                          className="text-xs font-semibold text-slate-500 hover:text-[#08245f] transition"
+                          className="text-xs font-semibold text-slate-500 hover:text-[#0F6F8C] transition"
                         >
                           Xem lại phiếu
                         </button>
@@ -462,7 +462,7 @@ export default function SurveyListPage() {
             </button>
             <button
               type="button"
-              className="rounded-lg bg-[#08245f] px-3 py-1 font-bold text-white shadow-2xs"
+              className="rounded-lg bg-[#29AFD6] px-3 py-1 font-bold text-white shadow-2xs"
             >
               1
             </button>
