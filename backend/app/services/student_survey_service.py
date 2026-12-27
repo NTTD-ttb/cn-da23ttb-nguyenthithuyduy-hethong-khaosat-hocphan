@@ -1,268 +1,324 @@
-"""Nghiệp vụ Làm khảo sát của Sinh viên — Tầng Service."""
+"""Nghiệp vụ Làm khảo sát của Sinh viên (CSDL mới db_khaosathocphan)."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy import and_
+from sqlalchemy.orm import Session, aliased
 
-from app.models.survey import (
-    SurveyAssignment,
-    SurveyCampaign,
-    SurveyTemplate,
-    SurveyQuestion,
-    SurveyResponse,
-    SurveyAnswer,
+from app.models.v2 import (
+    CauHoi,
+    CauTraLoi,
+    DangKyHocPhan,
+    DotKhaoSat,
+    HocKy,
+    HocPhan,
+    Khoa,
+    NguoiDung,
+    PhanHoi,
 )
-from app.models.import_batch import CourseEnrollment
-from app.models.course import CourseSection, Course
-from app.models.lecturer import Lecturer
-from app.models.academic_term import AcademicTerm
 from app.schemas.student_survey import (
-    StudentSurveyListItem,
-    StudentSurveyDetailResponse,
-    QuestionForStudent,
     CurrentAnswer,
+    QuestionForStudent,
+    StudentSurveyDetailResponse,
+    StudentSurveyListItem,
     StudentSurveySubmitRequest,
     SurveySubmitSuccessResponse,
 )
 
 
+def _compute_survey_status(dot: DotKhaoSat, phanhoi: PhanHoi | None, now: datetime) -> str:
+    if phanhoi and phanhoi.trangthaiphieu == "da_gui":
+        return "da_hoan_thanh"
+    if dot.trangthai == "dadong" or (dot.tgketthuc and now > dot.tgketthuc):
+        return "da_het_han"
+    if phanhoi and phanhoi.trangthaiphieu == "nhap":
+        return "dang_lam"
+    return "chua_lam"
+
+
+def get_student_terms(db: Session) -> list[dict]:
+    """Lấy danh sách học kỳ sắp xếp mới nhất trước."""
+    terms = db.query(HocKy).order_by(HocKy.ngaybatdau.desc()).all()
+    return [
+        {
+            "mahocky": t.mahocky,
+            "tenhocky": t.tenhocky,
+            "namhoc": t.namhoc,
+            "loaihk": t.loaihk,
+            "ngaybatdau": t.ngaybatdau.isoformat() if t.ngaybatdau else None,
+            "ngayketthuc": t.ngayketthuc.isoformat() if t.ngayketthuc else None,
+        }
+        for t in terms
+    ]
+
+
 def get_student_surveys(
     db: Session,
-    student_id: int,
-    status_filter: str | None = None,
+    masv: str,
+    trangthai_filter: str | None = None,
 ) -> list[StudentSurveyListItem]:
-    """Lấy danh sách các môn học mà sinh viên được phân công khảo sát."""
-    query = (
-        db.query(
-            SurveyAssignment,
-            SurveyCampaign,
-            Course,
-            CourseSection,
-            Lecturer,
-            AcademicTerm,
+    """Lấy danh sách khảo sát học phần sinh viên cần thực hiện hoặc đã hoàn thành."""
+    GiangVien = aliased(NguoiDung)
+    now = datetime.now()
+
+    rows = (
+        db.query(DotKhaoSat, HocPhan, Khoa, HocKy, GiangVien, PhanHoi)
+        .select_from(DangKyHocPhan)
+        .join(HocPhan, DangKyHocPhan.mahocphan == HocPhan.mahocphan)
+        .join(Khoa, HocPhan.makhoa == Khoa.makhoa)
+        .join(HocKy, HocPhan.mahocky == HocKy.mahocky)
+        .join(GiangVien, HocPhan.magiangvien == GiangVien.manguoidung)
+        .join(
+            DotKhaoSat,
+            and_(
+                DotKhaoSat.mahocky == HocPhan.mahocky,
+                DotKhaoSat.trangthai.in_(["dangmo", "dadong"]),
+            ),
         )
-        .join(CourseEnrollment, SurveyAssignment.enrollment_id == CourseEnrollment.enrollment_id)
-        .join(SurveyCampaign, SurveyAssignment.campaign_id == SurveyCampaign.campaign_id)
-        .join(CourseSection, CourseEnrollment.section_id == CourseSection.section_id)
-        .join(Course, CourseSection.course_id == Course.course_id)
-        .join(Lecturer, CourseSection.lecturer_id == Lecturer.lecturer_id)
-        .join(AcademicTerm, CourseSection.term_id == AcademicTerm.term_id)
-        .filter(CourseEnrollment.student_id == student_id)
-        .filter(SurveyCampaign.status == "open")  # Chỉ lấy đợt đang mở
+        .outerjoin(
+            PhanHoi,
+            and_(
+                PhanHoi.masv == masv,
+                PhanHoi.mahocphan == HocPhan.mahocphan,
+                PhanHoi.madotks == DotKhaoSat.madotks,
+            ),
+        )
+        .filter(DangKyHocPhan.masv == masv)
+        .order_by(DotKhaoSat.tgketthuc.desc(), HocPhan.tenhocphan.asc())
+        .all()
     )
 
-    if status_filter:
-        query = query.filter(SurveyAssignment.status_survey_assignment == status_filter)
-
-    results = query.all()
     items: list[StudentSurveyListItem] = []
-    for row in results:
-        assignment, campaign, course, section, lecturer, term = row
+    for dot, hp, khoa, hk, gv, ph in rows:
+        st = _compute_survey_status(dot, ph, now)
+        if trangthai_filter and st != trangthai_filter:
+            continue
         items.append(
             StudentSurveyListItem(
-                assignment_id=assignment.assignment_id,
-                campaign_id=campaign.campaign_id,
-                campaign_name=campaign.campaign_name,
-                course_code=course.course_code,
-                course_name=course.course_name,
-                section_code=section.section_code,
-                lecturer_name=lecturer.full_name,
-                term_name=term.term_name,
-                academic_year=term.academic_year,
-                status=assignment.status_survey_assignment,
-                end_date=campaign.end_survey_campaigns,
+                madotks=dot.madotks,
+                tendotks=dot.tendotks,
+                mahocphan=hp.mahocphan,
+                tenhocphan=hp.tenhocphan,
+                mota=hp.mota,
+                tenkhoa=khoa.tenkhoa,
+                tengiangvien=gv.tennguoidung,
+                mahocky=hk.mahocky,
+                tenhocky=hk.tenhocky,
+                namhoc=hk.namhoc,
+                trangthai=st,
+                tgbatdau=dot.tgbatdau,
+                tgketthuc=dot.tgketthuc,
+                thoigiangui=ph.thoigiangui if ph else None,
             )
         )
     return items
 
 
-def _get_assignment_and_verify_owner(
-    db: Session, assignment_id: int, student_id: int
-) -> tuple[SurveyAssignment, CourseSection, Course, Lecturer, AcademicTerm, SurveyCampaign]:
-    """Kiểm tra tính hợp lệ và quyền sở hữu lượt khảo sát."""
-    data = (
-        db.query(
-            SurveyAssignment,
-            CourseSection,
-            Course,
-            Lecturer,
-            AcademicTerm,
-            SurveyCampaign,
+def _verify_student_survey_access(
+    db: Session,
+    madotks: int,
+    mahocphan: str,
+    masv: str,
+) -> tuple[DotKhaoSat, HocPhan, Khoa, HocKy, NguoiDung, PhanHoi | None]:
+    GiangVien = aliased(NguoiDung)
+    row = (
+        db.query(DotKhaoSat, HocPhan, Khoa, HocKy, GiangVien, PhanHoi)
+        .select_from(DangKyHocPhan)
+        .join(HocPhan, DangKyHocPhan.mahocphan == HocPhan.mahocphan)
+        .join(Khoa, HocPhan.makhoa == Khoa.makhoa)
+        .join(HocKy, HocPhan.mahocky == HocKy.mahocky)
+        .join(GiangVien, HocPhan.magiangvien == GiangVien.manguoidung)
+        .join(DotKhaoSat, DotKhaoSat.mahocky == HocPhan.mahocky)
+        .outerjoin(
+            PhanHoi,
+            and_(
+                PhanHoi.masv == masv,
+                PhanHoi.mahocphan == HocPhan.mahocphan,
+                PhanHoi.madotks == DotKhaoSat.madotks,
+            ),
         )
-        .join(CourseEnrollment, SurveyAssignment.enrollment_id == CourseEnrollment.enrollment_id)
-        .join(CourseSection, CourseEnrollment.section_id == CourseSection.section_id)
-        .join(Course, CourseSection.course_id == Course.course_id)
-        .join(Lecturer, CourseSection.lecturer_id == Lecturer.lecturer_id)
-        .join(AcademicTerm, CourseSection.term_id == AcademicTerm.term_id)
-        .join(SurveyCampaign, SurveyAssignment.campaign_id == SurveyCampaign.campaign_id)
-        .filter(SurveyAssignment.assignment_id == assignment_id)
-        .filter(CourseEnrollment.student_id == student_id)
+        .filter(
+            DangKyHocPhan.masv == masv,
+            HocPhan.mahocphan == mahocphan,
+            DotKhaoSat.madotks == madotks,
+        )
         .first()
     )
 
-    if not data:
+    if not row:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bạn không có quyền thực hiện bài khảo sát này hoặc khảo sát không tồn tại."
+            detail="Bạn không có quyền truy cập bài khảo sát này hoặc khảo sát không tồn tại.",
         )
 
-    assignment, section, course, lecturer, term, campaign = data
-
-    if campaign.status != "open":
+    dot, hp, khoa, hk, gv, ph = row
+    if dot.trangthai not in ("dangmo", "dadong"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Đợt khảo sát này hiện chưa mở hoặc đã kết thúc."
+            detail="Đợt khảo sát này hiện chưa mở.",
         )
 
-    return assignment, section, course, lecturer, term, campaign
+    return dot, hp, khoa, hk, gv, ph
 
 
 def get_survey_detail(
-    db: Session, assignment_id: int, student_id: int
+    db: Session,
+    madotks: int,
+    mahocphan: str,
+    masv: str,
 ) -> StudentSurveyDetailResponse:
-    """Lấy thông tin chi tiết bài khảo sát: các câu hỏi và câu trả lời cũ (nếu có)."""
-    assignment, section, course, lecturer, term, campaign = _get_assignment_and_verify_owner(
-        db, assignment_id, student_id
-    )
+    dot, hp, khoa, hk, gv, ph = _verify_student_survey_access(db, madotks, mahocphan, masv)
+    now = datetime.now()
+    st = _compute_survey_status(dot, ph, now)
 
-    # Lấy danh sách câu hỏi theo template
+    if dot.trangthai == "dadong" and st != "da_hoan_thanh":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Đợt khảo sát đã đóng, bạn không thể thực hiện bài khảo sát này.",
+        )
+
     questions = (
-        db.query(SurveyQuestion)
-        .filter(SurveyQuestion.template_id == campaign.template_id)
-        .order_by(SurveyQuestion.display_order.asc())
+        db.query(CauHoi)
+        .filter(CauHoi.maboch == dot.maboch)
+        .order_by(CauHoi.thutuch.asc(), CauHoi.macauhoi.asc())
         .all()
     )
 
-    question_items = [
-        QuestionForStudent(
-            question_id=q.question_id,
-            question_code=q.question_code,
-            question_text=q.question_text,
-            question_type=q.question_type,
-            is_required=q.is_required,
-            display_order=q.display_order,
-            options_json=q.options_json,
-            min_value=float(q.min_value) if q.min_value is not None else None,
-            max_value=float(q.max_value) if q.max_value is not None else None,
-        )
-        for q in questions
-    ]
-
-    # Lấy các câu trả lời đã lưu nháp trước đó (nếu có)
     saved_answers: list[CurrentAnswer] = []
-    response = db.query(SurveyResponse).filter(SurveyResponse.assignment_id == assignment_id).first()
-    if response:
-        answers = db.query(SurveyAnswer).filter(SurveyAnswer.response_id == response.response_id).all()
+    if ph:
+        ans_rows = db.query(CauTraLoi).filter(CauTraLoi.maphanhoi == ph.maphanhoi).all()
         saved_answers = [
             CurrentAnswer(
-                question_id=a.question_id,
-                answer_text=a.answer_text,
-                answer_number=float(a.answer_number) if a.answer_number is not None else None,
-                answer_json=a.answer_json,
+                macauhoi=a.macauhoi,
+                diem=a.diem,
+                noidungvanban=a.noidungvanban,
             )
-            for a in answers
+            for a in ans_rows
         ]
 
     return StudentSurveyDetailResponse(
-        assignment_id=assignment.assignment_id,
-        status=assignment.status_survey_assignment,
-        course_name=course.course_name,
-        course_code=course.course_code,
-        section_code=section.section_code,
-        lecturer_name=lecturer.full_name,
-        term_name=term.term_name,
-        academic_year=term.academic_year,
-        questions=question_items,
-        saved_answers=saved_answers,
+        madotks=dot.madotks,
+        tendotks=dot.tendotks,
+        mahocphan=hp.mahocphan,
+        tenhocphan=hp.tenhocphan,
+        tenkhoa=khoa.tenkhoa,
+        tengiangvien=gv.tennguoidung,
+        mahocky=hk.mahocky,
+        tenhocky=hk.tenhocky,
+        namhoc=hk.namhoc,
+        trangthai=st,
+        tgbatdau=dot.tgbatdau,
+        tgketthuc=dot.tgketthuc,
+        thoigiangui=ph.thoigiangui if ph else None,
+        cauhoi=[QuestionForStudent.model_validate(q) for q in questions],
+        cautraloi_daluu=saved_answers,
     )
 
 
 def save_or_submit_survey(
     db: Session,
-    assignment_id: int,
-    student_id: int,
+    madotks: int,
+    mahocphan: str,
+    masv: str,
     data: StudentSurveySubmitRequest,
     is_submit: bool = False,
 ) -> SurveySubmitSuccessResponse:
-    """Xử lý Lưu nháp (is_submit=False) hoặc Nộp bài chính thức (is_submit=True)."""
-    assignment, _, _, _, _, campaign = _get_assignment_and_verify_owner(db, assignment_id, student_id)
+    dot, _, _, _, _, ph = _verify_student_survey_access(db, madotks, mahocphan, masv)
+    now = datetime.now()
 
-    if assignment.status_survey_assignment == "completed":
+    if ph and ph.trangthaiphieu == "da_gui":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Bạn đã hoàn thành và nộp bài khảo sát này trước đó rồi, không thể sửa đổi."
+            detail="Bạn đã nộp bài khảo sát này trước đó, không thể sửa đổi.",
         )
 
-    # 1. Tìm hoặc tạo bản ghi SurveyResponse
-    response = db.query(SurveyResponse).filter(SurveyResponse.assignment_id == assignment_id).first()
-    now = datetime.now(timezone.utc)
-
-    if not response:
-        response = SurveyResponse(
-            assignment_id=assignment_id,
-            response_status="draft",
-            started_survey_response=now,
-            last_saved_survey_response=now,
+    if dot.trangthai != "dangmo" or (dot.tgketthuc and now > dot.tgketthuc):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Đợt khảo sát này đã đóng hoặc hết thời hạn thực hiện.",
         )
-        db.add(response)
+
+    # Lấy danh sách câu hỏi thuộc bộ câu hỏi của đợt khảo sát
+    all_questions = db.query(CauHoi).filter(CauHoi.maboch == dot.maboch).all()
+    question_map = {q.macauhoi: q for q in all_questions}
+
+    # Kiểm tra câu hỏi bắt buộc khi nộp bài chính thức
+    if is_submit:
+        answer_map = {item.macauhoi: item for item in data.cautraloi}
+        for q in all_questions:
+            if not q.batbuoc:
+                continue
+            ans = answer_map.get(q.macauhoi)
+            if q.loaich in ("dongy", "thoiluong"):
+                if not ans or ans.diem is None or not (1 <= ans.diem <= 5):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Câu hỏi bắt buộc '{q.kyhieuch}' chưa được chọn điểm đánh giá.",
+                    )
+            elif q.loaich == "tuluan":
+                if not ans or not ans.noidungvanban or not ans.noidungvanban.strip():
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Câu hỏi bắt buộc '{q.kyhieuch}' chưa được nhập nội dung.",
+                    )
+
+    # Upsert bản ghi PhanHoi
+    if not ph:
+        ph = PhanHoi(
+            masv=masv,
+            mahocphan=mahocphan,
+            madotks=madotks,
+            trangthaiphieu="da_gui" if is_submit else "nhap",
+            thoigiangui=now if is_submit else None,
+            trangthaiphantich="chua_phan_tich",
+        )
+        db.add(ph)
         db.flush()
     else:
-        response.last_saved_survey_response = now
+        if is_submit:
+            ph.trangthaiphieu = "da_gui"
+            ph.thoigiangui = now
+            ph.trangthaiphantich = "chua_phan_tich"
+        else:
+            ph.trangthaiphieu = "nhap"
 
-    # 2. Nếu là NỘP BÀI (Submit): Kiểm tra các câu hỏi bắt buộc (is_required)
-    if is_submit:
-        required_questions = (
-            db.query(SurveyQuestion)
-            .filter(SurveyQuestion.template_id == campaign.template_id, SurveyQuestion.is_required == True)
-            .all()
-        )
-        answered_ids = {
-            ans.question_id for ans in data.answers 
-            if (ans.answer_text and ans.answer_text.strip()) or ans.answer_number is not None or ans.answer_json is not None
-        }
-        for rq in required_questions:
-            if rq.question_id not in answered_ids:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Câu hỏi bắt buộc '{rq.question_text}' chưa được trả lời."
-                )
+    # Upsert từng câu trả lời hợp lệ thuộc bộ câu hỏi
+    for item in data.cautraloi:
+        q = question_map.get(item.macauhoi)
+        if not q:
+            continue
+        diem_val = item.diem if q.loaich in ("dongy", "thoiluong") else None
+        text_val = item.noidungvanban.strip() if (q.loaich == "tuluan" and item.noidungvanban) else None
+        if text_val == "":
+            text_val = None
 
-    # 3. Lưu hoặc cập nhật câu trả lời vào survey_answers
-    for item in data.answers:
-        answer = (
-            db.query(SurveyAnswer)
-            .filter(SurveyAnswer.response_id == response.response_id, SurveyAnswer.question_id == item.question_id)
+        existing = (
+            db.query(CauTraLoi)
+            .filter(
+                CauTraLoi.maphanhoi == ph.maphanhoi,
+                CauTraLoi.macauhoi == item.macauhoi,
+            )
             .first()
         )
-        if not answer:
-            answer = SurveyAnswer(
-                response_id=response.response_id,
-                question_id=item.question_id,
-                answer_text=item.answer_text,
-                answer_number=item.answer_number,
-                answer_json=item.answer_json,
+        if not existing:
+            db.add(
+                CauTraLoi(
+                    maphanhoi=ph.maphanhoi,
+                    macauhoi=item.macauhoi,
+                    diem=diem_val,
+                    noidungvanban=text_val,
+                )
             )
-            db.add(answer)
         else:
-            answer.answer_text = item.answer_text
-            answer.answer_number = item.answer_number
-            answer.answer_json = item.answer_json
-
-    # 4. Cập nhật trạng thái
-    if is_submit:
-        response.response_status = "submitted"
-        response.submitted_survey_response = now
-        assignment.status_survey_assignment = "completed"
-        assignment.completed_survey_assignment = now
-        msg = "Nộp bài khảo sát thành công!"
-    else:
-        assignment.status_survey_assignment = "in_progress"
-        msg = "Lưu nháp thành công!"
+            existing.diem = diem_val
+            existing.noidungvanban = text_val
 
     db.commit()
 
     return SurveySubmitSuccessResponse(
-        assignment_id=assignment_id,
-        message=msg,
-        completed_at=now,
+        madotks=madotks,
+        mahocphan=mahocphan,
+        trangthai="da_hoan_thanh" if is_submit else "dang_lam",
+        message="Nộp bài khảo sát thành công!" if is_submit else "Đã lưu bản nháp thành công!",
+        thoigiangui=now if is_submit else None,
     )

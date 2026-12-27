@@ -1,15 +1,15 @@
-"""Router Quản lý Hồ sơ & Mật khẩu — Dành cho Sinh viên."""
+"""Router Quản lý Hồ sơ & Đổi mật khẩu — Dành cho Sinh viên (db_khaosathocphan)."""
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.dependencies.auth import require_student
-from app.models.user import User
+from app.dependencies.auth import require_sinhvien
+from app.models.v2 import NguoiDung
 from app.schemas.student_profile import (
+    StudentChangePassword,
     StudentProfileResponse,
     StudentProfileUpdate,
-    StudentChangePassword,
 )
 from app.services import student_profile_service
 
@@ -23,22 +23,22 @@ router = APIRouter(prefix="/student", tags=["Sinh viên - Hồ sơ cá nhân"])
 )
 def get_my_profile(
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    return student_profile_service.get_student_profile(db, current_user.user_id)
+    return student_profile_service.get_student_profile(db, current_user.manguoidung)
 
 
 @router.put(
     "/profile",
     response_model=StudentProfileResponse,
-    summary="Cập nhật thông tin cá nhân (SĐT, Địa chỉ, Avatar...)",
+    summary="Cập nhật SĐT hoặc ảnh đại diện",
 )
 def update_my_profile(
     body: StudentProfileUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    return student_profile_service.update_student_profile(db, current_user.user_id, body)
+    return student_profile_service.update_student_profile(db, current_user.manguoidung, body)
 
 
 @router.patch(
@@ -49,7 +49,7 @@ def update_my_profile(
 def change_password(
     body: StudentChangePassword,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    student_profile_service.change_student_password(db, current_user.user_id, body)
+    student_profile_service.change_student_password(db, current_user.manguoidung, body)
     return {"message": "Đổi mật khẩu thành công!"}

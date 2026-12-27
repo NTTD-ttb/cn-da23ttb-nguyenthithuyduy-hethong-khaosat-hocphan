@@ -1,14 +1,8 @@
 """
-FastAPI dependencies cho xác thực và phân quyền.
-
-Cách dùng trong router:
-    @router.get("/me")
-    def get_me(current_user: User = Depends(get_current_user)):
-        return current_user
-
-    @router.delete("/users/{id}")
-    def delete_user(admin: User = Depends(require_admin)):
-        ...
+FastAPI dependencies cho xác thực và phân quyền 3 vai trò:
+- sinhvien
+- giangvien
+- quantrivien
 """
 
 from fastapi import Depends, HTTPException, status
@@ -16,21 +10,17 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models.user import User
+from app.models.v2 import NguoiDung
 from app.utils.security import decode_access_token
 
-# HTTPBearer tự động đọc header "Authorization: Bearer <token>"
 bearer_scheme = HTTPBearer()
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
-) -> User:
-    """
-    Dependency: giải mã JWT, trả về User đang đăng nhập.
-    Raise 401 nếu token không hợp lệ hoặc user không tồn tại.
-    """
+) -> NguoiDung:
+    """Giải mã JWT và trả về NguoiDung đang đăng nhập."""
     token = credentials.credentials
     payload = decode_access_token(token)
 
@@ -41,44 +31,48 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_id: str | None = payload.get("sub")
-    if user_id is None:
+    manguoidung: str | None = payload.get("sub")
+    if not manguoidung:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token không chứa thông tin người dùng.",
         )
 
-    user = db.get(User, int(user_id))
+    user = db.get(NguoiDung, manguoidung)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Tài khoản không tồn tại.",
         )
 
+    if user.trangthai != "hoatdong":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
+        )
+
     return user
 
 
-def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """
-    Dependency: chỉ cho phép tài khoản có role = 'admin' tiếp tục.
-    Raise 403 nếu là sinh viên.
-    """
-    if current_user.role != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Chỉ quản trị viên mới có quyền thực hiện thao tác này.",
-        )
-    return current_user
+def require_roles(*allowed_roles: str):
+    """Tạo dependency kiểm tra quyền nằm trong danh sách allowed_roles."""
+
+    def _checker(current_user: NguoiDung = Depends(get_current_user)) -> NguoiDung:
+        if current_user.quyen not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bạn không có quyền thực hiện thao tác này.",
+            )
+        return current_user
+
+    return _checker
 
 
-def require_student(current_user: User = Depends(get_current_user)) -> User:
-    """
-    Dependency: chỉ cho phép tài khoản có role = 'student' tiếp tục.
-    Raise 403 nếu là admin.
-    """
-    if current_user.role != "student":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Chỉ sinh viên mới có quyền thực hiện thao tác này.",
-        )
-    return current_user
+require_sinhvien = require_roles("sinhvien")
+require_giangvien = require_roles("giangvien")
+require_quantrivien = require_roles("quantrivien")
+
+# Alias tương thích tên cũ
+require_student = require_sinhvien
+require_lecturer = require_giangvien
+require_admin = require_quantrivien

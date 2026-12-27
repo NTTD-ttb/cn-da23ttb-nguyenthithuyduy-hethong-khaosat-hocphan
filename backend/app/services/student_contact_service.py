@@ -1,44 +1,43 @@
-"""Nghiệp vụ Yêu cầu hỗ trợ của Sinh viên — Tầng Service."""
+"""Nghiệp vụ Yêu cầu hỗ trợ của Sinh viên (CSDL mới db_khaosathocphan)."""
 
 from sqlalchemy.orm import Session
 
-from app.models.contact import ContactRequest
+from app.models.v2 import YeuCauHoTro
 from app.schemas.student_contact import StudentContactCreate, StudentContactResponse
 
 
 def create_contact_request(
     db: Session,
-    user_id: int,
-    data: StudentContactCreate
+    masv: str,
+    data: StudentContactCreate,
 ) -> StudentContactResponse:
-    """Lưu yêu cầu hỗ trợ hoặc phản ánh từ sinh viên vào CSDL."""
-    contact = ContactRequest(
-        user_id=user_id,
-        request_type=data.request_type,
-        subject=data.subject,
-        content_contact_request=data.content_contact_request,
-        status_contact_request="pending",
+    """Lưu yêu cầu hỗ trợ mới từ sinh viên."""
+    yc = YeuCauHoTro(
+        masv=masv,
+        loaiyc=data.loaiyc.strip(),
+        tieudeyc=data.tieudeyc.strip(),
+        noidungyc=data.noidungyc.strip(),
+        trangthaixuly="cho_xu_ly",
     )
-    db.add(contact)
+    db.add(yc)
     db.commit()
-    db.refresh(contact)
-
-    return StudentContactResponse.model_validate(contact)
+    db.refresh(yc)
+    return StudentContactResponse.model_validate(yc)
 
 
 def get_my_contact_requests(
     db: Session,
-    user_id: int,
+    masv: str,
     skip: int = 0,
     limit: int = 50,
 ) -> list[StudentContactResponse]:
-    """Xem lại danh sách các yêu cầu hỗ trợ của chính sinh viên và xem phản hồi của Admin."""
-    requests = (
-        db.query(ContactRequest)
-        .filter(ContactRequest.user_id == user_id)
-        .order_by(ContactRequest.created_contact_request.desc())
+    """Lấy danh sách yêu cầu hỗ trợ do chính sinh viên gửi."""
+    rows = (
+        db.query(YeuCauHoTro)
+        .filter(YeuCauHoTro.masv == masv)
+        .order_by(YeuCauHoTro.thoidiemyc.desc())
         .offset(skip)
         .limit(limit)
         .all()
     )
-    return [StudentContactResponse.model_validate(r) for r in requests]
+    return [StudentContactResponse.model_validate(r) for r in rows]

@@ -1,29 +1,30 @@
 """
-Pydantic schemas cho xác thực:
-- LoginRequest:  dữ liệu người dùng gửi lên khi đăng nhập.
-- TokenResponse: dữ liệu server trả về sau khi đăng nhập thành công.
-- TokenPayload:  thông tin được giải mã từ JWT (dùng nội bộ).
+Pydantic schemas cho xác thực (3 nhóm người dùng: sinhvien, giangvien, quantrivien).
 """
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 
 class LoginRequest(BaseModel):
-    """Body của POST /auth/login."""
-    email: str        # Dùng str thay EmailStr để hỗ trợ cả mssv nếu cần sau này
+    """Body của POST /auth/login — hỗ trợ đăng nhập bằng email hoặc manguoidung."""
+
+    email: str
     password: str
 
 
 class TokenResponse(BaseModel):
-    """Response trả về sau khi login thành công."""
+    """Response trả về sau khi đăng nhập thành công."""
+
     access_token: str
     token_type: str = "bearer"
-    role: str           # "student" hoặc "admin" — giúp frontend biết redirect về đâu
-    must_change_password: bool  # Nếu True, frontend bắt đổi mật khẩu ngay
+    manguoidung: str
+    tennguoidung: str
+    quyen: str  # "sinhvien" | "giangvien" | "quantrivien"
 
 
 class TokenPayload(BaseModel):
     """Thông tin được giải mã từ JWT payload (dùng nội bộ)."""
-    sub: str    # user_id dưới dạng string
-    role: str
-    exp: int    # Unix timestamp hết hạn
+
+    sub: str  # manguoidung
+    quyen: str
+    exp: int

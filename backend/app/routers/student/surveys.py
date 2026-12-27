@@ -1,14 +1,14 @@
-"""Router Khảo sát học phần — Dành cho Sinh viên."""
+"""Router Khảo sát học phần — Dành cho Sinh viên (db_khaosathocphan)."""
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.dependencies.auth import require_student
-from app.models.user import User
+from app.dependencies.auth import require_sinhvien
+from app.models.v2 import NguoiDung
 from app.schemas.student_survey import (
-    StudentSurveyListItem,
     StudentSurveyDetailResponse,
+    StudentSurveyListItem,
     StudentSurveySubmitRequest,
     SurveySubmitSuccessResponse,
 )
@@ -20,84 +20,78 @@ router = APIRouter(prefix="/student/surveys", tags=["Sinh viên - Làm khảo s�
 @router.get(
     "/",
     response_model=list[StudentSurveyListItem],
-    summary="Danh sách các môn học cần khảo sát",
+    summary="Danh sách các học phần cần khảo sát",
 )
 def list_my_surveys(
-    status_filter: str | None = Query(
-        None, 
-        alias="status", 
-        description="Lọc theo trạng thái: 'not_started', 'in_progress', 'completed'"
+    trangthai: str | None = Query(
+        None,
+        description="Lọc theo trạng thái: 'chua_lam', 'dang_lam', 'da_hoan_thanh', 'da_het_han'",
     ),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    return student_survey_service.get_student_surveys(db, current_user.user_id, status_filter)
+    return student_survey_service.get_student_surveys(
+        db, current_user.manguoidung, trangthai
+    )
 
 
 @router.get(
     "/terms",
-    summary="Danh sách tất cả các học kỳ có trong hệ thống",
+    summary="Danh sách tất cả học kỳ",
 )
 def list_student_terms(
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    from app.models.academic_term import AcademicTerm
-    terms = db.query(AcademicTerm).order_by(AcademicTerm.start_date.desc().nullslast()).all()
-    return [
-        {
-            "term_id": t.term_id,
-            "term_code": t.term_code,
-            "term_name": t.term_name,
-            "academic_year": t.academic_year,
-            "start_date": t.start_date.isoformat() if t.start_date else None,
-            "end_date": t.end_date.isoformat() if t.end_date else None,
-        }
-        for t in terms
-    ]
+    return student_survey_service.get_student_terms(db)
 
 
 @router.get(
-    "/{assignment_id}",
+    "/{madotks}/{mahocphan}",
     response_model=StudentSurveyDetailResponse,
-    summary="Lấy chi tiết câu hỏi của một môn học (kèm câu trả lời đã lưu nháp nếu có)",
+    summary="Chi tiết câu hỏi khảo sát của một học phần trong đợt khảo sát",
 )
 def get_survey_detail(
-    assignment_id: int,
+    madotks: int,
+    mahocphan: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
-    return student_survey_service.get_survey_detail(db, assignment_id, current_user.user_id)
-
-
-@router.post(
-    "/{assignment_id}/save-draft",
-    response_model=SurveySubmitSuccessResponse,
-    summary="Lưu nháp câu trả lời khảo sát",
-)
-def save_draft(
-    assignment_id: int,
-    body: StudentSurveySubmitRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
-):
-    return student_survey_service.save_or_submit_survey(
-        db, assignment_id, current_user.user_id, body, is_submit=False
+    return student_survey_service.get_survey_detail(
+        db, madotks, mahocphan, current_user.manguoidung
     )
 
 
 @router.post(
-    "/{assignment_id}/submit",
+    "/{madotks}/{mahocphan}/save-draft",
     response_model=SurveySubmitSuccessResponse,
-    status_code=status.HTTP_200_OK,
-    summary="Nộp bài khảo sát chính thức (Khóa bài làm)",
+    summary="Lưu nháp câu trả lời khảo sát",
 )
-def submit_survey(
-    assignment_id: int,
+def save_draft(
+    madotks: int,
+    mahocphan: str,
     body: StudentSurveySubmitRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_student),
+    current_user: NguoiDung = Depends(require_sinhvien),
 ):
     return student_survey_service.save_or_submit_survey(
-        db, assignment_id, current_user.user_id, body, is_submit=True
+        db, madotks, mahocphan, current_user.manguoidung, body, is_submit=False
+    )
+
+
+@router.post(
+    "/{madotks}/{mahocphan}/submit",
+    response_model=SurveySubmitSuccessResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Nộp bài khảo sát chính thức (khóa phiếu)",
+)
+def submit_survey(
+    madotks: int,
+    mahocphan: str,
+    body: StudentSurveySubmitRequest,
+    db: Session = Depends(get_db),
+    current_user: NguoiDung = Depends(require_sinhvien),
+):
+    return student_survey_service.save_or_submit_survey(
+        db, madotks, mahocphan, current_user.manguoidung, body, is_submit=True
     )

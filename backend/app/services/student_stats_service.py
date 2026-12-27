@@ -1,79 +1,91 @@
-"""Nghiệp vụ Thống kê Khảo sát của Sinh viên — Tầng Service."""
+"""Nghiệp vụ Thống kê Khảo sát của Sinh viên (CSDL mới db_khaosathocphan)."""
 
 from pydantic import BaseModel
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
-from app.models.survey import SurveyAssignment, SurveyCampaign
-from app.models.import_batch import CourseEnrollment
-from app.models.academic_term import AcademicTerm
+from app.models.v2 import DangKyHocPhan, DotKhaoSat, HocKy, HocPhan, PhanHoi
 
 
 class TermSurveyStat(BaseModel):
-    term_id: int
-    term_name: str
-    academic_year: str
-    total_assigned: int
-    completed: int
-    pending: int
-    completion_rate: float
+    mahocky: str
+    tenhocky: str
+    namhoc: str
+    tong_duocgiao: int
+    dahoanthanh: int
+    chuahoanthanh: int
+    tyle_hoanthanh: float
 
 
 class StudentStatsSummaryResponse(BaseModel):
-    total_courses: int
-    total_completed: int
-    overall_rate: float
-    by_terms: list[TermSurveyStat]
+    tong_hocphan: int
+    tong_dahoanthanh: int
+    tyle_chung: float
+    theo_hocky: list[TermSurveyStat]
 
 
-def get_student_survey_stats(db: Session, student_id: int) -> StudentStatsSummaryResponse:
+def get_student_survey_stats(db: Session, masv: str) -> StudentStatsSummaryResponse:
     """Thống kê tiến độ khảo sát của sinh viên theo từng học kỳ."""
-    # Lấy toàn bộ phân công của sinh viên
-    enrollments = (
-        db.query(SurveyAssignment, AcademicTerm)
-        .join(CourseEnrollment, SurveyAssignment.enrollment_id == CourseEnrollment.enrollment_id)
-        .join(SurveyCampaign, SurveyAssignment.campaign_id == SurveyCampaign.campaign_id)
-        .join(AcademicTerm, SurveyCampaign.term_id == AcademicTerm.term_id)
-        .filter(CourseEnrollment.student_id == student_id)
+    rows = (
+        db.query(HocPhan.mahocphan, DotKhaoSat, HocKy, PhanHoi)
+        .select_from(DangKyHocPhan)
+        .join(HocPhan, DangKyHocPhan.mahocphan == HocPhan.mahocphan)
+        .join(HocKy, HocPhan.mahocky == HocKy.mahocky)
+        .join(
+            DotKhaoSat,
+            and_(
+                DotKhaoSat.mahocky == HocPhan.mahocky,
+                DotKhaoSat.trangthai.in_(["dangmo", "dadong"]),
+            ),
+        )
+        .outerjoin(
+            PhanHoi,
+            and_(
+                PhanHoi.masv == masv,
+                PhanHoi.mahocphan == HocPhan.mahocphan,
+                PhanHoi.madotks == DotKhaoSat.madotks,
+            ),
+        )
+        .filter(DangKyHocPhan.masv == masv)
+        .order_by(HocKy.ngaybatdau.desc())
         .all()
     )
 
-    terms_dict: dict[int, dict] = {}
-    total_all = len(enrollments)
+    terms_dict: dict[str, dict] = {}
+    total_all = len(rows)
     completed_all = 0
 
-    for assignment, term in enrollments:
-        if term.term_id not in terms_dict:
-            terms_dict[term.term_id] = {
-                "term_name": term.term_name,
-                "academic_year": term.academic_year,
+    for _, _, hk, ph in rows:
+        if hk.mahocky not in terms_dict:
+            terms_dict[hk.mahocky] = {
+                "tenhocky": hk.tenhocky,
+                "namhoc": hk.namhoc,
                 "total": 0,
                 "completed": 0,
             }
-        terms_dict[term.term_id]["total"] += 1
-        if assignment.status_survey_assignment == "completed":
-            terms_dict[term.term_id]["completed"] += 1
+        terms_dict[hk.mahocky]["total"] += 1
+        if ph and ph.trangthaiphieu == "da_gui":
+            terms_dict[hk.mahocky]["completed"] += 1
             completed_all += 1
 
-    by_terms: list[TermSurveyStat] = []
-    for term_id, val in terms_dict.items():
-        rate = round((val["completed"] / val["total"] * 100), 2) if val["total"] > 0 else 0.0
-        by_terms.append(
-            TermSurveyStat(
-                term_id=term_id,
-                term_name=val["term_name"],
-                academic_year=val["academic_year"],
-                total_assigned=val["total"],
-                completed=val["completed"],
-                pending=val["total"] - val["completed"],
-                completion_rate=rate,
-            )
+    theo_hocky = [
+        TermSurveyStat(
+            mahocky=mahocky,
+            tenhocky=val["tenhocky"],
+            namhoc=val["namhoc"],
+            tong_duocgiao=val["total"],
+            dahoanthanh=val["completed"],
+            chuahoanthanh=val["total"] - val["completed"],
+            tyle_hoanthanh=round(val["completed"] / val["total"] * 100, 2) if val["total"] else 0.0,
         )
+        for mahocky, val in terms_dict.items()
+    ]
 
-    overall_rate = round((completed_all / total_all * 100), 2) if total_all > 0 else 0.0
+    tyle_chung = round(completed_all / total_all * 100, 2) if total_all else 0.0
 
     return StudentStatsSummaryResponse(
-        total_courses=total_all,
-        total_completed=completed_all,
-        overall_rate=overall_rate,
-        by_terms=by_terms,
+        tong_hocphan=total_all,
+        tong_dahoanthanh=completed_all,
+        tyle_chung=tyle_chung,
+        theo_hocky=theo_hocky,
     )

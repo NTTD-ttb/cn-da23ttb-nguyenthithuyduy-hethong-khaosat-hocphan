@@ -3,27 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   BookOpen,
-  Calendar,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Compass,
-  Edit3,
   Eye,
   FileText,
-  Info,
-  Layers,
-  Lock,
-  MessageSquare,
-  ShieldCheck,
-  User,
-  Bell,
-  ExternalLink,
-  ChevronRight,
-  RotateCcw,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import axiosClient from '../../api/axiosClient';
 
 const GUIDE_DOCUMENT_URL =
@@ -31,56 +20,35 @@ const GUIDE_DOCUMENT_URL =
 
 const getGoogleDrivePreviewUrl = (url) => {
   if (!url) return '';
-
   const documentMatch = url.match(/docs\.google\.com\/document\/d\/([^/?]+)/);
-  if (documentMatch) {
-    return `https://docs.google.com/document/d/${documentMatch[1]}/preview`;
-  }
-
+  if (documentMatch) return `https://docs.google.com/document/d/${documentMatch[1]}/preview`;
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?]+)/);
-  if (fileMatch) {
-    return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
-  }
-
+  if (fileMatch) return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
   const idMatch = url.match(/[?&]id=([^&]+)/);
-  if (idMatch) {
-    return `https://drive.google.com/file/d/${idMatch[1]}/preview`;
-  }
-
+  if (idMatch) return `https://drive.google.com/file/d/${idMatch[1]}/preview`;
   return url;
 };
 
 export default function StudentHomePage() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [showGuideModal, setShowGuideModal] = useState(false);
   const guidePreviewUrl = getGoogleDrivePreviewUrl(GUIDE_DOCUMENT_URL);
 
-  // 1. Thông tin sinh viên đăng nhập
   const [studentInfo, setStudentInfo] = useState({
-    full_name: 'Sinh viên',
-    student_code: '',
+    tennguoidung: 'Sinh viên',
+    manguoidung: '',
   });
-
-  // 2. Danh sách học kỳ từ CSDL & Học kỳ đang chọn
   const [terms, setTerms] = useState([]);
   const [selectedTermId, setSelectedTermId] = useState('');
-
-  // 3. Danh sách khảo sát & Thông báo từ CSDL
   const [allSurveys, setAllSurveys] = useState([]);
   const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [recentTab, setRecentTab] = useState('all');
 
-  // Bộ lọc tab ở bảng khảo sát gần đây
-  const [recentTab, setRecentTab] = useState('all'); // 'all' | 'completed' | 'expired'
-
-  // Tải dữ liệu thật từ Backend
   useEffect(() => {
     fetchInitialData();
   }, []);
 
   const fetchInitialData = async () => {
-    setLoading(true);
     try {
       const [profileRes, surveysRes, termsRes, notifsRes] = await Promise.allSettled([
         axiosClient.get('/student/profile'),
@@ -89,48 +57,36 @@ export default function StudentHomePage() {
         axiosClient.get('/student/notifications?limit=5'),
       ]);
 
-      // Hồ sơ sinh viên
       if (profileRes.status === 'fulfilled' && profileRes.value) {
         const p = profileRes.value?.data !== undefined ? profileRes.value.data : profileRes.value;
-        if (p && (p.full_name || p.student_code)) {
+        if (p && (p.tennguoidung || p.manguoidung)) {
           setStudentInfo({
-            full_name: p.full_name || 'Sinh viên',
-            student_code: p.student_code || '',
+            tennguoidung: p.tennguoidung || 'Sinh viên',
+            manguoidung: p.manguoidung || '',
           });
         }
       }
 
-      // Danh sách học kỳ từ CSDL
-      let termList = [];
       if (termsRes.status === 'fulfilled' && termsRes.value) {
-        termList = Array.isArray(termsRes.value)
+        const termList = Array.isArray(termsRes.value)
           ? termsRes.value
           : Array.isArray(termsRes.value?.data)
           ? termsRes.value.data
           : [];
         setTerms(termList);
 
-        // Thuật toán xác định học kỳ mặc định dựa theo thời gian thực tế hiện tại
         const now = new Date();
         let defaultTerm = termList.find((t) => {
-          if (!t.start_date || !t.end_date) return false;
-          const start = new Date(t.start_date);
-          const end = new Date(t.end_date);
+          if (!t.ngaybatdau || !t.ngayketthuc) return false;
+          const start = new Date(t.ngaybatdau);
+          const end = new Date(t.ngayketthuc);
           end.setHours(23, 59, 59, 999);
           return now >= start && now <= end;
         });
-
-        // Nếu ngày hiện tại không rơi đúng khoảng nào, chọn học kỳ mới nhất
-        if (!defaultTerm && termList.length > 0) {
-          defaultTerm = termList[0];
-        }
-
-        if (defaultTerm) {
-          setSelectedTermId(String(defaultTerm.term_id));
-        }
+        if (!defaultTerm && termList.length > 0) defaultTerm = termList[0];
+        if (defaultTerm) setSelectedTermId(String(defaultTerm.mahocky));
       }
 
-      // Danh sách môn khảo sát
       if (surveysRes.status === 'fulfilled' && surveysRes.value) {
         const list = Array.isArray(surveysRes.value)
           ? surveysRes.value
@@ -140,7 +96,6 @@ export default function StudentHomePage() {
         setAllSurveys(list);
       }
 
-      // Danh sách thông báo
       if (notifsRes.status === 'fulfilled' && notifsRes.value) {
         const notifList = Array.isArray(notifsRes.value)
           ? notifsRes.value
@@ -151,53 +106,48 @@ export default function StudentHomePage() {
       }
     } catch (err) {
       console.error('Lỗi tải dữ liệu trang chủ:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
-  // Học kỳ đang chọn hiện tại
-  const currentSelectedTerm = useMemo(() => {
-    return terms.find((t) => String(t.term_id) === String(selectedTermId)) || terms[0] || null;
-  }, [terms, selectedTermId]);
+  const scopedSurveys = useMemo(() => {
+    if (!selectedTermId || selectedTermId === 'all') return allSurveys;
+    return allSurveys.filter((s) => String(s.mahocky) === String(selectedTermId));
+  }, [allSurveys, selectedTermId]);
 
-  // Phân loại môn chưa xong và môn đã hoàn thành
-  const pendingSurveys = useMemo(() => {
-    return allSurveys.filter((s) => s.status !== 'completed');
-  }, [allSurveys]);
+  const completedSurveys = useMemo(
+    () => scopedSurveys.filter((s) => s.trangthai === 'da_hoan_thanh'),
+    [scopedSurveys]
+  );
 
-  const recentSurveys = useMemo(() => {
-    return allSurveys.filter((s) => s.status === 'completed');
-  }, [allSurveys]);
+  const openSurveys = useMemo(
+    () => scopedSurveys.filter((s) => s.trangthai === 'chua_lam' || s.trangthai === 'dang_lam'),
+    [scopedSurveys]
+  );
 
-  // Thống kê số liệu thật
+  const expiredSurveys = useMemo(
+    () => scopedSurveys.filter((s) => s.trangthai === 'da_het_han'),
+    [scopedSurveys]
+  );
+
   const stats = useMemo(() => {
-    const total = allSurveys.length;
-    const completed = recentSurveys.length;
-    const open = pendingSurveys.length;
+    const total = scopedSurveys.length;
+    const completed = completedSurveys.length;
+    const open = openSurveys.length;
+    const expired = expiredSurveys.length;
     const rate = total > 0 ? Math.round((completed / total) * 1000) / 10 : 0;
-    return {
-      total,
-      completed,
-      open,
-      rate,
-      urgent: open > 0 ? 1 : 0,
-    };
-  }, [allSurveys, recentSurveys, pendingSurveys]);
+    return { total, completed, open, expired, rate };
+  }, [scopedSurveys, completedSurveys, openSurveys, expiredSurveys]);
 
-  // Lọc bảng theo tab
   const filteredRecentSurveys = useMemo(() => {
-    if (recentTab === 'completed') return recentSurveys;
-    if (recentTab === 'expired') return allSurveys.filter((s) => s.status === 'expired');
-    return recentSurveys;
-  }, [recentTab, recentSurveys, allSurveys]);
+    if (recentTab === 'completed') return completedSurveys;
+    if (recentTab === 'expired') return expiredSurveys;
+    return [...completedSurveys, ...expiredSurveys];
+  }, [recentTab, completedSurveys, expiredSurveys]);
 
-  // Format ngày tháng hiển thị
   const formatDate = (dateStr) => {
     if (!dateStr) return 'Gần đây';
     try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString('vi-VN', {
+      return new Date(dateStr).toLocaleDateString('vi-VN', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -211,65 +161,59 @@ export default function StudentHomePage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* 1. LỜI CHÀO & COMBOBOX CHỌN HỌC KỲ DỰA THEO THỜI GIAN THỰC */}
+      {/* 1. LỜI CHÀO & COMBOBOX HỌC KỲ */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Xin chào, {studentInfo.full_name}{' '}
-           
+          <h1 className="text-2xl font-bold tracking-tight text-[#253B3C] sm:text-3xl">
+            Xin chào, {studentInfo.tennguoidung}{' '}
+            <span className="inline-block animate-bounce">👋</span>
           </h1>
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            Chào mừng bạn quay trở lại. Hãy dành chút thời gian đánh giá các học phần để nâng cao chất lượng giảng dạy và hoàn tất quyền lợi sinh viên.
+            Chào mừng bạn quay trở lại. Hãy dành chút thời gian đánh giá các học phần để nâng cao chất lượng giảng dạy.
           </p>
         </div>
 
-        {/* COMBOBOX TẤT CẢ CÁC HỌC KỲ TỰ ĐỘNG CHỌN THEO THỜI GIAN HIỆN TẠI */}
-        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#B8E6F4] bg-[#E8F7FC]/80 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
+        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#69C9BD] bg-[#D9F3EF]/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <select
             value={selectedTermId}
             onChange={(e) => setSelectedTermId(e.target.value)}
-            className="cursor-pointer bg-transparent text-xs font-bold text-[#0F6F8C] outline-none"
+            className="cursor-pointer bg-transparent text-xs font-bold text-[#087F8C] outline-none"
           >
-            {terms.length > 0 ? (
-              terms.map((t) => (
-                <option key={t.term_id} value={t.term_id} className="text-slate-800 bg-white">
-                  {t.term_name} • Niên khóa {t.academic_year}
-                </option>
-              ))
-            ) : (
-              <option value="default" className="text-slate-800 bg-white">
-                Học kỳ II • Niên khóa 2024 - 2025
+            <option value="all" className="text-[#253B3C] bg-white">
+              Tất cả học kỳ
+            </option>
+            {terms.map((t) => (
+              <option key={t.mahocky} value={t.mahocky} className="text-[#253B3C] bg-white">
+                {t.tenhocky} • Niên khóa {t.namhoc}
               </option>
-            )}
+            ))}
           </select>
         </div>
       </div>
 
-      {/* 2. HÀNG 3 THẺ THỐNG KÊ (KPI CARDS - DỮ LIỆU THẬT TỪ CSDL) */}
+      {/* 2. HÀNG 3 THẺ KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {/* THẺ 1: Khảo sát đang mở */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Khảo sát đang mở</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
               <FileText size={20} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-3xl font-extrabold text-slate-900">{stats.open}</span>
+            <span className="text-3xl font-extrabold text-[#253B3C]">{stats.open}</span>
           </div>
           <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-rose-500">
             <AlertCircle size={14} />
             <span>
               {stats.open > 0
-                ? '! Cần xử lý • Học phần cần đánh giá'
-                : '✓ Bạn đã hoàn thành tất cả phiếu'}
+                ? 'Cần xử lý • Học phần cần đánh giá'
+                : 'Bạn đã hoàn thành tất cả phiếu'}
             </span>
           </div>
         </div>
 
-        {/* THẺ 2: Khảo sát đã hoàn thành */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Khảo sát đã hoàn thành</span>
@@ -278,7 +222,7 @@ export default function StudentHomePage() {
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-3xl font-extrabold text-slate-900">
+            <span className="text-3xl font-extrabold text-[#253B3C]">
               {stats.completed}{' '}
               <span className="text-xl font-medium text-slate-400">/ {stats.total}</span>
             </span>
@@ -297,16 +241,15 @@ export default function StudentHomePage() {
           </div>
         </div>
 
-        {/* THẺ 3: Khảo sát sắp đến hạn */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Khảo sát sắp đến hạn</span>
+            <span className="text-xs font-semibold text-slate-500">Khảo sát đã hết hạn</span>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Clock size={20} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-3xl font-extrabold text-slate-900">{stats.urgent}</span>
+            <span className="text-3xl font-extrabold text-[#253B3C]">{stats.expired}</span>
           </div>
           <div className="mt-4">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
@@ -318,125 +261,16 @@ export default function StudentHomePage() {
         </div>
       </div>
 
-      {/* 4. KHẢO SÁT CẦN THỰC HIỆN NGAY */}
-      {/* <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="h-5 w-1.5 rounded-full bg-[#08245f]" />
-            <h2 className="text-base font-bold text-slate-900">
-              Khảo sát cần thực hiện ({pendingSurveys.length})
-            </h2>
-          </div>
-          <span className="text-xs text-slate-500">Ưu tiên hoàn thành trước hạn chót</span>
-        </div>
-
-        {pendingSurveys.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {pendingSurveys.map((survey) => {
-              const isDraft = survey.status === 'in_progress';
-
-              return (
-                <div
-                  key={survey.assignment_id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:shadow-md"
-                >
-                  <div>
-                   
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold tracking-wider text-slate-400">
-                        MÃ HP: {survey.course_code}
-                      </span>
-                      {isDraft ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          Đang làm
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                          Chưa thực hiện
-                        </span>
-                      )}
-                    </div>
-
-                    
-                    <h3 className="mt-2 text-base font-bold text-slate-900">
-                      {survey.course_name}
-                    </h3>
-
-                  
-                    <div className="mt-3 space-y-1.5 text-xs text-slate-600">
-                      <div className="flex items-center gap-2">
-                        <Layers size={14} className="text-slate-400" />
-                        <span>
-                          Mã lớp HP:{' '}
-                          <strong className="text-slate-700">{survey.section_code}</strong>
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <User size={14} className="text-slate-400" />
-                        <span>
-                          Giảng viên: <strong className="text-slate-700">{survey.lecturer_name}</strong>
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Calendar size={14} className="text-slate-400" />
-                        <span>Học kỳ: {survey.term_name || currentSelectedTerm?.term_name || 'Học kỳ hiện tại'}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-rose-500 font-medium">
-                        <Clock size={14} />
-                        <span>
-                          Hạn hoàn thành: {survey.end_date ? formatDate(survey.end_date) : 'Đang mở'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-              
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-                      <ShieldCheck size={15} />
-                      Khảo sát ẩn danh 100%
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/student/surveys/${survey.assignment_id}`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#08245f] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#0b3387]"
-                    >
-                      <span>{isDraft ? 'Tiếp tục khảo sát' : 'Thực hiện khảo sát'}</span>
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
-            <CheckCircle2 size={32} className="mx-auto text-emerald-500" />
-            <p className="mt-2 text-sm font-bold text-slate-800">
-              Tuyệt vời! Bạn không còn khảo sát nào cần thực hiện
-            </p>
-            <p className="text-xs text-slate-400 mt-1">
-              Tất cả các phiếu khảo sát được giao đã được hoàn thành đầy đủ.
-            </p>
-          </div>
-        )}
-      </div> */}
-
-      {/* ============================================================== */}
-      {/* 5. PHẦN MỚI: THÔNG BÁO MỚI & HƯỚNG DẪN KHẢO SÁT */}
-      {/* ============================================================== */}
+      {/* 3. THÔNG BÁO MỚI & HƯỚNG DẪN */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* CỘT TRÁI (7 PHẦN): THÔNG BÁO MỚI TỪ NHÀ TRƯỜNG */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-7">
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8F7FC] text-[#0F6F8C]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D9F3EF] text-[#087F8C]">
                   <Bell size={16} />
                 </span>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-bold text-[#253B3C]">
                   Thông báo mới từ Nhà trường
                 </h2>
               </div>
@@ -449,28 +283,28 @@ export default function StudentHomePage() {
               {notifications.length > 0 ? (
                 notifications.slice(0, 3).map((notif) => (
                   <div
-                    key={notif.notification_id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#B8E6F4] hover:bg-[#E8F7FC]/40"
+                    key={notif.matb}
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#69C9BD] hover:bg-[#D9F3EF]/40"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-xs font-bold text-slate-900 leading-snug">
-                        {notif.title}
+                      <h3 className="text-xs font-bold text-[#253B3C] leading-snug">
+                        {notif.tieudetb}
                       </h3>
                       <span className="flex shrink-0 items-center gap-1 text-[10px] text-slate-400">
                         <Clock size={11} />
-                        {formatDate(notif.created_notification)}
+                        {formatDate(notif.thoidiemtb)}
                       </span>
                     </div>
 
                     <p className="mt-1 text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
-                      {notif.content_notification}
+                      {notif.noidungtb}
                     </p>
 
                     <div className="mt-2.5 flex justify-end">
                       <button
                         type="button"
                         onClick={() => navigate('/student/support')}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6F8C] hover:text-[#1E96BA] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#087F8C] hover:text-[#16A6A1] hover:underline"
                       >
                         <span>Xem chi tiết</span>
                         <ChevronRight size={13} />
@@ -487,14 +321,13 @@ export default function StudentHomePage() {
           </div>
         </div>
 
-        {/* CỘT PHẢI (5 PHẦN): CẨM NANG & HƯỚNG DẪN KHẢO SÁT */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#B8E6F4] bg-gradient-to-br from-[#E8F7FC]/80 via-white to-cyan-50/40 p-5 shadow-xs lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#69C9BD] bg-gradient-to-br from-[#D9F3EF]/75 via-white to-[#F5FBFA] p-5 shadow-xs lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 border-b border-[#B8E6F4]/70 pb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#29AFD6] text-white">
+            <div className="flex items-center gap-2 border-b border-[#69C9BD]/70 pb-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#087F8C] text-white">
                 <Compass size={16} />
               </span>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-[#253B3C]">
                 Hướng dẫn & Quy định Khảo sát
               </h2>
             </div>
@@ -504,9 +337,9 @@ export default function StudentHomePage() {
                 Khảo sát ý kiến sinh viên là hoạt động thường niên nhằm nâng cao chất lượng giảng dạy và dịch vụ đào tạo tại <strong>Đại học Trà Vinh</strong>.
               </p>
 
-              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#B8E6F4]/60">
+              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#69C9BD]/60">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E8F7FC] text-[10px] font-bold text-[#0F6F8C]">
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#D9F3EF] text-[10px] font-bold text-[#087F8C]">
                     1
                   </span>
                   <p className="text-[11px] leading-snug">
@@ -528,18 +361,18 @@ export default function StudentHomePage() {
                     3
                   </span>
                   <p className="text-[11px] leading-snug">
-                    <strong>Quyền lợi sinh viên:</strong> Hoàn thành phiếu khảo sát là điều kiện để hệ thống tự động mở điểm thi học phần.
+                    <strong>Hoàn thành đúng hạn:</strong> Thực hiện khảo sát trong thời gian đợt khảo sát đang mở.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#B8E6F4]/70">
+          <div className="mt-4 pt-3 border-t border-[#69C9BD]/70">
             <button
               type="button"
               onClick={() => setShowGuideModal(true)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#29AFD6] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#1E96BA] transition"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#16A6A1] transition"
             >
               <span>Xem hướng dẫn chi tiết</span>
               <ArrowRight size={13} />
@@ -548,12 +381,12 @@ export default function StudentHomePage() {
         </div>
       </div>
 
-      {/* 6. KHẢO SÁT GẦN ĐÂY (BẢNG DANH SÁCH MÔN HỌC ĐÃ HOÀN THÀNH) */}
+      {/* 4. KHẢO SÁT GẦN ĐÂY */}
       <div className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-5 w-1.5 rounded-full bg-[#29AFD6]" />
-            <h2 className="text-base font-bold text-slate-900">Khảo sát gần đây</h2>
+            <span className="h-5 w-1.5 rounded-full bg-[#087F8C]" />
+            <h2 className="text-base font-bold text-[#253B3C]">Khảo sát gần đây</h2>
           </div>
 
           <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-medium text-slate-600">
@@ -562,8 +395,8 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('all')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'all'
-                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
-                  : 'hover:text-slate-900'
+                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
+                  : 'hover:text-[#253B3C]'
               }`}
             >
               Tất cả
@@ -573,66 +406,92 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('completed')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'completed'
-                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
-                  : 'hover:text-slate-900'
+                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
+                  : 'hover:text-[#253B3C]'
               }`}
             >
-              Đã hoàn thành ({recentSurveys.length})
+              Đã hoàn thành ({completedSurveys.length})
             </button>
             <button
               type="button"
               onClick={() => setRecentTab('expired')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'expired'
-                  ? 'bg-white text-[#0F6F8C] shadow-2xs font-semibold'
-                  : 'hover:text-slate-900'
+                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
+                  : 'hover:text-[#253B3C]'
               }`}
             >
-              Đã hết hạn (0)
+              Đã hết hạn ({expiredSurveys.length})
             </button>
           </div>
         </div>
 
-        {/* BẢNG DỮ LIỆU */}
         <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-xs">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-5 py-3.5">Mã HP</th>
-                <th className="px-5 py-3.5">Tên môn học</th>
+                <th className="px-5 py-3.5">Tên học phần</th>
                 <th className="px-5 py-3.5">Giảng viên</th>
-                <th className="px-5 py-3.5">Thời gian hoàn thành</th>
+                <th className="px-5 py-3.5">Thời gian</th>
                 <th className="px-5 py-3.5 text-center">Trạng thái</th>
                 <th className="px-5 py-3.5 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {filteredRecentSurveys.map((item) => (
-                <tr key={item.assignment_id} className="transition hover:bg-slate-50/80">
-                  <td className="px-5 py-3.5 font-bold text-slate-900">{item.course_code}</td>
-                  <td className="px-5 py-3.5 font-medium text-slate-900">{item.course_name}</td>
-                  <td className="px-5 py-3.5 text-slate-600">{item.lecturer_name}</td>
-                  <td className="px-5 py-3.5 text-slate-500">
-                    {item.end_date ? formatDate(item.end_date) : 'Đã nộp thành công'}
-                  </td>
-                  <td className="px-5 py-3.5 text-center">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Đã hoàn thành
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/student/surveys/${item.assignment_id}`)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#0F6F8C]"
-                    >
-                      <Eye size={13} />
-                      <span>Xem lại phiếu</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {filteredRecentSurveys.map((item) => {
+                const isDone = item.trangthai === 'da_hoan_thanh';
+                return (
+                  <tr
+                    key={`${item.madotks}-${item.mahocphan}`}
+                    className="transition hover:bg-slate-50/80"
+                  >
+                    <td className="px-5 py-3.5 font-mono font-bold text-[#253B3C]">
+                      {item.mahocphan}
+                    </td>
+                    <td className="px-5 py-3.5 font-medium text-[#253B3C]">
+                      {item.tenhocphan}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600">{item.tengiangvien}</td>
+                    <td className="px-5 py-3.5 text-slate-500">
+                      {isDone
+                        ? formatDate(item.thoigiangui || item.tgketthuc)
+                        : formatDate(item.tgketthuc)}
+                    </td>
+                    <td className="px-5 py-3.5 text-center">
+                      {isDone ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          Đã hoàn thành
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600">
+                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                          Đã hết hạn
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {isDone ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/student/surveys/${item.madotks}/${encodeURIComponent(item.mahocphan)}`
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#087F8C]"
+                        >
+                          <Eye size={13} />
+                          <span>Xem lại phiếu</span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">Đã đóng</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
               {filteredRecentSurveys.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
@@ -645,29 +504,7 @@ export default function StudentHomePage() {
         </div>
       </div>
 
-      {/* 7. HỘP ĐIỀU KIỆN MỞ ĐIỂM TỔNG KẾT HỌC PHẦN */}
-      {/* <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-            <Lock size={18} />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 sm:text-sm">
-              Điều kiện mở điểm tổng kết học phần
-            </h4>
-            <p className="text-[11px] text-slate-600 sm:text-xs">
-              Khi đã hoàn thành đầy đủ các phiếu khảo sát được giao, toàn bộ điểm tổng kết học phần sẽ tự động mở khóa.
-            </p>
-          </div>
-        </div>
-
-        <div className="self-end sm:self-center">
-          <span className="inline-flex items-center rounded-xl border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-2xs">
-            {stats.completed}/{stats.total} Hoàn tất
-          </span>
-        </div>
-      </div> */}
-
+      {/* MODAL HƯỚNG DẪN */}
       {showGuideModal && (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6"
@@ -681,11 +518,11 @@ export default function StudentHomePage() {
           <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
                   <BookOpen size={18} />
                 </div>
                 <div>
-                  <h2 id="student-guide-title" className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 id="student-guide-title" className="text-sm font-bold text-[#253B3C] sm:text-base">
                     Hướng dẫn thực hiện khảo sát học phần
                   </h2>
                   <p className="mt-0.5 text-[11px] text-slate-500">
@@ -725,7 +562,7 @@ export default function StudentHomePage() {
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="ml-auto rounded-xl bg-[#29AFD6] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1E96BA]"
+                className="ml-auto rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#16A6A1]"
               >
                 Đóng
               </button>

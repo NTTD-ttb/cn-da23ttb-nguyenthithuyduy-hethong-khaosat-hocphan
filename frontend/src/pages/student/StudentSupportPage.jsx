@@ -2,16 +2,15 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   HelpCircle,
   MessageSquare,
   RotateCcw,
   Send,
-  ShieldCheck,
   Ticket,
   X,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
@@ -24,21 +23,17 @@ const REQUEST_TYPE_LABELS = {
 };
 
 const REQUEST_STATUS = {
-  pending: {
-    label: 'Đã tiếp nhận',
-    color: 'text-[#0F6F8C]',
+  cho_xu_ly: {
+    label: 'Chờ xử lý',
+    color: 'text-[#087F8C]',
   },
-  in_progress: {
+  dang_xu_ly: {
     label: 'Đang xử lý',
     color: 'text-amber-700',
   },
-  resolved: {
+  da_xu_ly: {
     label: 'Đã xử lý',
     color: 'text-emerald-700',
-  },
-  closed: {
-    label: 'Đã đóng',
-    color: 'text-slate-600',
   },
 };
 
@@ -61,18 +56,18 @@ const loadMyTickets = async () => {
   }
 
   return requests.map((item) => {
-    const status = REQUEST_STATUS[item.status_contact_request] || REQUEST_STATUS.pending;
+    const status = REQUEST_STATUS[item.trangthaixuly] || REQUEST_STATUS.cho_xu_ly;
     return {
-      ticket_id: item.request_id,
-      subject: item.subject || 'Yêu cầu hỗ trợ',
-      category: REQUEST_TYPE_LABELS[item.request_type] || item.request_type || 'Khác',
-      created_at: formatDateTime(item.created_contact_request),
-      status: item.status_contact_request,
+      mayc: item.mayc,
+      tieudeyc: item.tieudeyc || 'Yêu cầu hỗ trợ',
+      loaiyc_label: REQUEST_TYPE_LABELS[item.loaiyc] || item.loaiyc || 'Khác',
+      thoidiemyc: formatDateTime(item.thoidiemyc),
+      trangthaixuly: item.trangthaixuly,
       status_label: status.label,
       status_color: status.color,
-      content: item.content_contact_request || '',
-      response_content: item.admin_note || 'Chưa có nội dung phản hồi từ quản trị viên.',
-      resolved_at: item.resolved_contact_request,
+      noidungyc: item.noidungyc || '',
+      noidungphanhoi: item.noidungphanhoi || 'Chưa có nội dung phản hồi từ quản trị viên.',
+      thoidiemxuly: item.thoidiemxuly,
     };
   });
 };
@@ -132,7 +127,6 @@ export default function StudentSupportPage() {
     };
   }, []);
 
-  // Xóa form làm lại
   const handleResetForm = () => {
     setSelectedCategory('');
     setTitle('');
@@ -140,34 +134,33 @@ export default function StudentSupportPage() {
     setIsConfirmed(false);
   };
 
-  // Gửi yêu cầu hỗ trợ mới
   const handleSubmitTicket = async (e) => {
     e.preventDefault();
     if (!selectedCategory) {
-      showToast('❌ Vui lòng chọn chủ đề cần hỗ trợ!', true);
+      showToast('Vui lòng chọn chủ đề cần hỗ trợ!', true);
       return;
     }
     if (!title.trim()) {
-      showToast('❌ Vui lòng nhập tiêu đề yêu cầu!', true);
+      showToast('Vui lòng nhập tiêu đề yêu cầu!', true);
       return;
     }
     if (content.trim().length < 20) {
-      showToast('❌ Nội dung chi tiết phải có tối thiểu 20 ký tự!', true);
+      showToast('Nội dung chi tiết phải có tối thiểu 20 ký tự!', true);
       return;
     }
     if (!isConfirmed) {
-      showToast('❌ Vui lòng tích chọn xác nhận thông tin phản ánh!', true);
+      showToast('Vui lòng tích chọn xác nhận thông tin phản ánh!', true);
       return;
     }
 
     setSubmitting(true);
     try {
       await axiosClient.post('/student/contact/', {
-        request_type: selectedCategory,
-        subject: title,
-        content_contact_request: content,
+        loaiyc: selectedCategory,
+        tieudeyc: title,
+        noidungyc: content,
       });
-      showToast('Gửi yêu cầu hỗ trợ thành công. Yêu cầu đã được lưu vào hệ thống.');
+      showToast('Gửi yêu cầu hỗ trợ thành công.');
       handleResetForm();
       await fetchMyTickets();
     } catch (error) {
@@ -184,10 +177,9 @@ export default function StudentSupportPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* THÔNG BÁO TOAST NỔI */}
       {toastMessage && (
         <div
-          className={`fixed top-20 right-6 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-lg animate-bounce ${
+          className={`fixed top-20 right-6 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-lg ${
             toastMessage.isError ? 'bg-rose-600' : 'bg-emerald-600'
           }`}
         >
@@ -196,28 +188,19 @@ export default function StudentSupportPage() {
         </div>
       )}
 
-      {/* 1. BANNER CHÍNH KHỐI XANH (#29AFD6) */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#29AFD6] to-[#1D8EB0] p-6 text-white shadow-sm sm:p-7">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="mx-auto w-full max-w-3xl space-y-2 text-center">
-            {/* HUY HIỆU KÊNH TIẾP NHẬN CHÍNH THỨC */}
-            
-
-            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-              Trung tâm Hỗ trợ và Giải đáp Sinh viên TVU
-            </h1>
-            <p className="text-xs text-white/90 sm:text-sm leading-relaxed">
-              Gửi thắc mắc về kỹ thuật khảo sát, thông tin học phần hoặc các góp ý. Bạn có thể theo dõi trạng thái và phản hồi của quản trị viên trong lịch sử yêu cầu.
-            </p>
-          </div>
-
-          
+      {/* BANNER CHÍNH */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#087F8C] to-[#16A6A1] p-6 text-white shadow-sm sm:p-7">
+        <div className="mx-auto w-full max-w-3xl space-y-2 text-center">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+            Trung tâm Hỗ trợ và Giải đáp Sinh viên TVU
+          </h1>
+          <p className="text-xs text-white/90 sm:text-sm leading-relaxed">
+            Gửi thắc mắc về kỹ thuật khảo sát, thông tin học phần hoặc các góp ý. Bạn có thể theo dõi trạng thái và phản hồi của quản trị viên trong lịch sử yêu cầu.
+          </p>
         </div>
 
-        {/* 3 THẺ LIÊN HỆ DƯỚI CÙNG BANNER */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {/* Card 1: Theo dõi yêu cầu */}
-          <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-xs">
+          <div className="flex items-center gap-3 rounded-xl border border-[#69C9BD]/40 bg-white/15 p-3.5 backdrop-blur-xs">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
               <Ticket size={18} />
             </div>
@@ -230,8 +213,7 @@ export default function StudentSupportPage() {
             </div>
           </div>
 
-          {/* Card 2: Phản hồi */}
-          <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-xs">
+          <div className="flex items-center gap-3 rounded-xl border border-[#69C9BD]/40 bg-white/15 p-3.5 backdrop-blur-xs">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
               <MessageSquare size={18} />
             </div>
@@ -244,8 +226,7 @@ export default function StudentSupportPage() {
             </div>
           </div>
 
-          {/* Card 3: Thời gian */}
-          <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-xs">
+          <div className="flex items-center gap-3 rounded-xl border border-[#69C9BD]/40 bg-white/15 p-3.5 backdrop-blur-xs">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
               <Clock size={18} />
             </div>
@@ -260,27 +241,20 @@ export default function StudentSupportPage() {
         </div>
       </div>
 
-      {/* 2. BỐ CỤC 2 CỘT: FORM GỬI YÊU CẦU & LỊCH SỬ TICKET */}
+      {/* FORM & LỊCH SỬ TICKET */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* CỘT TRÁI (7 PHẦN): FORM GỬI YÊU CẦU HỖ TRỢ */}
         <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7 flex flex-col justify-between">
           <form onSubmit={handleSubmitTicket} className="space-y-4">
-            {/* HEADER FORM */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
                   <HelpCircle size={18} />
                 </div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Gửi yêu cầu hỗ trợ mới
-                </h2>
+                <h2 className="text-sm font-bold text-[#253B3C]">Gửi yêu cầu hỗ trợ mới</h2>
               </div>
-              <span className="text-[11px] font-semibold text-rose-600">
-                * Trường bắt buộc
-              </span>
+              <span className="text-[11px] font-semibold text-rose-600">* Trường bắt buộc</span>
             </div>
 
-            {/* TRƯỜNG 1: CHỦ ĐỀ CẦN HỖ TRỢ */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Chủ đề cần hỗ trợ *
@@ -288,7 +262,7 @@ export default function StudentSupportPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-[#29AFD6] focus:ring-2 focus:ring-[#29AFD6]/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
               >
                 <option value="">-- Chọn phân loại hỗ trợ --</option>
                 <option value="sai_thong_tin">Sai lệch thông tin học phần / giảng viên</option>
@@ -299,7 +273,6 @@ export default function StudentSupportPage() {
               </select>
             </div>
 
-            {/* TRƯỜNG 2: TIÊU ĐỀ YÊU CẦU */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Tiêu đề yêu cầu *
@@ -309,11 +282,10 @@ export default function StudentSupportPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="VD: Không thể bấm nút gửi khảo sát môn Lập trình Web"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-[#29AFD6] focus:ring-2 focus:ring-[#29AFD6]/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
               />
             </div>
 
-            {/* TRƯỜNG 3: NỘI DUNG CHI TIẾT */}
             <div>
               <div className="mb-1 flex items-center justify-between text-xs">
                 <label className="font-semibold text-slate-700">Nội dung chi tiết *</label>
@@ -323,25 +295,23 @@ export default function StudentSupportPage() {
                 rows={5}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder="Mô tả chi tiết sự cố bạn gặp phải, thời gian xảy ra, thiết bị hoặc trình duyệt đang sử dụng (Chrome, Safari, điện thoại hay laptop)..."
-                className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-[#29AFD6] focus:ring-2 focus:ring-[#29AFD6]/20 resize-none"
+                placeholder="Mô tả chi tiết sự cố bạn gặp phải, thời gian xảy ra, thiết bị hoặc trình duyệt đang sử dụng..."
+                className="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30 resize-none"
               />
             </div>
 
-            {/* TÍCH CHỌN XÁC NHẬN */}
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 transition hover:bg-slate-50">
               <input
                 type="checkbox"
                 checked={isConfirmed}
                 onChange={(e) => setIsConfirmed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#29AFD6]"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#087F8C]"
               />
               <span className="text-[11px] leading-relaxed text-slate-600">
-                Tôi xác nhận thông tin phản ánh là chính xác và phục vụ mục đích nâng cao chất lượng đào tạo của Trường Đại học Trà Vinh. Tôi hiểu rằng mọi ý kiến đóng góp đều được bảo mật theo quy định khảo sát nội bộ.
+                Tôi xác nhận thông tin phản ánh là chính xác và phục vụ mục đích nâng cao chất lượng đào tạo của Trường Đại học Trà Vinh.
               </span>
             </label>
 
-            {/* NÚT THAO TÁC FORM */}
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -353,7 +323,7 @@ export default function StudentSupportPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#29AFD6] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#1E96BA] transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#16A6A1] transition disabled:opacity-60"
               >
                 <Send size={13} />
                 <span>{submitting ? 'Đang gửi...' : 'Gửi yêu cầu hỗ trợ'}</span>
@@ -362,23 +332,20 @@ export default function StudentSupportPage() {
           </form>
         </div>
 
-        {/* CỘT PHẢI (5 PHẦN): YÊU CẦU HỖ TRỢ GẦN ĐÂY (TICKETS) */}
         <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-5 flex flex-col justify-between space-y-4">
           <div>
-            {/* HEADER KHỐI TICKET */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Ticket size={18} className="text-[#0F6F8C]" />
-                <h2 className="text-sm font-bold text-slate-900">
+                <Ticket size={18} className="text-[#087F8C]" />
+                <h2 className="text-sm font-bold text-[#253B3C]">
                   Yêu cầu hỗ trợ gần đây của bạn
                 </h2>
               </div>
               <span className="text-[11px] font-semibold text-slate-500">
-                {tickets.length} ticket
+                {tickets.length} yêu cầu
               </span>
             </div>
 
-            {/* DANH SÁCH TICKETS */}
             <div className="mt-4 space-y-3">
               {ticketsLoading && (
                 <div className="py-8 text-center text-xs text-slate-400">
@@ -399,35 +366,37 @@ export default function StudentSupportPage() {
                 </div>
               )}
 
-              {!ticketsLoading && !ticketsError && visibleTickets.map((t) => (
-                <div
-                  key={t.ticket_id}
-                  onClick={() => setSelectedTicket(t)}
-                  className="group cursor-pointer rounded-xl border border-slate-200/90 bg-white p-3.5 transition hover:border-[#29AFD6] hover:shadow-xs space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-bold text-slate-400">
-                      #{t.ticket_id}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-semibold ${t.status_color}`}
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                      {t.status_label}
-                    </span>
-                  </div>
+              {!ticketsLoading &&
+                !ticketsError &&
+                visibleTickets.map((t) => (
+                  <div
+                    key={t.mayc}
+                    onClick={() => setSelectedTicket(t)}
+                    className="group cursor-pointer rounded-xl border border-slate-200/90 bg-white p-3.5 transition hover:border-[#69C9BD] hover:shadow-xs space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[11px] font-bold text-slate-400">
+                        #{t.mayc}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold ${t.status_color}`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        {t.status_label}
+                      </span>
+                    </div>
 
-                  <h3 className="text-xs font-bold text-slate-800 group-hover:text-[#0F6F8C] transition line-clamp-2">
-                    {t.subject}
-                  </h3>
-                  <p className="text-[11px] text-slate-500">{t.category}</p>
+                    <h3 className="text-xs font-bold text-[#253B3C] group-hover:text-[#087F8C] transition line-clamp-2">
+                      {t.tieudeyc}
+                    </h3>
+                    <p className="text-[11px] text-slate-500">{t.loaiyc_label}</p>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100">
-                    <span>{t.created_at}</span>
-                    <span className="font-medium text-slate-600">Xem chi tiết</span>
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100">
+                      <span>{t.thoidiemyc}</span>
+                      <span className="font-medium text-slate-600">Xem chi tiết</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
               {!ticketsLoading && !ticketsError && tickets.length === 0 && (
                 <div className="py-8 text-center text-xs text-slate-400">
@@ -444,9 +413,7 @@ export default function StudentSupportPage() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() =>
-                      setCurrentTicketPage((page) => Math.max(1, page - 1))
-                    }
+                    onClick={() => setCurrentTicketPage((page) => Math.max(1, page - 1))}
                     disabled={currentTicketPage === 1}
                     aria-label="Trang trước"
                     className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -456,9 +423,7 @@ export default function StudentSupportPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setCurrentTicketPage((page) =>
-                        Math.min(totalTicketPages, page + 1)
-                      )
+                      setCurrentTicketPage((page) => Math.min(totalTicketPages, page + 1))
                     }
                     disabled={currentTicketPage === totalTicketPages}
                     aria-label="Trang sau"
@@ -471,29 +436,28 @@ export default function StudentSupportPage() {
             )}
           </div>
 
-          {/* NÚT XEM TẤT CẢ LỊCH SỬ DƯỚI CÙNG */}
           <button
             type="button"
             onClick={fetchMyTickets}
             disabled={ticketsLoading}
             className="w-full rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-1"
           >
-            <span>{ticketsLoading ? 'Đang tải...' : `Làm mới lịch sử yêu cầu (${tickets.length})`}</span>
+            <span>
+              {ticketsLoading ? 'Đang tải...' : `Làm mới lịch sử yêu cầu (${tickets.length})`}
+            </span>
             <RotateCcw size={14} />
           </button>
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* MODAL CHI TIẾT TICKET KHI BẤM VÀO */}
-      {/* ============================================================== */}
+      {/* MODAL CHI TIẾT TICKET */}
       {selectedTicket && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 space-y-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#0F6F8C]">
-                  #{selectedTicket.ticket_id}
+                <span className="font-mono text-xs font-bold text-[#087F8C]">
+                  #{selectedTicket.mayc}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 text-[11px] font-semibold ${selectedTicket.status_color}`}
@@ -514,35 +478,31 @@ export default function StudentSupportPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <p className="text-[11px] text-slate-400 font-medium">Tiêu đề yêu cầu:</p>
-                <p className="text-sm font-bold text-slate-800">{selectedTicket.subject}</p>
+                <p className="text-sm font-bold text-[#253B3C]">{selectedTicket.tieudeyc}</p>
               </div>
-
               <div>
                 <p className="text-[11px] text-slate-400 font-medium">Chủ đề hỗ trợ:</p>
-                <p className="text-slate-700">{selectedTicket.category}</p>
+                <p className="text-slate-700">{selectedTicket.loaiyc_label}</p>
               </div>
-
               <div>
                 <p className="text-[11px] text-slate-400 font-medium">Ngày gửi:</p>
-                <p className="text-slate-700">{selectedTicket.created_at}</p>
+                <p className="text-slate-700">{selectedTicket.thoidiemyc}</p>
               </div>
-
               <div className="rounded-xl bg-slate-50 p-3 space-y-1">
                 <p className="text-[11px] text-slate-400 font-medium">Nội dung sinh viên phản ánh:</p>
-                <p className="text-slate-700 leading-relaxed">{selectedTicket.content}</p>
+                <p className="text-slate-700 leading-relaxed">{selectedTicket.noidungyc}</p>
               </div>
-
-              <div className="rounded-xl border border-[#B8E6F4] bg-[#E8F7FC]/60 p-3 space-y-1">
+              <div className="rounded-xl border border-[#69C9BD] bg-[#D9F3EF]/55 p-3 space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-[#0F6F8C]">Phản hồi từ quản trị viên</span>
-                  {selectedTicket.resolved_at && (
+                  <span className="font-bold text-[#087F8C]">Phản hồi từ quản trị viên</span>
+                  {selectedTicket.thoidiemxuly && (
                     <span className="text-slate-400">
-                      {formatDateTime(selectedTicket.resolved_at)}
+                      {formatDateTime(selectedTicket.thoidiemxuly)}
                     </span>
                   )}
                 </div>
                 <p className="text-slate-700 leading-relaxed">
-                  {selectedTicket.response_content}
+                  {selectedTicket.noidungphanhoi}
                 </p>
               </div>
             </div>
@@ -551,7 +511,7 @@ export default function StudentSupportPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTicket(null)}
-                className="rounded-xl bg-[#29AFD6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E96BA]"
+                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16A6A1]"
               >
                 Đóng
               </button>

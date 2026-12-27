@@ -8,132 +8,83 @@ import {
   CheckCircle2,
   Save,
   Send,
-  ShieldCheck,
   User,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
-const LIKERT_OPTIONS = [
+const DONGY_OPTIONS = [
   { value: 1, label: 'Hoàn toàn không đồng ý' },
   { value: 2, label: 'Không đồng ý' },
-  { value: 3, label: 'Bình thường / Trung lập' },
+  { value: 3, label: 'Phân vân / Trung lập' },
   { value: 4, label: 'Đồng ý' },
   { value: 5, label: 'Hoàn toàn đồng ý' },
 ];
 
+const THOILUONG_OPTIONS = [
+  { value: 1, label: 'Dưới 20%' },
+  { value: 2, label: 'Từ 20% - 40%' },
+  { value: 3, label: 'Từ 40% - 60%' },
+  { value: 4, label: 'Từ 60% - 80%' },
+  { value: 5, label: 'Trên 80%' },
+];
+
 const EMPTY_QUESTIONS = [];
 
-const getQuestionOptions = (options) => {
-  if (Array.isArray(options)) {
-    return options.map((option, index) =>
-      typeof option === 'object' && option !== null
-        ? {
-            value: option.value ?? option.id ?? option.label ?? index,
-            label: option.label ?? option.title ?? String(option.value ?? option.id ?? ''),
-          }
-        : { value: option, label: String(option) }
-    );
+const isQuestionAnswered = (question, answer) => {
+  if (!answer) return false;
+  if (question.loaich === 'tuluan') {
+    return typeof answer.noidungvanban === 'string' && answer.noidungvanban.trim().length > 0;
   }
-
-  if (options && typeof options === 'object') {
-    const items = options.options || options.items;
-    if (Array.isArray(items)) return getQuestionOptions(items);
-    return Object.entries(options).map(([value, label]) => ({
-      value,
-      label: String(label),
-    }));
-  }
-
-  return [];
-};
-
-const isQuestionAnswered = (question, value) => {
-  if (value === undefined || value === null || value === '') return false;
-  if (question.question_type === 'text') return String(value).trim().length > 0;
-  if (question.question_type === 'multiple_choice') {
-    return Array.isArray(value) && value.length > 0;
-  }
-  return true;
+  return answer.diem !== null && answer.diem !== undefined && answer.diem >= 1 && answer.diem <= 5;
 };
 
 const getErrorMessage = (error) =>
   error.response?.data?.detail || error.message || 'Đã xảy ra lỗi, vui lòng thử lại.';
 
 export default function SurveyDetailPage() {
-  const { assignmentId } = useParams();
+  const { madotks, mahocphan } = useParams();
   const navigate = useNavigate();
+
   const [survey, setSurvey] = useState(null);
   const [answers, setAnswers] = useState({});
-  const [deadline, setDeadline] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [loadedAssignmentId, setLoadedAssignmentId] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [notification, setNotification] = useState(null);
 
+  const encodedCourseCode = encodeURIComponent(mahocphan || '');
+
   useEffect(() => {
     let active = true;
 
     const loadSurvey = async () => {
       try {
-        if (!assignmentId) throw new Error('Không tìm thấy mã phân công khảo sát.');
-
-        const [detailResult, listResult] = await Promise.allSettled([
-          axiosClient.get(`/student/surveys/${assignmentId}`),
-          axiosClient.get('/student/surveys'),
-        ]);
-        if (detailResult.status === 'rejected') throw detailResult.reason;
+        if (!madotks || !mahocphan) throw new Error('Thiếu mã đợt khảo sát hoặc mã học phần.');
+        const res = await axiosClient.get(`/student/surveys/${madotks}/${encodedCourseCode}`);
         if (!active) return;
 
-        const detail = detailResult.value?.data || detailResult.value;
-        if (!detail || !Array.isArray(detail.questions)) {
+        const detail = res?.data || res;
+        if (!detail || !Array.isArray(detail.cauhoi)) {
           throw new Error('Dữ liệu khảo sát trả về không hợp lệ.');
         }
 
-        const restoredAnswers = {};
-        (detail.saved_answers || []).forEach((answer) => {
-          const question = detail.questions.find(
-            (item) => item.question_id === answer.question_id
-          );
-          if (!question) return;
-          if (question.question_type === 'rating') {
-            restoredAnswers[answer.question_id] = answer.answer_number;
-          } else if (question.question_type === 'text') {
-            restoredAnswers[answer.question_id] = answer.answer_text || '';
-          } else {
-            restoredAnswers[answer.question_id] =
-              answer.answer_json ??
-              (question.question_type === 'multiple_choice' ? [] : '');
-          }
+        const restored = {};
+        (detail.cautraloi_daluu || []).forEach((item) => {
+          restored[item.macauhoi] = {
+            diem: item.diem ?? null,
+            noidungvanban: item.noidungvanban || '',
+          };
         });
 
         setSurvey(detail);
-        setAnswers(restoredAnswers);
+        setAnswers(restored);
         setLoadError('');
-
-        if (listResult.status === 'fulfilled') {
-          const rawList = listResult.value?.data || listResult.value;
-          const list = Array.isArray(rawList) ? rawList : [];
-          const assignment = list.find(
-            (item) => String(item.assignment_id) === String(assignmentId)
-          );
-          setDeadline(assignment?.end_date || null);
-        } else {
-          setDeadline(null);
-          setNotification({
-            type: 'error',
-            message: `Không thể tải thời hạn khảo sát: ${getErrorMessage(listResult.reason)}`,
-          });
-        }
       } catch (error) {
         if (active) setLoadError(getErrorMessage(error));
       } finally {
-        if (active) {
-          setLoadedAssignmentId(assignmentId ?? null);
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     };
 
@@ -141,7 +92,7 @@ export default function SurveyDetailPage() {
     return () => {
       active = false;
     };
-  }, [assignmentId]);
+  }, [madotks, mahocphan, encodedCourseCode]);
 
   useEffect(() => {
     if (!notification) return undefined;
@@ -149,11 +100,9 @@ export default function SurveyDetailPage() {
     return () => window.clearTimeout(timer);
   }, [notification]);
 
-  const questions = survey?.questions ?? EMPTY_QUESTIONS;
+  const questions = survey?.cauhoi ?? EMPTY_QUESTIONS;
   const progress = useMemo(() => {
-    const answered = questions.filter((question) =>
-      isQuestionAnswered(question, answers[question.question_id])
-    ).length;
+    const answered = questions.filter((q) => isQuestionAnswered(q, answers[q.macauhoi])).length;
     const total = questions.length;
     return {
       answered,
@@ -162,22 +111,27 @@ export default function SurveyDetailPage() {
     };
   }, [answers, questions]);
 
-  const updateAnswer = (questionId, value) => {
-    setAnswers((current) => ({ ...current, [questionId]: value }));
+  const updateScore = (macauhoi, diem) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [macauhoi]: { ...(prev[macauhoi] || {}), diem, noidungvanban: null },
+    }));
   };
 
-  const buildAnswersPayload = () => ({
-    answers: questions.map((question) => {
-      const value = answers[question.question_id];
+  const updateText = (macauhoi, noidungvanban) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [macauhoi]: { ...(prev[macauhoi] || {}), diem: null, noidungvanban },
+    }));
+  };
+
+  const buildPayload = () => ({
+    cautraloi: questions.map((q) => {
+      const a = answers[q.macauhoi];
       return {
-        question_id: question.question_id,
-        answer_text: question.question_type === 'text' ? value || null : null,
-        answer_number: question.question_type === 'rating' ? value ?? null : null,
-        answer_json:
-          question.question_type === 'single_choice' ||
-          question.question_type === 'multiple_choice'
-            ? value ?? null
-            : null,
+        macauhoi: q.macauhoi,
+        diem: q.loaich === 'tuluan' ? null : a?.diem ?? null,
+        noidungvanban: q.loaich === 'tuluan' ? a?.noidungvanban || null : null,
       };
     }),
   });
@@ -185,13 +139,13 @@ export default function SurveyDetailPage() {
   const handleSaveDraft = async () => {
     setSaving(true);
     try {
-      const result = await axiosClient.post(
-        `/student/surveys/${assignmentId}/save-draft`,
-        buildAnswersPayload()
+      const res = await axiosClient.post(
+        `/student/surveys/${madotks}/${encodedCourseCode}/save-draft`,
+        buildPayload()
       );
       setNotification({
         type: 'success',
-        message: result?.message || 'Đã lưu bản nháp thành công.',
+        message: res?.message || 'Đã lưu bản nháp thành công.',
       });
     } catch (error) {
       setNotification({ type: 'error', message: getErrorMessage(error) });
@@ -203,16 +157,16 @@ export default function SurveyDetailPage() {
   const handleSubmitSurvey = async () => {
     setSubmitting(true);
     try {
-      const result = await axiosClient.post(
-        `/student/surveys/${assignmentId}/submit`,
-        buildAnswersPayload()
+      const res = await axiosClient.post(
+        `/student/surveys/${madotks}/${encodedCourseCode}/submit`,
+        buildPayload()
       );
       setShowSubmitModal(false);
       setNotification({
         type: 'success',
-        message: result?.message || 'Nộp khảo sát thành công.',
+        message: res?.message || 'Nộp khảo sát thành công.',
       });
-      window.setTimeout(() => navigate('/student/surveys'), 1800);
+      window.setTimeout(() => navigate('/student/surveys'), 1500);
     } catch (error) {
       setShowSubmitModal(false);
       setNotification({ type: 'error', message: getErrorMessage(error) });
@@ -221,10 +175,7 @@ export default function SurveyDetailPage() {
     }
   };
 
-  const isLoading = loading || loadedAssignmentId !== (assignmentId ?? null);
-  const isCompleted = survey?.status === 'completed';
-
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
         Đang tải dữ liệu khảo sát...
@@ -252,9 +203,12 @@ export default function SurveyDetailPage() {
     );
   }
 
+  const isCompleted = survey.trangthai === 'da_hoan_thanh';
+  const isExpired = survey.trangthai === 'da_het_han';
+  const readOnly = isCompleted || isExpired;
   const formattedDeadline =
-    deadline && !Number.isNaN(new Date(deadline).getTime())
-      ? new Date(deadline).toLocaleString('vi-VN')
+    survey.tgketthuc && !Number.isNaN(new Date(survey.tgketthuc).getTime())
+      ? new Date(survey.tgketthuc).toLocaleString('vi-VN')
       : 'Chưa có thông tin';
 
   return (
@@ -275,38 +229,39 @@ export default function SurveyDetailPage() {
         </div>
       )}
 
+      {/* THÔNG TIN HỌC PHẦN */}
       <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
         <div>
           <span className="inline-block font-mono text-[11px] font-bold text-slate-500">
-            MÃ LHP: {survey.section_code}
+            MÃ HP: {survey.mahocphan} • {survey.tendotks}
           </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            {survey.course_name}
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#253B3C]">
+            {survey.tenhocphan}
           </h1>
+          <p className="mt-0.5 text-xs text-slate-500">{survey.tenkhoa}</p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
               <User size={18} />
             </div>
             <div>
               <p className="text-[11px] font-medium text-slate-400">Giảng viên giảng dạy</p>
-              <p className="text-xs font-bold text-slate-800">
-                {survey.lecturer_name || 'Chưa cập nhật'}
+              <p className="text-xs font-bold text-[#253B3C]">
+                {survey.tengiangvien || 'Chưa cập nhật'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
               <Calendar size={18} />
             </div>
             <div>
               <p className="text-[11px] font-medium text-slate-400">Học kỳ áp dụng</p>
-              <p className="text-xs font-bold text-slate-800">
-                {[survey.term_name, survey.academic_year].filter(Boolean).join(' · ') ||
-                  'Chưa cập nhật'}
+              <p className="text-xs font-bold text-[#253B3C]">
+                {[survey.tenhocky, survey.namhoc].filter(Boolean).join(' · ') || 'Chưa cập nhật'}
               </p>
             </div>
           </div>
@@ -322,7 +277,7 @@ export default function SurveyDetailPage() {
         <div className="space-y-1.5 pt-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">Tiến độ hoàn thành biểu mẫu</span>
-            <span className="font-bold text-slate-800">
+            <span className="font-bold text-[#253B3C]">
               {progress.answered}/{progress.total} câu đã trả lời{' '}
               <span className="text-emerald-600">({progress.percent}%)</span>
             </span>
@@ -333,59 +288,53 @@ export default function SurveyDetailPage() {
               style={{ width: `${progress.percent}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Tiến độ</span>
-            <span>{progress.total} câu hỏi</span>
-          </div>
         </div>
       </div>
 
+      {/* DANH SÁCH CÂU HỎI */}
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#29AFD6] text-xs font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#087F8C] text-xs font-bold text-white">
               {progress.total}
             </span>
-            <h2 className="text-sm font-bold text-slate-900">Câu hỏi khảo sát</h2>
+            <h2 className="text-sm font-bold text-[#253B3C]">Câu hỏi khảo sát</h2>
           </div>
           <span className="text-xs font-semibold text-rose-500">Câu có dấu * là bắt buộc</span>
         </div>
 
         {questions.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500">
-            Khảo sát này chưa có câu hỏi.
+            Bộ câu hỏi chưa có câu hỏi nào.
           </div>
         ) : (
-          questions.map((question, index) => {
-            const value = answers[question.question_id];
-            const answered = isQuestionAnswered(question, value);
-            const isRating = question.question_type === 'rating';
-            const isSingleChoice = question.question_type === 'single_choice';
-            const isMultipleChoice = question.question_type === 'multiple_choice';
-            const options = getQuestionOptions(question.options_json);
-            const minRating = Number(question.min_value ?? 1);
-            const maxRating = Number(question.max_value ?? 5);
-            const ratings =
-              Number.isFinite(minRating) &&
-              Number.isFinite(maxRating) &&
-              maxRating >= minRating &&
-              maxRating - minRating <= 20
-                ? Array.from(
-                    { length: Math.floor(maxRating - minRating) + 1 },
-                    (_, ratingIndex) => minRating + ratingIndex
-                  )
+          questions.map((q) => {
+            const ans = answers[q.macauhoi];
+            const answered = isQuestionAnswered(q, ans);
+            const scaleOptions =
+              q.loaich === 'dongy'
+                ? DONGY_OPTIONS
+                : q.loaich === 'thoiluong'
+                ? THOILUONG_OPTIONS
                 : [];
 
             return (
               <div
-                key={question.question_id}
+                key={q.macauhoi}
                 className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    CÂU {question.display_order || index + 1}
-                    {question.is_required && ' *'}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-[#087F8C]">{q.kyhieuch}</span>
+                    <span>•</span>
+                    <span>{q.phan}</span>
+                    {q.nhomch && (
+                      <>
+                        <span>•</span>
+                        <span>{q.nhomch}</span>
+                      </>
+                    )}
+                  </div>
                   {answered && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
                       <Check size={13} />
@@ -393,37 +342,35 @@ export default function SurveyDetailPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-medium text-slate-800">
-                  {question.question_text}
-                  {question.is_required && <span className="ml-1 text-rose-500">*</span>}
+
+                <p className="text-sm font-medium text-[#253B3C]">
+                  {q.noidungch}
+                  {q.batbuoc && <span className="ml-1 text-rose-500">*</span>}
                 </p>
 
-                {isRating && (
+                {(q.loaich === 'dongy' || q.loaich === 'thoiluong') && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
-                    {ratings.map((rating) => {
-                      const option = LIKERT_OPTIONS.find(
-                        (item) => item.value === rating
-                      );
-                      const selected = Number(value) === rating;
+                    {scaleOptions.map((option) => {
+                      const selected = Number(ans?.diem) === option.value;
                       return (
                         <button
-                          key={rating}
+                          key={option.value}
                           type="button"
-                          disabled={isCompleted}
-                          onClick={() => updateAnswer(question.question_id, rating)}
+                          disabled={readOnly}
+                          onClick={() => updateScore(q.macauhoi, option.value)}
                           className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-70 ${
                             selected
-                              ? 'border-[#29AFD6] bg-[#29AFD6] text-white shadow-sm'
+                              ? 'border-[#087F8C] bg-[#087F8C] text-white shadow-sm'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                           }`}
                         >
-                          <span className="text-base font-bold">{rating}</span>
+                          <span className="text-base font-bold">{option.value}</span>
                           <span
                             className={`mt-1 text-[11px] leading-tight ${
                               selected ? 'font-medium text-white/90' : 'text-slate-500'
                             }`}
                           >
-                            {option?.label || rating}
+                            {option.label}
                           </span>
                         </button>
                       );
@@ -431,79 +378,16 @@ export default function SurveyDetailPage() {
                   </div>
                 )}
 
-                {(isSingleChoice || isMultipleChoice) && (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {options.map((option) => {
-                      const selected = isMultipleChoice
-                        ? (Array.isArray(value) ? value : []).includes(option.value)
-                        : value === option.value;
-                      return (
-                        <button
-                          key={String(option.value)}
-                          type="button"
-                          disabled={isCompleted}
-                          onClick={() => {
-                            if (isSingleChoice) {
-                              updateAnswer(question.question_id, option.value);
-                              return;
-                            }
-                            const current = Array.isArray(value) ? value : [];
-                            updateAnswer(
-                              question.question_id,
-                              selected
-                                ? current.filter((item) => item !== option.value)
-                                : [...current, option.value]
-                            );
-                          }}
-                          className={`flex items-center gap-3 rounded-xl border p-3 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-70 ${
-                            selected
-                              ? 'border-[#B8E6F4] bg-[#E8F7FC]/60 text-slate-900'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                          }`}
-                        >
-                          <span
-                            className={`flex h-4 w-4 shrink-0 items-center justify-center border ${
-                              isSingleChoice ? 'rounded-full' : 'rounded'
-                            } ${
-                              selected
-                                ? 'border-[#29AFD6] bg-[#29AFD6] text-white'
-                                : 'border-slate-300 bg-white'
-                            }`}
-                          >
-                            {selected && <Check size={11} strokeWidth={3} />}
-                          </span>
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                    {options.length === 0 && (
-                      <p className="text-xs text-slate-500">
-                        Câu hỏi chưa có lựa chọn.
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {question.question_type === 'text' && (
+                {q.loaich === 'tuluan' && (
                   <textarea
                     rows={4}
-                    maxLength={500}
-                    value={value || ''}
-                    disabled={isCompleted}
-                    onChange={(event) =>
-                      updateAnswer(question.question_id, event.target.value)
-                    }
-                    placeholder="Nhập ý kiến của bạn..."
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20 disabled:cursor-not-allowed disabled:opacity-70"
+                    maxLength={1000}
+                    value={ans?.noidungvanban || ''}
+                    disabled={readOnly}
+                    onChange={(event) => updateText(q.macauhoi, event.target.value)}
+                    placeholder="Nhập ý kiến nhận xét của bạn..."
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30 disabled:cursor-not-allowed disabled:opacity-70"
                   />
-                )}
-
-                {!['rating', 'single_choice', 'multiple_choice', 'text'].includes(
-                  question.question_type
-                ) && (
-                  <p className="text-xs text-rose-600">
-                    Loại câu hỏi “{question.question_type}” chưa được hỗ trợ.
-                  </p>
                 )}
               </div>
             );
@@ -514,10 +398,11 @@ export default function SurveyDetailPage() {
       {isCompleted && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
           <CheckCircle2 size={15} />
-          Khảo sát này đã được hoàn thành.
+          Bạn đã hoàn thành và nộp phiếu khảo sát này.
         </div>
       )}
 
+      {/* NÚT THAO TÁC */}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
@@ -528,13 +413,13 @@ export default function SurveyDetailPage() {
           <span>Quay lại danh sách</span>
         </button>
 
-        {!isCompleted && (
+        {!readOnly && (
           <div className="flex items-center gap-2.5 self-end sm:self-center">
             <button
               type="button"
               onClick={handleSaveDraft}
               disabled={saving || submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#253B3C] shadow-2xs transition hover:bg-slate-50 disabled:opacity-60"
             >
               <Save size={14} className="text-slate-500" />
               <span>{saving ? 'Đang lưu...' : 'Lưu bản nháp'}</span>
@@ -544,7 +429,7 @@ export default function SurveyDetailPage() {
               type="button"
               onClick={() => setShowSubmitModal(true)}
               disabled={submitting || questions.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#29AFD6] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#1E96BA] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#16A6A1] disabled:opacity-60"
             >
               <span>Gửi khảo sát</span>
               <Send size={13} />
@@ -553,19 +438,20 @@ export default function SurveyDetailPage() {
         )}
       </div>
 
+      {/* MODAL XÁC NHẬN NỘP */}
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F7FC] text-[#0F6F8C]">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C]">
               <Send size={24} />
             </div>
 
-            <h3 className="mt-4 text-base font-bold text-slate-900">
+            <h3 className="mt-4 text-base font-bold text-[#253B3C]">
               Xác nhận nộp phiếu khảo sát?
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
               Bạn đang nộp đánh giá cho học phần{' '}
-              <strong className="text-slate-800">{survey.course_name}</strong>. Sau khi nộp,
+              <strong className="text-[#253B3C]">{survey.tenhocphan}</strong>. Sau khi nộp,
               phiếu khảo sát sẽ được khóa.
             </p>
 
@@ -582,7 +468,7 @@ export default function SurveyDetailPage() {
                 type="button"
                 onClick={handleSubmitSurvey}
                 disabled={submitting}
-                className="rounded-xl bg-[#29AFD6] px-5 py-2 text-xs font-bold text-white hover:bg-[#1E96BA] disabled:opacity-60"
+                className="rounded-xl bg-[#087F8C] px-5 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-60"
               >
                 {submitting ? 'Đang gửi...' : 'Xác nhận nộp'}
               </button>

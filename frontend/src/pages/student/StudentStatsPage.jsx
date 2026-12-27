@@ -31,7 +31,7 @@ export default function StudentStatsPage() {
       .then((data) => {
         if (!active) return;
         const result = data?.data || data;
-        if (!result || !Array.isArray(result.by_terms)) {
+        if (!result || !Array.isArray(result.theo_hocky)) {
           throw new Error('Dữ liệu thống kê học kỳ không hợp lệ.');
         }
         setSummary(result);
@@ -49,22 +49,22 @@ export default function StudentStatsPage() {
     };
   }, [reloadKey]);
 
-  const terms = summary?.by_terms ?? EMPTY_TERMS;
+  const terms = summary?.theo_hocky ?? EMPTY_TERMS;
   const filteredTerms = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase('vi');
     return terms.filter((term) => {
-      if (selectedTerm !== 'all' && String(term.term_id) !== selectedTerm) return false;
+      if (selectedTerm !== 'all' && String(term.mahocky) !== selectedTerm) return false;
       if (!query) return true;
-      return `${term.term_name} ${term.academic_year}`.toLocaleLowerCase('vi').includes(query);
+      return `${term.tenhocky} ${term.namhoc}`.toLocaleLowerCase('vi').includes(query);
     });
   }, [terms, searchTerm, selectedTerm]);
 
   const selectedTermStats =
     selectedTerm === 'all'
       ? null
-      : terms.find((term) => String(term.term_id) === selectedTerm);
-  const scopedTotal = selectedTermStats?.total_assigned ?? summary?.total_courses ?? 0;
-  const scopedCompleted = selectedTermStats?.completed ?? summary?.total_completed ?? 0;
+      : terms.find((term) => String(term.mahocky) === selectedTerm);
+  const scopedTotal = selectedTermStats?.tong_duocgiao ?? summary?.tong_hocphan ?? 0;
+  const scopedCompleted = selectedTermStats?.dahoanthanh ?? summary?.tong_dahoanthanh ?? 0;
 
   const handleResetFilters = () => {
     setSearchTerm('');
@@ -79,19 +79,19 @@ export default function StudentStatsPage() {
     }
 
     const printDocument = certificateWindow.document;
-    printDocument.title = `Chứng nhận khảo sát ${term.term_name}`;
+    printDocument.title = `Chứng nhận khảo sát ${term.tenhocky}`;
 
     const style = printDocument.createElement('style');
     style.textContent = `
-      body { margin: 0; padding: 48px; color: #0f172a; font: 15px Arial, sans-serif; }
-      main { max-width: 760px; margin: 0 auto; border: 2px solid #29AFD6; padding: 42px; }
-      h1 { margin: 0; color: #0F6F8C; text-align: center; font-size: 24px; }
+      body { margin: 0; padding: 48px; color: #253B3C; font: 15px Arial, sans-serif; }
+      main { max-width: 760px; margin: 0 auto; border: 2px solid #087F8C; padding: 42px; }
+      h1 { margin: 0; color: #087F8C; text-align: center; font-size: 24px; }
       .subtitle { margin: 12px 0 32px; color: #475569; text-align: center; }
       table { width: 100%; border-collapse: collapse; }
       td { border: 1px solid #cbd5e1; padding: 14px 16px; }
       td:first-child { width: 48%; background: #f8fafc; font-weight: 600; }
       .footer { margin-top: 32px; color: #64748b; font-size: 12px; text-align: center; }
-      @media print { body { padding: 0; } main { border: 2px solid #29AFD6; } }
+      @media print { body { padding: 0; } main { border: 2px solid #087F8C; } }
     `;
     printDocument.head.appendChild(style);
 
@@ -102,15 +102,15 @@ export default function StudentStatsPage() {
 
     const subtitle = printDocument.createElement('p');
     subtitle.className = 'subtitle';
-    subtitle.textContent = `Học kỳ ${term.term_name} · Năm học ${term.academic_year}`;
+    subtitle.textContent = `${term.tenhocky} · Năm học ${term.namhoc}`;
     certificate.appendChild(subtitle);
 
     const table = printDocument.createElement('table');
     [
-      ['Tổng số môn được phân công', term.total_assigned],
-      ['Số môn đã hoàn thành', term.completed],
-      ['Số môn chưa hoàn thành', term.pending],
-      ['Tỷ lệ hoàn thành', `${term.completion_rate}%`],
+      ['Tổng số học phần được khảo sát', term.tong_duocgiao],
+      ['Số học phần đã hoàn thành', term.dahoanthanh],
+      ['Số học phần chưa hoàn thành', term.chuahoanthanh],
+      ['Tỷ lệ hoàn thành', `${term.tyle_hoanthanh}%`],
     ].forEach(([label, value]) => {
       const row = printDocument.createElement('tr');
       const labelCell = printDocument.createElement('td');
@@ -144,17 +144,17 @@ export default function StudentStatsPage() {
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Tổng số phiếu đã hoàn thành</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
               <CheckCircle2 size={18} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-slate-900">
-              {loading ? '—' : `${summary?.total_completed ?? 0} phiếu`}
+            <span className="text-2xl font-extrabold text-[#253B3C]">
+              {loading ? '—' : `${summary?.tong_dahoanthanh ?? 0} phiếu`}
             </span>
           </div>
           <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Trên {summary?.total_courses ?? 0} lượt khảo sát được phân công
+            Trên {summary?.tong_hocphan ?? 0} lượt khảo sát
           </div>
         </div>
 
@@ -162,21 +162,21 @@ export default function StudentStatsPage() {
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
               {selectedTermStats
-                ? `Tiến độ ${selectedTermStats.term_name}`
+                ? `Tiến độ ${selectedTermStats.tenhocky}`
                 : 'Tiến độ tất cả học kỳ'}
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F7FC] text-[#0F6F8C]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
               <BookOpenCheck size={18} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-slate-900">
+            <span className="text-2xl font-extrabold text-[#253B3C]">
               {loading ? '—' : `${scopedCompleted} / ${scopedTotal}`}
               <span className="ml-1 text-lg font-semibold text-slate-500">môn</span>
             </span>
           </div>
           <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Số môn đã hoàn thành / được phân công
+            Số môn đã hoàn thành / được khảo sát
           </div>
         </div>
 
@@ -189,11 +189,11 @@ export default function StudentStatsPage() {
           </div>
           <div className="mt-2">
             <span className="text-2xl font-extrabold text-emerald-600">
-              {loading ? '—' : `${summary?.overall_rate ?? 0}%`}
+              {loading ? '—' : `${summary?.tyle_chung ?? 0}%`}
             </span>
           </div>
           <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Tính trên tất cả học kỳ đã có phân công
+            Tính trên tất cả học kỳ
           </div>
         </div>
 
@@ -205,16 +205,17 @@ export default function StudentStatsPage() {
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-slate-900">
+            <span className="text-2xl font-extrabold text-[#253B3C]">
               {loading ? '—' : `${terms.length} học kỳ`}
             </span>
           </div>
           <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Các học kỳ có lượt khảo sát được phân công
+            Các học kỳ có đợt khảo sát
           </div>
         </div>
       </div>
 
+      {/* BỘ LỌC */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -231,7 +232,7 @@ export default function StudentStatsPage() {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Tên học kỳ hoặc năm học..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-8 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-8 text-xs text-[#253B3C] outline-none transition placeholder:text-slate-400 focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
               />
               {searchTerm && (
                 <button
@@ -253,12 +254,12 @@ export default function StudentStatsPage() {
             <select
               value={selectedTerm}
               onChange={(event) => setSelectedTerm(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#29AFD6] focus:bg-white focus:ring-2 focus:ring-[#29AFD6]/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
             >
               <option value="all">Tất cả học kỳ</option>
               {terms.map((term) => (
-                <option key={term.term_id} value={String(term.term_id)}>
-                  {term.term_name} ({term.academic_year})
+                <option key={term.mahocky} value={String(term.mahocky)}>
+                  {term.tenhocky} ({term.namhoc})
                 </option>
               ))}
             </select>
@@ -268,7 +269,7 @@ export default function StudentStatsPage() {
         <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
             Tìm thấy{' '}
-            <strong className="text-slate-800">{filteredTerms.length} học kỳ</strong>
+            <strong className="text-[#253B3C]">{filteredTerms.length} học kỳ</strong>
           </p>
           <button
             type="button"
@@ -281,11 +282,12 @@ export default function StudentStatsPage() {
         </div>
       </div>
 
+      {/* BẢNG TỔNG HỢP */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
         <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-sm font-bold text-slate-900">Tổng hợp khảo sát theo học kỳ</h2>
+          <h2 className="text-sm font-bold text-[#253B3C]">Tổng hợp khảo sát theo học kỳ</h2>
           <p className="mt-1 text-xs text-slate-500">
-            Số liệu tổng số môn được phân công, hoàn thành và còn lại ở từng học kỳ.
+            Số liệu tổng số học phần được khảo sát, đã hoàn thành và còn lại ở từng học kỳ.
           </p>
         </div>
 
@@ -303,7 +305,7 @@ export default function StudentStatsPage() {
                 setLoading(true);
                 setReloadKey((key) => key + 1);
               }}
-              className="mt-3 rounded-lg bg-[#29AFD6] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1E96BA]"
+              className="mt-3 rounded-lg bg-[#087F8C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#16A6A1]"
             >
               Thử lại
             </button>
@@ -323,56 +325,56 @@ export default function StudentStatsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {filteredTerms.map((term) => (
-                    <tr key={term.term_id} className="transition hover:bg-slate-50/80">
-                      <td className="whitespace-nowrap px-5 py-4">
-                        <p className="font-bold text-slate-900">{term.term_name}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">
-                          Năm học {term.academic_year}
-                        </p>
-                      </td>
-                      <td className="px-5 py-4 text-center font-semibold text-slate-800">
-                        {term.total_assigned}
-                      </td>
-                      <td className="px-5 py-4 text-center font-semibold text-emerald-700">
-                        {term.completed}
-                      </td>
-                      <td className="px-5 py-4 text-center font-semibold text-amber-700">
-                        {term.pending}
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <div
-                            className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
-                            role="progressbar"
-                            aria-valuenow={term.completion_rate}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                          >
-                            <div
-                              className="h-full rounded-full bg-emerald-500 transition-all"
-                              style={{
-                                width: `${Math.min(100, Math.max(0, term.completion_rate))}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="w-12 text-right font-bold text-slate-800">
-                            {term.completion_rate}%
-                          </span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-4 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleExportCertificate(term)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#29AFD6] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1E96BA]"
-                          title={`Xuất chứng nhận thống kê ${term.term_name}`}
+                  <tr key={term.mahocky} className="transition hover:bg-slate-50/80">
+                    <td className="whitespace-nowrap px-5 py-4">
+                      <p className="font-bold text-[#253B3C]">{term.tenhocky}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        Năm học {term.namhoc}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4 text-center font-semibold text-[#253B3C]">
+                      {term.tong_duocgiao}
+                    </td>
+                    <td className="px-5 py-4 text-center font-semibold text-emerald-700">
+                      {term.dahoanthanh}
+                    </td>
+                    <td className="px-5 py-4 text-center font-semibold text-amber-700">
+                      {term.chuahoanthanh}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div
+                          className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
+                          role="progressbar"
+                          aria-valuenow={term.tyle_hoanthanh}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
                         >
-                          <Printer size={13} />
-                          Xuất chứng nhận
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                          <div
+                            className="h-full rounded-full bg-emerald-500 transition-all"
+                            style={{
+                              width: `${Math.min(100, Math.max(0, term.tyle_hoanthanh))}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="w-12 text-right font-bold text-[#253B3C]">
+                          {term.tyle_hoanthanh}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleExportCertificate(term)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#087F8C] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#16A6A1]"
+                        title={`Xuất chứng nhận thống kê ${term.tenhocky}`}
+                      >
+                        <Printer size={13} />
+                        Xuất chứng nhận
+                      </button>
+                    </td>
+                  </tr>
+                ))}
 
                 {filteredTerms.length === 0 && (
                   <tr>

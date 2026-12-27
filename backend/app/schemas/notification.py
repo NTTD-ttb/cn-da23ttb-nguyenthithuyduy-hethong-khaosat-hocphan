@@ -4,11 +4,23 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class StudentNotificationResponse(BaseModel):
+    matb: int
+    tieudetb: str
+    noidungtb: str
+    thoidiemtb: datetime
+    doituongnhan: str = Field(..., description="'tatca' | 'sinhvien' | 'giangvien' | 'canhan'")
+    trangthai: str = Field(..., description="'hienthi' | 'an'")
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# Giữ lại các schema cũ tạm thời để tránh vỡ file admin cũ chưa chuyển đổi
 class NotificationBase(BaseModel):
-    user_id: int | None = Field(None, description="ID người nhận cụ thể. Nếu để trống là thông báo chung toàn trường")
-    title: str = Field(..., max_length=200, description="Tiêu đề thông báo")
-    content_notification: str = Field(..., description="Nội dung chi tiết thông báo")
-    notification_type: str = Field("survey", description="'survey', 'deadline', 'support', 'general'")
+    user_id: int | None = None
+    title: str = Field(..., max_length=200)
+    content_notification: str
+    notification_type: str = "survey"
 
 
 class NotificationCreate(NotificationBase):

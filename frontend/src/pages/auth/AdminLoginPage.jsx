@@ -29,15 +29,13 @@ const AdminLoginPage = () => {
     setError('');
     setIsSubmitting(true);
 
-    const res = await login(email, password);
+    const res = await login(email, password, 'quantrivien');
     setIsSubmitting(false);
 
     if (res.success) {
-      if (res.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else {
-        setError('Tài khoản của bạn không có quyền Quản trị viên!');
-      }
+      navigate('/admin/dashboard');
+    } else if (res.wrongRole) {
+      setError('Tài khoản của bạn không có quyền Quản trị viên!');
     } else {
       setError(res.message);
     }
@@ -98,18 +96,18 @@ const AdminLoginPage = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Email Quản trị viên
+                Email hoặc Mã quản trị viên
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
                   <Mail size={16} />
                 </div>
                 <input
-                  type="email"
+                  type="text"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@tvu.edu.vn"
+                  placeholder="admin@tvu.edu.vn hoặc ADMIN01"
                   className="w-full rounded-xl bg-slate-900 border border-slate-700 py-2.5 pl-10 pr-4 text-xs text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
