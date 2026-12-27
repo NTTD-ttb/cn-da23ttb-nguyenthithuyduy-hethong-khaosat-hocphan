@@ -48,10 +48,10 @@ export default function LecturerHomePage() {
   return (
     <div className="space-y-6 pb-8">
       {/* BANNER GIỚI THIỆU HỆ THỐNG */}
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#087F8C] to-[#16A6A1] p-6 text-white shadow-sm sm:p-8">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#167A59] to-[#0B3B2C] p-6 text-white shadow-sm sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#D9F3EF]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E5F4EC]">
               <GraduationCap size={17} />
               <span>Cổng thông tin Giảng viên • Đại học Trà Vinh</span>
             </div>
@@ -61,7 +61,7 @@ export default function LecturerHomePage() {
             <p className="text-xs leading-relaxed text-white/90 sm:text-sm">
               Chào mừng Quý Giảng viên đến với <strong>Hệ thống Thu thập và Phân tích Thông minh Phản hồi Sinh viên về Học phần</strong>. Hệ thống hỗ trợ theo dõi danh sách học phần phụ trách, tổng hợp kết quả đánh giá định lượng, phân tích cảm xúc – chủ đề từ nhận xét văn bản bằng mô hình AI (<strong>PhoBERT & mDeBERTa-v3</strong>) và đề xuất cải thiện giảng dạy bằng <strong>Gemini AI</strong>.
             </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[#D9F3EF]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[#E5F4EC]">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck size={15} />
                 Phản hồi sinh viên ẩn danh 100%
@@ -79,11 +79,11 @@ export default function LecturerHomePage() {
       <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <Bell size={18} />
             </span>
             <div>
-              <h2 className="text-base font-bold text-[#253B3C]">Thông báo từ Nhà trường</h2>
+              <h2 className="text-base font-bold text-[#0B3B2C]">Thông báo từ Nhà trường</h2>
               <p className="text-xs text-slate-500">
                 Nhấn vào từng thông báo để xem đầy đủ nội dung chi tiết.
               </p>
@@ -105,10 +105,10 @@ export default function LecturerHomePage() {
                 key={notif.matb}
                 type="button"
                 onClick={() => navigate(`/lecturer/notifications/${notif.matb}`)}
-                className="group w-full rounded-xl border border-slate-200/80 bg-[#F5FBFA]/60 p-4 text-left transition hover:border-[#69C9BD] hover:bg-[#D9F3EF]/40 cursor-pointer"
+                className="group w-full rounded-xl border border-slate-200/80 bg-[#F4FAF6]/60 p-4 text-left transition hover:border-[#CBE9D9] hover:bg-[#E5F4EC]/40 cursor-pointer"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-sm font-bold text-[#253B3C] group-hover:text-[#087F8C] transition">
+                  <h3 className="text-sm font-bold text-[#0B3B2C] group-hover:text-[#167A59] transition">
                     {notif.tieudetb}
                   </h3>
                   <span className="flex shrink-0 items-center gap-1 text-[11px] text-slate-400">
@@ -123,7 +123,7 @@ export default function LecturerHomePage() {
                   <span className="text-slate-400">
                     Người đăng: {notif.ten_nguoitao || 'Quản trị viên'}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#087F8C] group-hover:text-[#16A6A1]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#167A59] group-hover:text-[#116146]">
                     Xem chi tiết
                     <ChevronRight size={14} />
                   </span>

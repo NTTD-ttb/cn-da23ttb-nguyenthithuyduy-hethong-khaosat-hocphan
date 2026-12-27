@@ -50,17 +50,32 @@ const StudentLayout = () => {
   const profileRef = useRef(null);
 
   useEffect(() => {
-    axiosClient
-      .get('/student/profile')
-      .then((res) => {
-        const data = res?.data !== undefined ? res.data : res;
-        if (data && (data.tennguoidung || data.manguoidung)) {
-          setStudentInfo(data);
-        }
-      })
-      .catch((err) => {
-        console.error('Chưa tải được hồ sơ sinh viên từ backend:', err);
-      });
+    const loadProfile = () => {
+      axiosClient
+        .get('/student/profile')
+        .then((res) => {
+          const data = res?.data !== undefined ? res.data : res;
+          if (data && (data.tennguoidung || data.manguoidung)) {
+            setStudentInfo(data);
+          }
+        })
+        .catch((err) => {
+          console.error('Chưa tải được hồ sơ sinh viên từ backend:', err);
+        });
+    };
+
+    loadProfile();
+
+    const handleProfileUpdated = (e) => {
+      if (e?.detail && (e.detail.tennguoidung || e.detail.manguoidung)) {
+        setStudentInfo(e.detail);
+      } else {
+        loadProfile();
+      }
+    };
+
+    window.addEventListener('student-profile-updated', handleProfileUpdated);
+    return () => window.removeEventListener('student-profile-updated', handleProfileUpdated);
   }, []);
 
   const fetchNotifications = () => {
@@ -292,9 +307,11 @@ const StudentLayout = () => {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      navigate('/student/profile');
+                      navigate('/student/profile', {
+                        state: { section: 'info', triggerAt: Date.now() },
+                      });
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium cursor-pointer"
                   >
                     <User size={15} className="text-slate-400" />
                     <span>Thông tin cá nhân</span>
@@ -304,9 +321,11 @@ const StudentLayout = () => {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      navigate('/student/profile');
+                      navigate('/student/profile', {
+                        state: { section: 'password', triggerAt: Date.now() },
+                      });
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium cursor-pointer"
                   >
                     <Key size={15} className="text-slate-400" />
                     <span>Đổi mật khẩu</span>

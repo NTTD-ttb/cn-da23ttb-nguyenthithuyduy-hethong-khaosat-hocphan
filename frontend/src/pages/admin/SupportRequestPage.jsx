@@ -22,7 +22,7 @@ import {
 import axiosClient from '../../api/axiosClient';
 
 const TARGET_META = {
-  tatca: { label: 'Tất cả người dùng', badge: 'bg-[#D9F3EF] text-[#087F8C] border-[#69C9BD]/60' },
+  tatca: { label: 'Tất cả người dùng', badge: 'bg-[#E5F4EC] text-[#167A59] border-[#CBE9D9]/60' },
   sinhvien: { label: 'Sinh viên', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   giangvien: { label: 'Giảng viên', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
   canhan: { label: 'Cá nhân', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -275,7 +275,7 @@ export default function SupportRequestPage() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Thông báo & Hỗ trợ sinh viên</h1>
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Thông báo & Hỗ trợ sinh viên</h1>
           <p className="text-xs text-slate-500">
             Đồng bộ bảng <code>thongbao</code> và <code>yeucauhotro</code> — phát thông báo theo đối tượng và xử lý phản ánh từ sinh viên.
           </p>
@@ -284,7 +284,7 @@ export default function SupportRequestPage() {
           <button
             type="button"
             onClick={() => setTbModal({ mode: 'add', data: { ...EMPTY_TB } })}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1] transition shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146] transition shadow-2xs"
           >
             <Plus size={15} /> Tạo thông báo mới
           </button>
@@ -296,11 +296,11 @@ export default function SupportRequestPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Tổng thông báo</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <Bell size={16} />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">{kpi.tbTotal}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{kpi.tbTotal}</p>
           <p className="mt-0.5 text-[11px] text-slate-500">
             <span className="text-emerald-700 font-semibold">{kpi.tbShow} hiển thị</span> · {kpi.tbHide} đang ẩn
           </p>
@@ -348,7 +348,7 @@ export default function SupportRequestPage() {
               type="button"
               onClick={() => setTab('thongbao')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-                tab === 'thongbao' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+                tab === 'thongbao' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
               <Bell size={14} /> Thông báo ({kpi.tbTotal})
@@ -357,12 +357,12 @@ export default function SupportRequestPage() {
               type="button"
               onClick={() => setTab('hotro')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-                tab === 'hotro' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+                tab === 'hotro' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
               <LifeBuoy size={14} /> Hỗ trợ sinh viên ({kpi.ycTotal})
               {kpi.ycWait > 0 && (
-                <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-[#253B3C]">
+                <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-[#0B3B2C]">
                   {kpi.ycWait}
                 </span>
               )}
@@ -408,13 +408,13 @@ export default function SupportRequestPage() {
                 value={tbSearch}
                 onChange={(e) => setTbSearch(e.target.value)}
                 placeholder="Tìm theo tiêu đề hoặc nội dung thông báo..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white"
               />
             </div>
             <select
               value={tbTargetFilter}
               onChange={(e) => setTbTargetFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả đối tượng</option>
               <option value="tatca">Tất cả người dùng</option>
@@ -425,7 +425,7 @@ export default function SupportRequestPage() {
             <select
               value={tbStatusFilter}
               onChange={(e) => setTbStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả trạng thái</option>
               <option value="hienthi">Đang hiển thị</option>
@@ -440,13 +440,13 @@ export default function SupportRequestPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm MSSV, tên sinh viên, tiêu đề hoặc nội dung..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả trạng thái</option>
               <option value="cho_xu_ly">Chờ xử lý</option>
@@ -456,7 +456,7 @@ export default function SupportRequestPage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả loại yêu cầu</option>
               {requestTypes.map((lt) => (
@@ -490,14 +490,14 @@ export default function SupportRequestPage() {
               return (
                 <article
                   key={tb.matb}
-                  className={`rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-[#69C9BD] ${
+                  className={`rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-[#CBE9D9] ${
                     isVisible ? 'border-slate-200' : 'border-dashed border-slate-300 opacity-85'
                   }`}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="font-mono font-bold text-[#087F8C]">#{tb.matb}</span>
+                        <span className="font-mono font-bold text-[#167A59]">#{tb.matb}</span>
                         <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tgt.badge}`}>
                           {tgt.label}
                           {tb.doituongnhan === 'canhan' && tb.ten_nguoinhan
@@ -510,7 +510,7 @@ export default function SupportRequestPage() {
                         <span className="text-slate-300">•</span>
                         <span className="text-slate-500">{formatDateTime(tb.thoidiemtb)}</span>
                       </div>
-                      <h2 className="text-sm font-bold text-[#253B3C]">{tb.tieudetb}</h2>
+                      <h2 className="text-sm font-bold text-[#0B3B2C]">{tb.tieudetb}</h2>
                       <p className="whitespace-pre-line text-xs leading-6 text-slate-600">{tb.noidungtb}</p>
                       <p className="text-[11px] text-slate-400">
                         Người tạo: <strong className="text-slate-500">{tb.ten_nguoitao || tb.nguoitao}</strong>
@@ -545,7 +545,7 @@ export default function SupportRequestPage() {
                             },
                           })
                         }
-                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                         title="Sửa thông báo"
                       >
                         <Edit2 size={14} />
@@ -577,12 +577,12 @@ export default function SupportRequestPage() {
               return (
                 <article
                   key={yc.mayc}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3 hover:border-[#69C9BD] transition"
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3 hover:border-[#CBE9D9] transition"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="font-mono font-bold text-[#087F8C]">#{yc.mayc}</span>
+                        <span className="font-mono font-bold text-[#167A59]">#{yc.mayc}</span>
                         <span className={`rounded-full border px-2.5 py-0.5 font-bold ${st.badge}`}>
                           {st.label}
                         </span>
@@ -590,11 +590,11 @@ export default function SupportRequestPage() {
                         <span className="text-slate-300">•</span>
                         <span className="text-slate-500">{formatDateTime(yc.thoidiemyc)}</span>
                       </div>
-                      <h2 className="text-sm font-bold text-[#253B3C]">{yc.tieudeyc}</h2>
+                      <h2 className="text-sm font-bold text-[#0B3B2C]">{yc.tieudeyc}</h2>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
                         <span className="inline-flex items-center gap-1">
-                          <GraduationCap size={13} className="text-[#087F8C]" />
-                          <strong className="text-[#253B3C]">{yc.tensv || yc.masv}</strong> ({yc.masv})
+                          <GraduationCap size={13} className="text-[#167A59]" />
+                          <strong className="text-[#0B3B2C]">{yc.tensv || yc.masv}</strong> ({yc.masv})
                         </span>
                         {(yc.malop_sv || yc.tenkhoa_sv) && (
                           <span className="inline-flex items-center gap-1">
@@ -631,23 +631,23 @@ export default function SupportRequestPage() {
                           noidungphanhoi: yc.noidungphanhoi || '',
                         })
                       }
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#087F8C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116146]"
                     >
                       <MessageSquareReply size={14} /> Phản hồi / Cập nhật
                     </button>
                   </div>
 
-                  <div className="rounded-xl bg-[#F5FBFA] p-3.5 text-xs leading-6 text-[#253B3C]">
+                  <div className="rounded-xl bg-[#F4FAF6] p-3.5 text-xs leading-6 text-[#0B3B2C]">
                     {yc.noidungyc}
                   </div>
 
                   {yc.noidungphanhoi && (
-                    <div className="rounded-xl border border-[#69C9BD]/60 bg-[#D9F3EF]/50 p-3.5 text-xs">
-                      <p className="mb-1 text-[11px] font-bold text-[#087F8C]">
+                    <div className="rounded-xl border border-[#CBE9D9]/60 bg-[#E5F4EC]/50 p-3.5 text-xs">
+                      <p className="mb-1 text-[11px] font-bold text-[#167A59]">
                         Phản hồi của Quản trị viên {yc.ten_admin ? `(${yc.ten_admin})` : ''}
                         {yc.thoidiemxuly ? ` • ${formatDateTime(yc.thoidiemxuly)}` : ''}
                       </p>
-                      <p className="whitespace-pre-line leading-6 text-[#253B3C]">{yc.noidungphanhoi}</p>
+                      <p className="whitespace-pre-line leading-6 text-[#0B3B2C]">{yc.noidungphanhoi}</p>
                     </div>
                   )}
                 </article>
@@ -662,7 +662,7 @@ export default function SupportRequestPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveTb} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {tbModal.mode === 'add' ? 'Tạo thông báo mới' : `Chỉnh sửa thông báo #${tbModal.data.matb}`}
               </h3>
               <button type="button" onClick={() => setTbModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -744,7 +744,7 @@ export default function SupportRequestPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
               >
                 {saving ? 'Đang lưu...' : tbModal.mode === 'add' ? 'Phát thông báo' : 'Lưu thay đổi'}
               </button>
@@ -758,14 +758,14 @@ export default function SupportRequestPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveReply} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-[#253B3C]">Phản hồi yêu cầu #{replyModal.mayc}</h3>
+              <h3 className="text-base font-bold text-[#0B3B2C]">Phản hồi yêu cầu #{replyModal.mayc}</h3>
               <button type="button" onClick={() => setReplyModal(null)} className="text-slate-400 hover:text-slate-600">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="rounded-xl bg-[#F5FBFA] p-3.5 text-xs space-y-1">
-              <p className="font-bold text-[#253B3C]">{replyModal.tieudeyc}</p>
+            <div className="rounded-xl bg-[#F4FAF6] p-3.5 text-xs space-y-1">
+              <p className="font-bold text-[#0B3B2C]">{replyModal.tieudeyc}</p>
               <p className="text-[11px] text-slate-500">
                 {replyModal.tensv} ({replyModal.masv})
                 {replyModal.malop_sv ? ` · Lớp ${replyModal.malop_sv}` : ''}
@@ -790,7 +790,7 @@ export default function SupportRequestPage() {
                         noidungphanhoi: qr.text,
                       }))
                     }
-                    className="rounded-lg border border-[#69C9BD] bg-[#F5FBFA] px-2.5 py-1 text-[11px] font-semibold text-[#087F8C] hover:bg-[#D9F3EF]"
+                    className="rounded-lg border border-[#CBE9D9] bg-[#F4FAF6] px-2.5 py-1 text-[11px] font-semibold text-[#167A59] hover:bg-[#E5F4EC]"
                   >
                     + {qr.label}
                   </button>
@@ -833,7 +833,7 @@ export default function SupportRequestPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
               >
                 {saving ? 'Đang lưu...' : 'Lưu phản hồi'}
               </button>

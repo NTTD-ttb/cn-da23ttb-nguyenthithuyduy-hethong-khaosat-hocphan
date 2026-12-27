@@ -23,7 +23,6 @@ export default function SurveyListPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTerm, setSelectedTerm] = useState('all');
   const [selectedStatusDropdown, setSelectedStatusDropdown] = useState('all');
-  const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
     fetchSurveys();
@@ -51,14 +50,6 @@ export default function SurveyListPage() {
           tenhocphan: item.tenhocphan,
           tenkhoa: item.tenkhoa || '',
           tengiangvien: item.tengiangvien || 'Chưa phân công',
-          lecturer_initials: (item.tengiangvien || 'GV')
-            .trim()
-            .split(' ')
-            .filter(Boolean)
-            .slice(-2)
-            .map((w) => w[0])
-            .join('')
-            .toUpperCase(),
           mahocky: item.mahocky,
           term_label: item.tenhocky ? `${item.tenhocky} (${item.namhoc || ''})` : 'Học kỳ',
           deadline: item.tgketthuc
@@ -85,17 +76,6 @@ export default function SurveyListPage() {
     }
   };
 
-  const tabCounts = useMemo(
-    () => ({
-      all: surveys.length,
-      chua_lam: surveys.filter((s) => s.trangthai === 'chua_lam').length,
-      dang_lam: surveys.filter((s) => s.trangthai === 'dang_lam').length,
-      da_hoan_thanh: surveys.filter((s) => s.trangthai === 'da_hoan_thanh').length,
-      da_het_han: surveys.filter((s) => s.trangthai === 'da_het_han').length,
-    }),
-    [surveys]
-  );
-
   const filteredSurveys = useMemo(() => {
     return surveys.filter((item) => {
       if (searchTerm.trim()) {
@@ -115,25 +95,20 @@ export default function SurveyListPage() {
         return false;
       }
 
-      if (activeTab !== 'all' && item.trangthai !== activeTab) {
-        return false;
-      }
-
       return true;
     });
-  }, [surveys, searchTerm, selectedTerm, selectedStatusDropdown, activeTab]);
+  }, [surveys, searchTerm, selectedTerm, selectedStatusDropdown]);
 
   const handleResetFilters = () => {
     setSearchTerm('');
     setSelectedTerm('all');
     setSelectedStatusDropdown('all');
-    setActiveTab('all');
   };
 
   return (
     <div className="space-y-5 pb-8">
       {/* THANH BỘ LỌC */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3.5">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search
@@ -196,40 +171,6 @@ export default function SurveyListPage() {
             <span>Đặt lại bộ lọc</span>
           </button>
         </div>
-
-        {/* PILL TABS */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-          {[
-            { id: 'all', label: 'Tất cả', count: tabCounts.all, color: 'bg-slate-100 text-slate-700' },
-            { id: 'chua_lam', label: 'Chưa thực hiện', count: tabCounts.chua_lam, color: 'bg-slate-100 text-slate-600' },
-            { id: 'dang_lam', label: 'Đang làm', count: tabCounts.dang_lam, color: 'bg-amber-100 text-amber-800' },
-            { id: 'da_hoan_thanh', label: 'Đã hoàn thành', count: tabCounts.da_hoan_thanh, color: 'bg-emerald-100 text-emerald-800' },
-            { id: 'da_het_han', label: 'Đã hết hạn', count: tabCounts.da_het_han, color: 'bg-rose-100 text-rose-800' },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  isActive
-                    ? 'bg-[#167A59] text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-[#0B3B2C]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                    isActive ? 'bg-white/20 text-white' : tab.color
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* BẢNG DANH SÁCH HỌC PHẦN KHẢO SÁT */}
@@ -269,12 +210,7 @@ export default function SurveyListPage() {
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F4EC] font-bold text-[10px] text-[#167A59]">
-                          {item.lecturer_initials}
-                        </span>
-                        <span className="font-medium text-[#0B3B2C]">{item.tengiangvien}</span>
-                      </div>
+                      <span className="font-medium text-[#0B3B2C]">{item.tengiangvien}</span>
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap text-slate-600">
@@ -289,13 +225,20 @@ export default function SurveyListPage() {
                         </div>
                       ) : (
                         <div>
-                          <div className="flex items-center gap-1.5 font-medium text-[#0B3B2C]">
-                            <Calendar size={13} className={isExpired ? 'text-rose-500' : 'text-amber-500'} />
+                          <div
+                            className={`flex items-center gap-1.5 font-medium ${
+                              isExpired ? 'text-slate-400' : 'text-[#0B3B2C]'
+                            }`}
+                          >
+                            <Calendar
+                              size={13}
+                              className={isExpired ? 'text-slate-400' : 'text-emerald-600'}
+                            />
                             <span>{item.deadline}</span>
                           </div>
                           <span
                             className={`block text-[11px] font-semibold ${
-                              isExpired ? 'text-rose-500' : 'text-amber-600'
+                              isExpired ? 'text-slate-400' : 'text-emerald-600'
                             }`}
                           >
                             {isExpired ? '• Đã hết hạn' : '• Đang mở khảo sát'}
@@ -311,8 +254,8 @@ export default function SurveyListPage() {
                         </span>
                       )}
                       {isInProgress && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600">
+                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
                           Đang làm dở
                         </span>
                       )}

@@ -23,7 +23,7 @@ import axiosClient from '../../api/axiosClient';
 import { useAuth } from '../../contexts/AuthContext';
 
 const ROLE_META = {
-  sinhvien: { label: 'Sinh viên', badge: 'bg-[#D9F3EF] text-[#087F8C] border-[#69C9BD]/60' },
+  sinhvien: { label: 'Sinh viên', badge: 'bg-[#E5F4EC] text-[#167A59] border-[#CBE9D9]/60' },
   giangvien: { label: 'Giảng viên', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
   quantrivien: { label: 'Quản trị viên', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
 };
@@ -330,7 +330,7 @@ export default function UserManagementPage() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Quản lý Người dùng</h1>
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Người dùng</h1>
           <p className="text-xs text-slate-500">
             Đồng bộ bảng <code>nguoidung</code> — hỗ trợ Sinh viên, Giảng viên, Quản trị viên và Import Excel/CSV.
           </p>
@@ -343,14 +343,14 @@ export default function UserManagementPage() {
               setImportReport(null);
               setImportFile(null);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#69C9BD] bg-white px-4 py-2.5 text-xs font-bold text-[#087F8C] hover:bg-[#D9F3EF]/60 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-4 py-2.5 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]/60 transition"
           >
             <UploadCloud size={15} /> Import Excel/CSV
           </button>
           <button
             type="button"
             onClick={() => setModal({ mode: 'add', data: { ...EMPTY_USER } })}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1] transition shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146] transition shadow-2xs"
           >
             <Plus size={15} /> Thêm người dùng
           </button>
@@ -362,22 +362,22 @@ export default function UserManagementPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Tổng tài khoản</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <Users size={16} />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">{stats.total}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{stats.total}</p>
           <p className="mt-0.5 text-[11px] text-slate-400">Hiển thị {users.length} theo bộ lọc</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Sinh viên</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-[#087F8C]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <GraduationCap size={16} />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#087F8C]">{stats.sv}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#167A59]">{stats.sv}</p>
           <p className="mt-0.5 text-[11px] text-slate-400">Gắn lớp hành chính & khoa</p>
         </div>
 
@@ -399,7 +399,7 @@ export default function UserManagementPage() {
               <ShieldCheck size={16} />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">
+          <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">
             {stats.ad} <span className="text-base font-medium text-slate-300">/</span>{' '}
             <span className={stats.locked > 0 ? 'text-rose-600' : 'text-slate-400'}>{stats.locked}</span>
           </p>
@@ -416,7 +416,7 @@ export default function UserManagementPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo mã người dùng, họ tên hoặc email..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             />
           </div>
           {hasFilters && (
@@ -434,7 +434,7 @@ export default function UserManagementPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#253B3C] outline-none focus:border-[#087F8C]"
+            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#0B3B2C] outline-none focus:border-[#167A59]"
           >
             <option value="">Tất cả vai trò</option>
             <option value="sinhvien">Sinh viên</option>
@@ -448,7 +448,7 @@ export default function UserManagementPage() {
               setKhoaFilter(e.target.value);
               setLopFilter('');
             }}
-            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#253B3C] outline-none focus:border-[#087F8C]"
+            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#0B3B2C] outline-none focus:border-[#167A59]"
           >
             <option value="">Tất cả khoa</option>
             {khoas.map((k) => (
@@ -461,7 +461,7 @@ export default function UserManagementPage() {
           <select
             value={lopFilter}
             onChange={(e) => setLopFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#253B3C] outline-none focus:border-[#087F8C]"
+            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#0B3B2C] outline-none focus:border-[#167A59]"
           >
             <option value="">Tất cả lớp</option>
             {filteredLopsForBar.map((l) => (
@@ -474,7 +474,7 @@ export default function UserManagementPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#253B3C] outline-none focus:border-[#087F8C]"
+            className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-[#0B3B2C] outline-none focus:border-[#167A59]"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="hoatdong">Hoạt động</option>
@@ -519,24 +519,24 @@ export default function UserManagementPage() {
                   };
                   const isSelf = currentUser?.manguoidung === u.manguoidung;
                   return (
-                    <tr key={u.manguoidung} className="hover:bg-[#F5FBFA] transition">
+                    <tr key={u.manguoidung} className="hover:bg-[#F4FAF6] transition">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {u.url_anh ? (
                             <img
                               src={u.url_anh}
                               alt={u.tennguoidung}
-                              className="h-9 w-9 shrink-0 rounded-full border border-[#69C9BD]/60 object-cover"
+                              className="h-9 w-9 shrink-0 rounded-full border border-[#CBE9D9]/60 object-cover"
                             />
                           ) : (
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9F3EF] text-[11px] font-bold text-[#087F8C]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F4EC] text-[11px] font-bold text-[#167A59]">
                               {getInitials(u.tennguoidung)}
                             </span>
                           )}
                           <div className="min-w-0">
-                            <p className="truncate font-bold text-[#253B3C]">{u.tennguoidung}</p>
+                            <p className="truncate font-bold text-[#0B3B2C]">{u.tennguoidung}</p>
                             <p className="text-[11px] text-slate-500">
-                              <span className="font-mono font-semibold text-[#087F8C]">{u.manguoidung}</span>
+                              <span className="font-mono font-semibold text-[#167A59]">{u.manguoidung}</span>
                               {u.sdt ? ` · ${u.sdt}` : ''}
                             </p>
                           </div>
@@ -554,7 +554,7 @@ export default function UserManagementPage() {
                         ) : (
                           <div className="space-y-0.5">
                             {u.malop && (
-                              <p className="font-semibold text-[#253B3C]" title={u.tenlop || u.malop}>
+                              <p className="font-semibold text-[#0B3B2C]" title={u.tenlop || u.malop}>
                                 {u.malop}
                                 {u.tenlop ? <span className="font-normal text-slate-400"> · {u.tenlop}</span> : ''}
                               </p>
@@ -595,7 +595,7 @@ export default function UserManagementPage() {
                                 },
                               })
                             }
-                            className="rounded-lg p-1.5 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                            className="rounded-lg p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                             title="Sửa thông tin"
                           >
                             <Edit2 size={14} />
@@ -664,7 +664,7 @@ export default function UserManagementPage() {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#253B3C]">
+                <h3 className="text-base font-bold text-[#0B3B2C]">
                   {modal.mode === 'add' ? 'Thêm người dùng mới' : `Cập nhật ${modal.data.manguoidung}`}
                 </h3>
                 <p className="text-[11px] text-slate-500">
@@ -830,7 +830,7 @@ export default function UserManagementPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
               >
                 {saving ? 'Đang lưu...' : modal.mode === 'add' ? 'Tạo tài khoản' : 'Lưu thay đổi'}
               </button>
@@ -847,14 +847,14 @@ export default function UserManagementPage() {
             className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">Đặt lại mật khẩu</h3>
+              <h3 className="text-base font-bold text-[#0B3B2C]">Đặt lại mật khẩu</h3>
               <button type="button" onClick={() => setResetModal(null)} className="text-slate-400 hover:text-slate-600">
                 <X size={18} />
               </button>
             </div>
             <p className="text-xs text-slate-500">
               Cấp mật khẩu mới cho tài khoản{' '}
-              <strong className="text-[#253B3C]">
+              <strong className="text-[#0B3B2C]">
                 {resetModal.tennguoidung} ({resetModal.manguoidung})
               </strong>
               .
@@ -880,7 +880,7 @@ export default function UserManagementPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
               >
                 {saving ? 'Đang xử lý...' : 'Xác nhận đặt lại'}
               </button>
@@ -895,7 +895,7 @@ export default function UserManagementPage() {
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#253B3C]">Import người dùng từ Excel / CSV</h3>
+                <h3 className="text-base font-bold text-[#0B3B2C]">Import người dùng từ Excel / CSV</h3>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   Cột hỗ trợ: <code>manguoidung, tennguoidung, email, matkhau, quyen, sdt, malop, makhoa</code>.
                   Bỏ trống <code>matkhau</code> sẽ mặc định <code>123456</code>.
@@ -906,12 +906,12 @@ export default function UserManagementPage() {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#69C9BD]/60 bg-[#F5FBFA] p-3.5">
-              <span className="text-xs text-[#253B3C]">Tải tệp Excel mẫu để nhập đúng tên cột quy định.</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBE9D9]/60 bg-[#F4FAF6] p-3.5">
+              <span className="text-xs text-[#0B3B2C]">Tải tệp Excel mẫu để nhập đúng tên cột quy định.</span>
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#69C9BD] bg-white px-3.5 py-2 text-xs font-bold text-[#087F8C] hover:bg-[#D9F3EF]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-3.5 py-2 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]"
               >
                 <Download size={14} /> Tải file mẫu (.xlsx)
               </button>
@@ -948,26 +948,26 @@ export default function UserManagementPage() {
                   onClick={() => fileInputRef.current?.click()}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${
                     dragOver
-                      ? 'border-[#087F8C] bg-[#D9F3EF]/50'
-                      : 'border-[#69C9BD] bg-[#F5FBFA] hover:bg-[#D9F3EF]/40'
+                      ? 'border-[#167A59] bg-[#E5F4EC]/50'
+                      : 'border-[#CBE9D9] bg-[#F4FAF6] hover:bg-[#E5F4EC]/40'
                   }`}
                 >
-                  <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C]">
+                  <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E5F4EC] text-[#167A59]">
                     <UploadCloud size={22} />
                   </span>
-                  <p className="text-xs font-bold text-[#253B3C]">
+                  <p className="text-xs font-bold text-[#0B3B2C]">
                     Kéo thả tệp Excel/CSV vào đây hoặc nhấn để chọn tệp
                   </p>
                   <p className="mt-1 text-[11px] text-slate-500">Hỗ trợ định dạng .xlsx, .xls, .csv</p>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#69C9BD] bg-[#F5FBFA] p-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-3.5">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                       <FileSpreadsheet size={20} />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#253B3C]">{importFile.name}</p>
+                      <p className="truncate text-xs font-bold text-[#0B3B2C]">{importFile.name}</p>
                       <p className="text-[11px] text-slate-500">{(importFile.size / 1024).toFixed(1)} KB</p>
                     </div>
                   </div>
@@ -990,7 +990,7 @@ export default function UserManagementPage() {
                   <div className="grid grid-cols-3 gap-3">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
                       <p className="text-[11px] font-semibold text-slate-500">Tổng dòng</p>
-                      <p className="text-xl font-extrabold text-[#253B3C]">{importReport.total_rows}</p>
+                      <p className="text-xl font-extrabold text-[#0B3B2C]">{importReport.total_rows}</p>
                     </div>
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
                       <p className="text-[11px] font-semibold text-emerald-700">Thành công</p>
@@ -1036,7 +1036,7 @@ export default function UserManagementPage() {
                 <button
                   type="submit"
                   disabled={!importFile || importing}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
                 >
                   <UploadCloud size={14} /> {importing ? 'Đang xử lý...' : 'Bắt đầu Import'}
                 </button>

@@ -56,7 +56,7 @@ export default function LecturerCoursesPage() {
   return (
     <div className="space-y-5 pb-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">
+        <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
           Học phần phụ trách
         </h1>
         <p className="text-xs text-slate-500 sm:text-sm">
@@ -77,7 +77,7 @@ export default function LecturerCoursesPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm theo mã học phần, tên học phần hoặc lớp..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-[#0B3B2C] placeholder-slate-400 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             />
             {searchTerm && (
               <button
@@ -93,7 +93,7 @@ export default function LecturerCoursesPage() {
           <select
             value={selectedTerm}
             onChange={(e) => setSelectedTerm(e.target.value)}
-            className="w-full md:w-64 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+            className="w-full md:w-64 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
           >
             <option value="all">Tất cả học kỳ</option>
             {terms.map((t) => (
@@ -138,18 +138,18 @@ export default function LecturerCoursesPage() {
                 </tr>
               ) : filteredCourses.length > 0 ? (
                 filteredCourses.map((c) => (
-                  <tr key={c.mahocphan} className="transition hover:bg-[#F5FBFA]">
-                    <td className="px-5 py-4 font-mono font-bold text-[#087F8C]">
+                  <tr key={c.mahocphan} className="transition hover:bg-[#F4FAF6]">
+                    <td className="px-5 py-4 font-mono font-bold text-[#167A59]">
                       {c.mahocphan}
                     </td>
-                    <td className="px-5 py-4 font-bold text-[#253B3C]">{c.tenhocphan}</td>
-                    <td className="px-5 py-4 font-mono font-semibold text-[#253B3C]">
+                    <td className="px-5 py-4 font-bold text-[#0B3B2C]">{c.tenhocphan}</td>
+                    <td className="px-5 py-4 font-mono font-semibold text-[#0B3B2C]">
                       {c.lop}
                     </td>
                     <td className="px-5 py-4 text-slate-600">{c.tenhocky}</td>
                     <td className="px-5 py-4 text-slate-600">{c.namhoc}</td>
                     <td className="px-5 py-4 text-center">
-                      <span className="font-bold text-[#253B3C]">{c.sophieu_danop}</span>
+                      <span className="font-bold text-[#0B3B2C]">{c.sophieu_danop}</span>
                       <span className="text-slate-400"> / {c.siso}</span>
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -160,7 +160,7 @@ export default function LecturerCoursesPage() {
                             `/lecturer/results?mahocky=${encodeURIComponent(c.mahocky)}&mahocphan=${encodeURIComponent(c.mahocphan)}`
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#16A6A1]"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#116146]"
                       >
                         <BarChart3 size={13} />
                         <span>Xem kết quả</span>

@@ -76,7 +76,7 @@ export default function AdminLayout() {
   const currentPageTitle = currentItem?.label ?? 'Quản trị hệ thống';
 
   return (
-    <div className="min-h-screen bg-[#F5FBFA] text-[#253B3C]">
+    <div className="min-h-screen bg-[#F4FAF6] text-[#0B3B2C]">
       {/* HEADER */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
@@ -84,7 +84,7 @@ export default function AdminLayout() {
             type="button"
             aria-label={sidebarOpen ? 'Đóng menu' : 'Mở menu'}
             onClick={() => setSidebarOpen((open) => !open)}
-            className="rounded-lg p-2 text-[#087F8C] hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-[#167A59] hover:bg-slate-100 lg:hidden"
           >
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -93,7 +93,7 @@ export default function AdminLayout() {
             <img src={logoImg} alt="Logo TVU" className="h-9 w-9 object-contain" />
           </NavLink>
           <div className="hidden min-w-0 border-l border-slate-200 pl-3 sm:block">
-            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#087F8C]">
+            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#167A59]">
               Cổng quản trị hệ thống khảo sát
             </p>
             <p className="text-[11px] text-slate-500">
@@ -112,13 +112,13 @@ export default function AdminLayout() {
               }}
               className={`relative rounded-lg p-2 transition ${
                 notifOpen
-                  ? 'bg-[#D9F3EF] text-[#087F8C]'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#087F8C]'
+                  ? 'bg-[#E5F4EC] text-[#167A59]'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#167A59]'
               }`}
             >
               <Bell size={19} />
               {notifications.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#16A6A1] px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#167A59] px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {notifications.length > 9 ? '9+' : notifications.length}
                 </span>
               )}
@@ -127,22 +127,22 @@ export default function AdminLayout() {
             {notifOpen && (
               <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2 px-2">
-                  <span className="text-sm font-bold text-[#253B3C]">Thông báo hệ thống</span>
+                  <span className="text-sm font-bold text-[#0B3B2C]">Thông báo hệ thống</span>
                   <button
                     type="button"
                     onClick={() => {
                       setNotifOpen(false);
                       navigate('/admin/support-requests');
                     }}
-                    className="text-[11px] font-semibold text-[#087F8C] hover:underline"
+                    className="text-[11px] font-semibold text-[#167A59] hover:text-[#116146] hover:underline"
                   >
                     Quản lý
                   </button>
                 </div>
                 <div className="mt-2 max-h-72 overflow-y-auto space-y-1.5">
                   {notifications.slice(0, 6).map((n) => (
-                    <div key={n.matb} className="rounded-xl p-2.5 hover:bg-[#F5FBFA]">
-                      <p className="text-xs font-bold text-[#253B3C] line-clamp-1">{n.tieudetb}</p>
+                    <div key={n.matb} className="rounded-xl p-2.5 hover:bg-[#CBE9D9]/45">
+                      <p className="text-xs font-bold text-[#0B3B2C] line-clamp-1">{n.tieudetb}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-2">{n.noidungtb}</p>
                     </div>
                   ))}
@@ -163,11 +163,11 @@ export default function AdminLayout() {
               }}
               className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50 transition cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D9F3EF] text-xs font-bold text-[#087F8C]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E5F4EC] text-xs font-bold text-[#167A59]">
                 AD
               </span>
               <span className="hidden text-left sm:block">
-                <span className="block text-xs font-bold text-[#253B3C]">
+                <span className="block text-xs font-bold text-[#0B3B2C]">
                   {user?.tennguoidung || 'Quản trị viên'}
                 </span>
                 <span className="block text-[10px] text-slate-500">
@@ -180,7 +180,7 @@ export default function AdminLayout() {
             {profileOpen && (
               <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-50">
                 <div className="border-b border-slate-100 p-2.5">
-                  <p className="text-xs font-bold text-[#253B3C]">{user?.tennguoidung || 'Quản trị viên'}</p>
+                  <p className="text-xs font-bold text-[#0B3B2C]">{user?.tennguoidung || 'Quản trị viên'}</p>
                   <p className="text-[11px] text-slate-500">Quyền: Quản trị viên</p>
                 </div>
                 <button
@@ -208,9 +208,9 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* SIDEBAR (#087F8C) */}
+      {/* SIDEBAR (#167A59) */}
       <aside
-        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#087F8C] text-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#167A59] text-white transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -224,8 +224,8 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-xs font-medium transition ${
                   isActive
-                    ? 'border-[#69C9BD] bg-white/15 text-white font-semibold'
-                    : 'border-transparent text-white/90 hover:bg-white/10 hover:text-white'
+                    ? 'border-[#CBE9D9] bg-[#E5F4EC] text-[#0B3B2C] font-bold shadow-2xs'
+                    : 'border-transparent text-white/95 hover:bg-[#116146] hover:text-white'
                 }`
               }
             >
@@ -238,7 +238,7 @@ export default function AdminLayout() {
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-3 border-t border-white/20 px-5 py-3.5 text-xs font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-3 border-t border-white/20 px-5 py-3.5 text-xs font-medium text-white/90 transition hover:bg-[#116146] hover:text-white"
         >
           <LogOut size={16} />
           Đăng xuất
@@ -251,7 +251,7 @@ export default function AdminLayout() {
           <div className="mb-4 flex items-center gap-2 text-[11px] text-slate-500">
             <span>Quản trị</span>
             <span aria-hidden="true">›</span>
-            <span className="font-medium text-[#087F8C]">{currentPageTitle}</span>
+            <span className="font-medium text-[#167A59]">{currentPageTitle}</span>
           </div>
           <Outlet />
         </div>
@@ -259,7 +259,7 @@ export default function AdminLayout() {
 
       {/* FOOTER */}
       <footer className="fixed inset-x-0 bottom-0 z-10 flex min-h-10 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2 text-[10px] text-slate-600 lg:pl-64">
-        <span className="font-medium text-[#087F8C]">
+        <span className="font-medium text-[#167A59]">
           © Hệ thống khảo sát học phần | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
         </span>
         <div className="hidden items-center gap-3 sm:flex">

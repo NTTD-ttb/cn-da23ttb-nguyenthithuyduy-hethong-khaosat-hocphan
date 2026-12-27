@@ -39,7 +39,7 @@ const SENTIMENT_COLORS = {
 
 const WORKLOAD_COLORS = {
   1: '#0ea5e9', // Quá ít
-  2: '#69C9BD', // Hơi ít
+  2: '#CBE9D9', // Hơi ít
   3: '#10b981', // Phù hợp (lý tưởng)
   4: '#f59e0b', // Hơi nhiều
   5: '#ef4444', // Quá nhiều
@@ -59,12 +59,12 @@ function Panel({ title, subtitle, icon: Icon, rightSlot, children }) {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           {Icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <Icon size={18} />
             </span>
           )}
           <div>
-            <h2 className="text-sm font-bold text-[#253B3C]">{title}</h2>
+            <h2 className="text-sm font-bold text-[#0B3B2C]">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function LecturerResultsPage() {
       {
         label: 'Điểm trung bình (/5.0)',
         data: groupScores.map((g) => g.diem_tb),
-        backgroundColor: '#087F8C',
+        backgroundColor: '#167A59',
         borderRadius: 6,
         maxBarThickness: 28,
       },
@@ -326,7 +326,7 @@ export default function LecturerResultsPage() {
       {/* HEADER + BỘ LỌC */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs space-y-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
             Kết quả khảo sát học phần
           </h1>
           <p className="text-xs text-slate-500 sm:text-sm">
@@ -344,7 +344,7 @@ export default function LecturerResultsPage() {
                 setSelectedCourse('');
                 setPage(0);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#253B3C] outline-none focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             >
               <option value="">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -363,7 +363,7 @@ export default function LecturerResultsPage() {
                 setSelectedCourse(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#253B3C] outline-none focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             >
               <option value="">Tất cả học phần phụ trách</option>
               {filteredCourseOptions.map((c) => (
@@ -391,11 +391,11 @@ export default function LecturerResultsPage() {
             <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-500">Tổng số phiếu đã nộp</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
                   <FileText size={18} />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">{overview.tong_phieu}</p>
+              <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{overview.tong_phieu}</p>
               <p className="mt-1 text-[11px] text-slate-500">Trên tổng sĩ số {overview.tong_siso} sinh viên</p>
             </div>
 
@@ -422,7 +422,7 @@ export default function LecturerResultsPage() {
                   <Star size={18} />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#087F8C]">
+              <p className="mt-2 text-2xl font-extrabold text-[#167A59]">
                 {overview.diem_tb_chung !== null ? `${overview.diem_tb_chung.toFixed(2)} / 5.0` : '—'}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">Thang đo mức độ đồng ý (1 → 5)</p>
@@ -431,11 +431,11 @@ export default function LecturerResultsPage() {
             <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-500">Phản hồi văn bản (NLP)</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
                   <BrainCircuit size={18} />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">
+              <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">
                 {overview.da_phantich_nlp}{' '}
                 <span className="text-base font-medium text-slate-400">
                   / {overview.tong_nhanxet_vanban}
@@ -492,7 +492,7 @@ export default function LecturerResultsPage() {
                     <>
                       <Doughnut data={doughnutData} options={doughnutOptions} />
                       <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center">
-                        <p className="text-2xl font-black text-[#253B3C]">{overview.da_phantich_nlp}</p>
+                        <p className="text-2xl font-black text-[#0B3B2C]">{overview.da_phantich_nlp}</p>
                         <p className="text-[11px] font-medium text-slate-500">nhận xét</p>
                       </div>
                     </>
@@ -534,7 +534,7 @@ export default function LecturerResultsPage() {
                 type="button"
                 onClick={handleGenerateAi}
                 disabled={loadingAi || overview.tong_phieu === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#16A6A1] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Sparkles size={14} className={loadingAi ? 'animate-spin' : ''} />
                 <span>{loadingAi ? 'Đang phân tích bằng AI...' : 'Tạo gợi ý cải thiện bằng AI'}</span>
@@ -549,19 +549,19 @@ export default function LecturerResultsPage() {
             )}
 
             {!aiResult ? (
-              <div className="rounded-xl border border-dashed border-[#69C9BD] bg-[#F5FBFA] p-6 text-center text-xs text-slate-600">
+              <div className="rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-6 text-center text-xs text-slate-600">
                 Nhấn nút <strong>Tạo gợi ý cải thiện bằng AI</strong> để Gemini phân tích kết quả khảo sát hiện tại và đề xuất 3–5 giải pháp cụ thể (chỉ gửi số liệu tổng hợp và nhận xét đã ẩn danh).
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl bg-[#D9F3EF]/60 border border-[#69C9BD]/70 p-4">
+                <div className="rounded-xl bg-[#E5F4EC]/60 border border-[#CBE9D9]/70 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-bold text-[#087F8C]">Tóm tắt nhận định</span>
+                    <span className="text-xs font-bold text-[#167A59]">Tóm tắt nhận định</span>
                     <span className="text-[11px] font-semibold text-slate-500">
                       Nguồn: {aiResult.nguon === 'gemini' ? `Gemini AI (${aiResult.model_name})` : 'Rule-based dự phòng'}
                     </span>
                   </div>
-                  <p className="text-xs leading-6 text-[#253B3C]">{aiResult.tomtat}</p>
+                  <p className="text-xs leading-6 text-[#0B3B2C]">{aiResult.tomtat}</p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -570,7 +570,7 @@ export default function LecturerResultsPage() {
                       <CheckCircle2 size={15} />
                       Điểm mạnh nổi bật
                     </h3>
-                    <ul className="space-y-1.5 text-xs leading-5 text-[#253B3C]">
+                    <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
                       {aiResult.diem_manh.map((item, idx) => (
                         <li key={idx}>• {item}</li>
                       ))}
@@ -582,7 +582,7 @@ export default function LecturerResultsPage() {
                       <TrendingDown size={15} />
                       Vấn đề cần lưu ý
                     </h3>
-                    <ul className="space-y-1.5 text-xs leading-5 text-[#253B3C]">
+                    <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
                       {aiResult.van_de_can_luu_y.map((item, idx) => (
                         <li key={idx}>• {item}</li>
                       ))}
@@ -592,14 +592,14 @@ export default function LecturerResultsPage() {
 
                 <div>
                   <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">
-                    <Lightbulb size={15} className="text-[#087F8C]" />
+                    <Lightbulb size={15} className="text-[#167A59]" />
                     Đề xuất hành động cải thiện
                   </h3>
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     {aiResult.de_xuat_cai_thien.map((act, idx) => (
                       <div key={idx} className="rounded-xl border border-slate-200 bg-white p-4">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-xs font-bold text-[#253B3C]">{act.tieude}</h4>
+                          <h4 className="text-xs font-bold text-[#0B3B2C]">{act.tieude}</h4>
                           <span
                             className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                               PRIORITY_STYLES[act.mucdo_uutien] || PRIORITY_STYLES['Trung bình']
@@ -633,7 +633,7 @@ export default function LecturerResultsPage() {
                     setPage(0);
                   }}
                   placeholder="Tìm trong nội dung nhận xét..."
-                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-xs text-[#253B3C] outline-none focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-xs text-[#0B3B2C] outline-none focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
               </div>
               <select
@@ -642,7 +642,7 @@ export default function LecturerResultsPage() {
                   setSentimentFilter(e.target.value);
                   setPage(0);
                 }}
-                className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#087F8C]"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#167A59]"
               >
                 <option value="">Tất cả cảm xúc</option>
                 <option value="Tích cực">Tích cực</option>
@@ -655,7 +655,7 @@ export default function LecturerResultsPage() {
                   setTopicFilter(e.target.value);
                   setPage(0);
                 }}
-                className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#087F8C]"
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-[#167A59]"
               >
                 <option value="">Tất cả chủ đề</option>
                 {topics.map((t) => (
@@ -674,9 +674,9 @@ export default function LecturerResultsPage() {
                   <article key={fb.macautraloi} className="rounded-xl border border-slate-200/90 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-bold text-[#087F8C]">{fb.mahocphan}</span>
+                        <span className="font-mono font-bold text-[#167A59]">{fb.mahocphan}</span>
                         <span className="text-slate-300">•</span>
-                        <span className="font-semibold text-[#253B3C]">{fb.tenhocphan}</span>
+                        <span className="font-semibold text-[#0B3B2C]">{fb.tenhocphan}</span>
                         <span className="text-[11px] text-slate-400">(Câu {fb.kyhieuch})</span>
                       </div>
                       {fb.tencamxuc && (
@@ -691,11 +691,11 @@ export default function LecturerResultsPage() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-2.5 text-sm leading-6 text-[#253B3C]">{fb.noidungvanban}</p>
+                    <p className="mt-2.5 text-sm leading-6 text-[#0B3B2C]">{fb.noidungvanban}</p>
                     {fb.chudes?.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
                         {fb.chudes.map((c) => (
-                          <span key={c.tenchude} className="font-semibold text-[#087F8C]">
+                          <span key={c.tenchude} className="font-semibold text-[#167A59]">
                             #{c.tenchude} ({Math.round(c.dotincay * 100)}%)
                           </span>
                         ))}
@@ -705,7 +705,7 @@ export default function LecturerResultsPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl bg-[#F5FBFA] py-10 text-center text-xs text-slate-500">
+              <div className="rounded-xl bg-[#F4FAF6] py-10 text-center text-xs text-slate-500">
                 Chưa có nhận xét văn bản phù hợp với bộ lọc.
               </div>
             )}

@@ -110,7 +110,7 @@ export default function LecturerLayout() {
       )?.label ?? 'Cổng Giảng viên';
 
   return (
-    <div className="min-h-screen bg-[#F5FBFA] text-[#253B3C]">
+    <div className="min-h-screen bg-[#F4FAF6] text-[#0B3B2C]">
       {/* HEADER */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
@@ -118,7 +118,7 @@ export default function LecturerLayout() {
             type="button"
             aria-label={sidebarOpen ? 'Đóng menu' : 'Mở menu'}
             onClick={() => setSidebarOpen((open) => !open)}
-            className="rounded-md p-2 text-[#087F8C] hover:bg-slate-100 lg:hidden"
+            className="rounded-md p-2 text-[#167A59] hover:bg-slate-100 lg:hidden"
           >
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -126,7 +126,7 @@ export default function LecturerLayout() {
             <img src={logoImg} alt="Logo Trường Đại học Trà Vinh" className="h-9 w-9 object-contain" />
           </NavLink>
           <div className="hidden min-w-0 border-l border-slate-200 pl-3 sm:block">
-            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#087F8C]">
+            <p className="truncate text-xs font-bold uppercase tracking-wide text-[#167A59]">
               Cổng giảng viên – Khảo sát học phần
             </p>
             <p className="text-[11px] text-slate-500">
@@ -147,13 +147,13 @@ export default function LecturerLayout() {
               }}
               className={`relative rounded-lg p-2 transition ${
                 notifOpen
-                  ? 'bg-[#D9F3EF] text-[#087F8C]'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#087F8C]'
+                  ? 'bg-[#E5F4EC] text-[#167A59]'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-[#167A59]'
               }`}
             >
               <Bell size={19} />
               {notifications.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#16A6A1] px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#167A59] px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {notifications.length > 9 ? '9+' : notifications.length}
                 </span>
               )}
@@ -163,15 +163,15 @@ export default function LecturerLayout() {
               <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 px-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#253B3C]">Thông báo</span>
-                    <span className="text-[11px] font-bold text-[#087F8C]">
+                    <span className="text-sm font-bold text-[#0B3B2C]">Thông báo</span>
+                    <span className="text-[11px] font-bold text-[#167A59]">
                       {notifications.length} thông báo
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={fetchNotifications}
-                    className="text-[11px] text-[#16A6A1] hover:underline font-medium"
+                    className="text-[11px] text-[#167A59] hover:text-[#116146] hover:underline font-medium"
                   >
                     Làm mới
                   </button>
@@ -189,9 +189,9 @@ export default function LecturerLayout() {
                           setNotifOpen(false);
                           navigate(`/lecturer/notifications/${n.matb}`);
                         }}
-                        className="w-full text-left rounded-xl p-2.5 transition hover:bg-[#D9F3EF]/50"
+                        className="w-full text-left rounded-xl p-2.5 transition hover:bg-[#CBE9D9]/45"
                       >
-                        <p className="text-xs font-bold text-[#253B3C] leading-snug">{n.tieudetb}</p>
+                        <p className="text-xs font-bold text-[#0B3B2C] leading-snug">{n.tieudetb}</p>
                         <p className="mt-1 text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
                           {n.noidungtb}
                         </p>
@@ -231,7 +231,7 @@ export default function LecturerLayout() {
               }}
               className="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-50 cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#D9F3EF] text-xs font-bold text-[#087F8C]">
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#E5F4EC] text-xs font-bold text-[#167A59]">
                 {lecturerInfo.url_anh ? (
                   <img
                     src={lecturerInfo.url_anh}
@@ -243,7 +243,7 @@ export default function LecturerLayout() {
                 )}
               </span>
               <span className="hidden text-left sm:block">
-                <span className="block text-xs font-bold text-[#253B3C]">
+                <span className="block text-xs font-bold text-[#0B3B2C]">
                   {lecturerInfo.tennguoidung || 'Giảng viên'}
                 </span>
                 <span className="block text-[10px] text-slate-500">
@@ -253,7 +253,7 @@ export default function LecturerLayout() {
               <ChevronDown
                 size={14}
                 className={`hidden text-slate-400 transition-transform duration-200 sm:block ${
-                  profileOpen ? 'rotate-180 text-[#087F8C]' : ''
+                  profileOpen ? 'rotate-180 text-[#167A59]' : ''
                 }`}
               />
             </button>
@@ -261,7 +261,7 @@ export default function LecturerLayout() {
             {profileOpen && (
               <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-50">
                 <div className="border-b border-slate-100 p-3">
-                  <p className="text-xs font-bold text-[#253B3C] leading-tight">
+                  <p className="text-xs font-bold text-[#0B3B2C] leading-tight">
                     {lecturerInfo.tennguoidung}
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">{lecturerInfo.email}</p>
@@ -273,7 +273,7 @@ export default function LecturerLayout() {
                       setProfileOpen(false);
                       navigate('/lecturer/profile');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#087F8C] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
                   >
                     <User size={15} className="text-slate-400" />
                     <span>Thông tin cá nhân</span>
@@ -284,7 +284,7 @@ export default function LecturerLayout() {
                       setProfileOpen(false);
                       navigate('/lecturer/profile');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#087F8C] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
                   >
                     <Key size={15} className="text-slate-400" />
                     <span>Đổi mật khẩu</span>
@@ -318,9 +318,9 @@ export default function LecturerLayout() {
         />
       )}
 
-      {/* SIDEBAR (#087F8C) */}
+      {/* SIDEBAR (#167A59) */}
       <aside
-        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#087F8C] text-white transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed bottom-10 left-0 top-16 z-20 flex w-60 flex-col bg-[#167A59] text-white transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -334,8 +334,8 @@ export default function LecturerLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-xs font-medium transition ${
                   isActive
-                    ? 'border-[#69C9BD] bg-white/15 text-white font-semibold'
-                    : 'border-transparent text-white/90 hover:bg-white/10 hover:text-white'
+                    ? 'border-[#CBE9D9] bg-[#E5F4EC] text-[#0B3B2C] font-bold shadow-2xs'
+                    : 'border-transparent text-white/95 hover:bg-[#116146] hover:text-white'
                 }`
               }
             >
@@ -348,7 +348,7 @@ export default function LecturerLayout() {
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-3 border-t border-white/20 px-5 py-3.5 text-xs font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-3 border-t border-white/20 px-5 py-3.5 text-xs font-medium text-white/90 transition hover:bg-[#116146] hover:text-white"
         >
           <LogOut size={16} />
           Đăng xuất
@@ -361,7 +361,7 @@ export default function LecturerLayout() {
           <div className="mb-4 flex items-center gap-2 text-[11px] text-slate-500">
             <span>Trang chủ</span>
             <span aria-hidden="true">›</span>
-            <span className="font-medium text-[#087F8C]">{currentPage}</span>
+            <span className="font-medium text-[#167A59]">{currentPage}</span>
           </div>
           <Outlet />
         </div>
@@ -369,7 +369,7 @@ export default function LecturerLayout() {
 
       {/* FOOTER */}
       <footer className="fixed inset-x-0 bottom-0 z-10 flex min-h-10 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2 text-[10px] text-slate-600 lg:pl-64">
-        <span className="font-medium text-[#087F8C]">
+        <span className="font-medium text-[#167A59]">
           © Hệ thống khảo sát học phần | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
         </span>
         <div className="hidden items-center gap-3 sm:flex">

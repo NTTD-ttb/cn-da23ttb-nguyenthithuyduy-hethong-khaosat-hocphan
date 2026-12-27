@@ -276,7 +276,7 @@ export default function TermCoursePage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Quản lý Học kỳ & Học phần</h1>
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Học kỳ & Học phần</h1>
           <p className="text-xs text-slate-500">
             Học kỳ thêm/sửa bằng form; Học phần hỗ trợ thêm trực tiếp hoặc Import Excel/CSV theo học kỳ đã chọn.
           </p>
@@ -291,7 +291,7 @@ export default function TermCoursePage() {
                 setImportFile(null);
                 if (!importTerm && terms[0]?.mahocky) setImportTerm(terms[0].mahocky);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#69C9BD] bg-white px-4 py-2.5 text-xs font-bold text-[#087F8C] hover:bg-[#D9F3EF]/60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-4 py-2.5 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]/60"
             >
               <UploadCloud size={15} /> Import học phần
             </button>
@@ -311,7 +311,7 @@ export default function TermCoursePage() {
                     },
                   })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
           >
             <Plus size={15} />
             <span>{tab === 'hocky' ? 'Thêm học kỳ' : 'Thêm học phần'}</span>
@@ -327,7 +327,7 @@ export default function TermCoursePage() {
               type="button"
               onClick={() => setTab('hocky')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-                tab === 'hocky' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+                tab === 'hocky' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
               <CalendarRange size={14} /> Học kỳ ({terms.length})
@@ -336,7 +336,7 @@ export default function TermCoursePage() {
               type="button"
               onClick={() => setTab('hocphan')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-                tab === 'hocphan' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+                tab === 'hocphan' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
               <BookOpen size={14} /> Học phần ({courses.length})
@@ -349,7 +349,7 @@ export default function TermCoursePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tab === 'hocky' ? 'Tìm mã, tên học kỳ, năm học...' : 'Tìm mã hoặc tên học phần...'}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30 sm:w-72"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 sm:w-72"
             />
           </div>
         </div>
@@ -359,7 +359,7 @@ export default function TermCoursePage() {
             <select
               value={filterTerm}
               onChange={(e) => setFilterTerm(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -371,7 +371,7 @@ export default function TermCoursePage() {
             <select
               value={filterKhoa}
               onChange={(e) => setFilterKhoa(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả khoa</option>
               {khoas.map((k) => (
@@ -383,7 +383,7 @@ export default function TermCoursePage() {
             <select
               value={filterGv}
               onChange={(e) => setFilterGv(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả giảng viên</option>
               {lecturers.map((gv) => (
@@ -421,9 +421,9 @@ export default function TermCoursePage() {
                   </tr>
                 ) : (
                   filteredTerms.map((t) => (
-                    <tr key={t.mahocky} className="hover:bg-[#F5FBFA]">
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#087F8C]">{t.mahocky}</td>
-                      <td className="px-5 py-3.5 font-semibold text-[#253B3C]">{t.tenhocky}</td>
+                    <tr key={t.mahocky} className="hover:bg-[#F4FAF6]">
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#167A59]">{t.mahocky}</td>
+                      <td className="px-5 py-3.5 font-semibold text-[#0B3B2C]">{t.tenhocky}</td>
                       <td className="px-5 py-3.5 text-slate-600">{t.namhoc}</td>
                       <td className="px-5 py-3.5 font-medium text-slate-600">
                         {LOAI_HK_LABELS[t.loaihk] || t.loaihk}
@@ -431,7 +431,7 @@ export default function TermCoursePage() {
                       <td className="px-5 py-3.5 text-slate-600">
                         {formatDate(t.ngaybatdau)} → {formatDate(t.ngayketthuc)}
                       </td>
-                      <td className="px-5 py-3.5 text-center font-bold text-[#253B3C]">{t.sohocphan}</td>
+                      <td className="px-5 py-3.5 text-center font-bold text-[#0B3B2C]">{t.sohocphan}</td>
                       <td className="space-x-1.5 px-5 py-3.5 text-right">
                         <button
                           type="button"
@@ -448,7 +448,7 @@ export default function TermCoursePage() {
                               },
                             })
                           }
-                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                           title="Sửa"
                         >
                           <Edit2 size={14} />
@@ -496,10 +496,10 @@ export default function TermCoursePage() {
                   </tr>
                 ) : (
                   courses.map((c) => (
-                    <tr key={c.mahocphan} className="hover:bg-[#F5FBFA]">
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#087F8C]">{c.mahocphan}</td>
+                    <tr key={c.mahocphan} className="hover:bg-[#F4FAF6]">
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#167A59]">{c.mahocphan}</td>
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[#253B3C]">{c.tenhocphan}</p>
+                        <p className="font-semibold text-[#0B3B2C]">{c.tenhocphan}</p>
                         {c.mota && <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-400">{c.mota}</p>}
                       </td>
                       <td className="px-5 py-3.5 font-semibold text-slate-700">{c.lop || '—'}</td>
@@ -508,12 +508,12 @@ export default function TermCoursePage() {
                         {c.tenhocky}
                         <span className="block text-[11px] text-slate-400">{c.namhoc}</span>
                       </td>
-                      <td className="px-5 py-3.5 text-[#253B3C]">
+                      <td className="px-5 py-3.5 text-[#0B3B2C]">
                         {c.tengiangvien || c.magiangvien}
                         <span className="block font-mono text-[10px] text-slate-400">{c.magiangvien}</span>
                       </td>
                       <td className="px-5 py-3.5 text-center">
-                        <span className="font-bold text-[#253B3C]">{c.siso}</span>
+                        <span className="font-bold text-[#0B3B2C]">{c.siso}</span>
                         <span className="text-slate-400"> / {c.sophieu_danop}</span>
                       </td>
                       <td className="space-x-1.5 px-5 py-3.5 text-right">
@@ -532,7 +532,7 @@ export default function TermCoursePage() {
                               },
                             })
                           }
-                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                           title="Sửa"
                         >
                           <Edit2 size={14} />
@@ -560,7 +560,7 @@ export default function TermCoursePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveTerm} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {termModal.mode === 'add' ? 'Thêm học kỳ mới' : 'Cập nhật học kỳ'}
               </h3>
               <button type="button" onClick={() => setTermModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -636,7 +636,7 @@ export default function TermCoursePage() {
               <button type="button" onClick={() => setTermModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu học kỳ
               </button>
             </div>
@@ -649,7 +649,7 @@ export default function TermCoursePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveCourse} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {courseModal.mode === 'add' ? 'Thêm học phần mới' : 'Cập nhật học phần'}
               </h3>
               <button type="button" onClick={() => setCourseModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -739,7 +739,7 @@ export default function TermCoursePage() {
               <button type="button" onClick={() => setCourseModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu học phần
               </button>
             </div>
@@ -753,7 +753,7 @@ export default function TermCoursePage() {
           <form onSubmit={handleImportSubmit} className="w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#253B3C]">Import học phần từ Excel / CSV</h3>
+                <h3 className="text-base font-bold text-[#0B3B2C]">Import học phần từ Excel / CSV</h3>
                 <p className="text-[11px] text-slate-500">
                   Cột bắt buộc: <code>mahocphan</code>, <code>tenhocphan</code>, <code>makhoa</code>, <code>magiangvien</code> (tùy chọn: <code>mota</code>).
                 </p>
@@ -763,14 +763,14 @@ export default function TermCoursePage() {
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-[#69C9BD]/60 bg-[#F5FBFA] p-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-[#CBE9D9]/60 bg-[#F4FAF6] p-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex-1">
-                <label className="mb-1 block text-xs font-bold text-[#087F8C]">1. Chọn học kỳ áp dụng *</label>
+                <label className="mb-1 block text-xs font-bold text-[#167A59]">1. Chọn học kỳ áp dụng *</label>
                 <select
                   required
                   value={importTerm}
                   onChange={(e) => setImportTerm(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#253B3C]"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0B3B2C]"
                 >
                   <option value="">-- Chọn học kỳ --</option>
                   {terms.map((t) => (
@@ -783,7 +783,7 @@ export default function TermCoursePage() {
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#69C9BD] bg-white px-3.5 py-2 text-xs font-bold text-[#087F8C] hover:bg-[#D9F3EF]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-3.5 py-2 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]"
               >
                 <Download size={14} /> Tải file mẫu (.xlsx)
               </button>
@@ -796,7 +796,7 @@ export default function TermCoursePage() {
                 type="file"
                 accept=".xlsx,.xls,.csv"
                 onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                className="w-full rounded-xl border border-dashed border-[#69C9BD] bg-white p-3 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#D9F3EF] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#087F8C]"
+                className="w-full rounded-xl border border-dashed border-[#CBE9D9] bg-white p-3 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#E5F4EC] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#167A59]"
               />
             </div>
 
@@ -827,7 +827,7 @@ export default function TermCoursePage() {
               <button
                 type="submit"
                 disabled={importing}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-50"
               >
                 <UploadCloud size={14} /> {importing ? 'Đang nhập...' : 'Thực hiện import'}
               </button>

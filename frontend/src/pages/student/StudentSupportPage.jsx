@@ -4,9 +4,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   HelpCircle,
-  MessageSquare,
   RotateCcw,
   Send,
   Ticket,
@@ -197,47 +195,6 @@ export default function StudentSupportPage() {
           <p className="text-xs text-white/90 sm:text-sm leading-relaxed">
             Gửi thắc mắc về kỹ thuật khảo sát, thông tin học phần hoặc các góp ý. Bạn có thể theo dõi trạng thái và phản hồi của quản trị viên trong lịch sử yêu cầu.
           </p>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex items-center gap-3 rounded-xl border border-[#CBE9D9]/40 bg-white/15 p-3.5 backdrop-blur-xs">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
-              <Ticket size={18} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">
-                MÃ YÊU CẦU
-              </p>
-              <p className="text-sm font-extrabold text-white">Được tạo tự động</p>
-              <p className="text-[10px] text-white/85">Hiển thị trong lịch sử hỗ trợ</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-[#CBE9D9]/40 bg-white/15 p-3.5 backdrop-blur-xs">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
-              <MessageSquare size={18} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">
-                PHẢN HỒI
-              </p>
-              <p className="text-sm font-extrabold text-white">Theo từng yêu cầu</p>
-              <p className="text-[10px] text-white/85">Hiển thị khi có phản hồi</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-[#CBE9D9]/40 bg-white/15 p-3.5 backdrop-blur-xs">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
-              <Clock size={18} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">
-                THỜI GIAN GỬI
-              </p>
-              <p className="text-xs font-bold text-white">Ghi nhận tự động</p>
-              <p className="text-[10px] text-white/85">Theo thời gian trên hệ thống</p>
-            </div>
-          </div>
         </div>
       </div>
 

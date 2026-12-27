@@ -44,6 +44,7 @@ export default function StudentHomePage() {
   const [allSurveys, setAllSurveys] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [notifPage, setNotifPage] = useState(1);
+  const [selectedNotif, setSelectedNotif] = useState(null);
   const [recentTab, setRecentTab] = useState('all');
 
   const NOTIF_PAGE_SIZE = 2;
@@ -246,7 +247,16 @@ export default function StudentHomePage() {
                 paginatedNotifications.map((notif) => (
                   <div
                     key={notif.matb}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#CBE9D9] hover:bg-[#CBE9D9]/45"
+                    onClick={() => setSelectedNotif(notif)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedNotif(notif);
+                      }
+                    }}
+                    className="cursor-pointer rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#CBE9D9] hover:bg-[#CBE9D9]/45"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-xs font-bold text-[#0B3B2C] leading-snug">
@@ -265,8 +275,11 @@ export default function StudentHomePage() {
                     <div className="mt-2.5 flex justify-end">
                       <button
                         type="button"
-                        onClick={() => navigate('/student/support')}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59] hover:text-[#116146] hover:underline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedNotif(notif);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59] hover:text-[#116146] hover:underline cursor-pointer"
                       >
                         <span>Xem chi tiết</span>
                         <ChevronRight size={13} />
@@ -327,8 +340,8 @@ export default function StudentHomePage() {
 
               <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#CBE9D9]/60">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E5F4EC] text-[10px] font-bold text-[#167A59]">
-                    1
+                  <span className="w-4 shrink-0 text-center text-xs font-extrabold leading-snug text-[#0B3B2C]">
+                    1.
                   </span>
                   <p className="text-[11px] leading-snug">
                     <strong>Đánh giá trung thực:</strong> Đánh giá khách quan theo trải nghiệm học tập thực tế của bạn.
@@ -336,8 +349,8 @@ export default function StudentHomePage() {
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">
-                    2
+                  <span className="w-4 shrink-0 text-center text-xs font-extrabold leading-snug text-[#0B3B2C]">
+                    2.
                   </span>
                   <p className="text-[11px] leading-snug">
                     <strong>Bảo mật danh tính 100%:</strong> Giảng viên chỉ xem được điểm tổng hợp, hoàn toàn không biết người đánh giá.
@@ -345,8 +358,8 @@ export default function StudentHomePage() {
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-700">
-                    3
+                  <span className="w-4 shrink-0 text-center text-xs font-extrabold leading-snug text-[#0B3B2C]">
+                    3.
                   </span>
                   <p className="text-[11px] leading-snug">
                     <strong>Hoàn thành đúng hạn:</strong> Thực hiện khảo sát trong thời gian đợt khảo sát đang mở.
@@ -491,6 +504,81 @@ export default function StudentHomePage() {
           </table>
         </div>
       </div>
+
+      {/* MODAL CHI TIẾT THÔNG BÁO */}
+      {selectedNotif && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="student-notif-detail-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedNotif(null);
+          }}
+        >
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#CBE9D9] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#CBE9D9]/80 bg-[#E5F4EC] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#167A59] text-white">
+                  <Bell size={18} />
+                </span>
+                <div>
+                  <h2
+                    id="student-notif-detail-title"
+                    className="text-sm font-bold text-[#0B3B2C]"
+                  >
+                    Chi tiết thông báo
+                  </h2>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#167A59]">
+                    {selectedNotif.doituongnhan === 'canhan'
+                      ? 'Thông báo cá nhân'
+                      : selectedNotif.doituongnhan === 'sinhvien'
+                      ? 'Dành cho Sinh viên'
+                      : 'Thông báo chung'}{' '}
+                    • #{selectedNotif.matb}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNotif(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/70 hover:text-[#0B3B2C] cursor-pointer"
+                aria-label="Đóng thông báo"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-4 p-5 sm:p-6">
+              <div>
+                <h3 className="text-base font-bold leading-snug text-[#0B3B2C]">
+                  {selectedNotif.tieudetb}
+                </h3>
+                <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <Clock size={12} className="text-[#167A59]" />
+                  <span>Đăng lúc: {formatDate(selectedNotif.thoidiemtb)}</span>
+                </div>
+              </div>
+
+              <div className="max-h-[45vh] overflow-y-auto rounded-xl border border-[#CBE9D9]/70 bg-[#F4FAF6] p-4">
+                <p className="whitespace-pre-line text-xs leading-relaxed text-[#0B3B2C] sm:text-[13px]">
+                  {selectedNotif.noidungtb}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end border-t border-slate-100 px-5 py-3.5">
+              <button
+                type="button"
+                onClick={() => setSelectedNotif(null)}
+                className="rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#116146] cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL HƯỚNG DẪN */}
       {showGuideModal && (

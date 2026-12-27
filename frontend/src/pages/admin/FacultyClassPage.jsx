@@ -138,7 +138,7 @@ export default function FacultyClassPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Quản lý Khoa và Lớp</h1>
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Khoa và Lớp</h1>
           <p className="text-xs text-slate-500">Thêm, sửa, xóa danh mục khoa và lớp hành chính.</p>
         </div>
         <button
@@ -151,7 +151,7 @@ export default function FacultyClassPage() {
                   data: { malop: '', tenlop: '', makhoa: khoas[0]?.makhoa || '', trangthailop: 'hoatdong' },
                 })
           }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
         >
           <Plus size={15} />
           <span>{tab === 'khoa' ? 'Thêm khoa mới' : 'Thêm lớp mới'}</span>
@@ -165,7 +165,7 @@ export default function FacultyClassPage() {
             type="button"
             onClick={() => setTab('khoa')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-              tab === 'khoa' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+              tab === 'khoa' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
             }`}
           >
             <Building2 size={14} /> Khoa ({khoas.length})
@@ -174,7 +174,7 @@ export default function FacultyClassPage() {
             type="button"
             onClick={() => setTab('lop')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
-              tab === 'lop' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+              tab === 'lop' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
             }`}
           >
             <Users size={14} /> Lớp ({lops.length})
@@ -186,7 +186,7 @@ export default function FacultyClassPage() {
             <select
               value={filterKhoa}
               onChange={(e) => setFilterKhoa(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả khoa</option>
               {khoas.map((k) => (
@@ -202,7 +202,7 @@ export default function FacultyClassPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm mã hoặc tên..."
-              className="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             />
           </div>
         </div>
@@ -225,9 +225,9 @@ export default function FacultyClassPage() {
               <tbody className="divide-y divide-slate-100">
                 {!loading &&
                   filteredKhoas.map((k) => (
-                    <tr key={k.makhoa} className="hover:bg-[#F5FBFA]">
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#087F8C]">{k.makhoa}</td>
-                      <td className="px-5 py-3.5 font-semibold text-[#253B3C]">{k.tenkhoa}</td>
+                    <tr key={k.makhoa} className="hover:bg-[#F4FAF6]">
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#167A59]">{k.makhoa}</td>
+                      <td className="px-5 py-3.5 font-semibold text-[#0B3B2C]">{k.tenkhoa}</td>
                       <td className="px-5 py-3.5 text-center text-slate-600">
                         {k.solop} lớp · {k.sogiangvien} GV · {k.sosinhvien} SV
                       </td>
@@ -240,7 +240,7 @@ export default function FacultyClassPage() {
                         <button
                           type="button"
                           onClick={() => setKhoaModal({ mode: 'edit', data: { ...k } })}
-                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                           title="Sửa"
                         >
                           <Edit2 size={14} />
@@ -273,11 +273,11 @@ export default function FacultyClassPage() {
               <tbody className="divide-y divide-slate-100">
                 {!loading &&
                   filteredLops.map((l) => (
-                    <tr key={l.malop} className="hover:bg-[#F5FBFA]">
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#087F8C]">{l.malop}</td>
-                      <td className="px-5 py-3.5 font-semibold text-[#253B3C]">{l.tenlop}</td>
+                    <tr key={l.malop} className="hover:bg-[#F4FAF6]">
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#167A59]">{l.malop}</td>
+                      <td className="px-5 py-3.5 font-semibold text-[#0B3B2C]">{l.tenlop}</td>
                       <td className="px-5 py-3.5 text-slate-600">{l.tenkhoa || l.makhoa}</td>
-                      <td className="px-5 py-3.5 text-center font-bold text-[#253B3C]">{l.sosinhvien}</td>
+                      <td className="px-5 py-3.5 text-center font-bold text-[#0B3B2C]">{l.sosinhvien}</td>
                       <td className="px-5 py-3.5 text-center">
                         <span className={`font-semibold ${l.trangthailop === 'hoatdong' ? 'text-emerald-700' : 'text-slate-500'}`}>
                           ● {l.trangthailop === 'hoatdong' ? 'Hoạt động' : 'Ngưng'}
@@ -287,7 +287,7 @@ export default function FacultyClassPage() {
                         <button
                           type="button"
                           onClick={() => setLopModal({ mode: 'edit', data: { ...l } })}
-                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                          className="rounded-lg p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                           title="Sửa"
                         >
                           <Edit2 size={14} />
@@ -314,7 +314,7 @@ export default function FacultyClassPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveKhoa} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {khoaModal.mode === 'add' ? 'Thêm khoa mới' : 'Cập nhật khoa'}
               </h3>
               <button type="button" onClick={() => setKhoaModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -355,7 +355,7 @@ export default function FacultyClassPage() {
               <button type="button" onClick={() => setKhoaModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu
               </button>
             </div>
@@ -368,7 +368,7 @@ export default function FacultyClassPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveLop} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {lopModal.mode === 'add' ? 'Thêm lớp mới' : 'Cập nhật lớp'}
               </h3>
               <button type="button" onClick={() => setLopModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -425,7 +425,7 @@ export default function FacultyClassPage() {
               <button type="button" onClick={() => setLopModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu
               </button>
             </div>

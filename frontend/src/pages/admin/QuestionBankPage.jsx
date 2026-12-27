@@ -196,7 +196,7 @@ export default function QuestionBankPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Quản lý Bộ câu hỏi khảo sát</h1>
+          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Bộ câu hỏi khảo sát</h1>
           <p className="text-xs text-slate-500">
             Chọn một bộ câu hỏi ở cột trái để thêm, sửa, xóa và sắp xếp các câu hỏi bên phải.
           </p>
@@ -204,7 +204,7 @@ export default function QuestionBankPage() {
         <button
           type="button"
           onClick={() => setBankModal({ mode: 'add', data: { ...EMPTY_BANK } })}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
         >
           <Plus size={15} /> Thêm bộ câu hỏi
         </button>
@@ -215,13 +215,13 @@ export default function QuestionBankPage() {
         <div className="space-y-3 lg:col-span-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
             <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-              <ClipboardList size={15} className="text-[#087F8C]" /> Bộ câu hỏi ({banks.length})
+              <ClipboardList size={15} className="text-[#167A59]" /> Bộ câu hỏi ({banks.length})
             </h2>
 
             {loadingBanks ? (
               <div className="py-8 text-center text-xs text-slate-400">Đang tải...</div>
             ) : banks.length === 0 ? (
-              <div className="rounded-xl bg-[#F5FBFA] p-6 text-center text-xs text-slate-500">
+              <div className="rounded-xl bg-[#F4FAF6] p-6 text-center text-xs text-slate-500">
                 Chưa có bộ câu hỏi nào. Nhấn &ldquo;Thêm bộ câu hỏi&rdquo; để bắt đầu.
               </div>
             ) : (
@@ -234,13 +234,13 @@ export default function QuestionBankPage() {
                       onClick={() => setSelectedBankId(b.maboch)}
                       className={`cursor-pointer rounded-xl border p-3.5 transition ${
                         active
-                          ? 'border-[#087F8C] bg-[#D9F3EF]/50 shadow-2xs'
-                          : 'border-slate-200 bg-white hover:border-[#69C9BD] hover:bg-[#F5FBFA]'
+                          ? 'border-[#167A59] bg-[#E5F4EC]/50 shadow-2xs'
+                          : 'border-slate-200 bg-white hover:border-[#CBE9D9] hover:bg-[#F4FAF6]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className={`text-xs font-bold ${active ? 'text-[#087F8C]' : 'text-[#253B3C]'}`}>
+                          <p className={`text-xs font-bold ${active ? 'text-[#167A59]' : 'text-[#0B3B2C]'}`}>
                             {b.tenboch}
                           </p>
                           {b.mota && (
@@ -260,7 +260,7 @@ export default function QuestionBankPage() {
                                 data: { maboch: b.maboch, tenboch: b.tenboch, mota: b.mota || '' },
                               });
                             }}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-[#087F8C]"
+                            className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-[#167A59]"
                             title="Sửa bộ câu hỏi"
                           >
                             <Edit2 size={13} />
@@ -288,7 +288,7 @@ export default function QuestionBankPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-sm font-bold text-[#253B3C]">
+                <h2 className="text-sm font-bold text-[#0B3B2C]">
                   {selectedBank ? selectedBank.tenboch : 'Chưa chọn bộ câu hỏi'}
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -306,7 +306,7 @@ export default function QuestionBankPage() {
                       data: { ...EMPTY_QUESTION, thutuch: questions.length + 1 },
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116146]"
                 >
                   <Plus size={14} /> Thêm câu hỏi
                 </button>
@@ -320,22 +320,22 @@ export default function QuestionBankPage() {
             ) : loadingQuestions ? (
               <div className="py-12 text-center text-xs text-slate-400">Đang tải danh sách câu hỏi...</div>
             ) : questions.length === 0 ? (
-              <div className="rounded-xl bg-[#F5FBFA] py-12 text-center text-xs text-slate-500">
+              <div className="rounded-xl bg-[#F4FAF6] py-12 text-center text-xs text-slate-500">
                 Bộ câu hỏi này chưa có câu hỏi nào.
               </div>
             ) : (
               <div className="space-y-5">
                 {groupedQuestions.map(([phan, items]) => (
                   <div key={phan} className="space-y-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-[#087F8C]">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-[#167A59]">
                       {phan} ({items.length})
                     </h3>
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                       {items.map((q) => (
-                        <div key={q.macauhoi} className="flex flex-col gap-2 p-3.5 hover:bg-[#F5FBFA] sm:flex-row sm:items-start sm:justify-between">
+                        <div key={q.macauhoi} className="flex flex-col gap-2 p-3.5 hover:bg-[#F4FAF6] sm:flex-row sm:items-start sm:justify-between">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                              <span className="font-mono font-bold text-[#087F8C]">#{q.thutuch} · {q.kyhieuch}</span>
+                              <span className="font-mono font-bold text-[#167A59]">#{q.thutuch} · {q.kyhieuch}</span>
                               <span className="text-slate-300">•</span>
                               <span className="font-semibold text-slate-600">{LOAI_CH_LABELS[q.loaich] || q.loaich}</span>
                               {q.batbuoc && (
@@ -345,13 +345,13 @@ export default function QuestionBankPage() {
                             {q.nhomch && (
                               <p className="text-[11px] font-medium text-slate-500">{q.nhomch}</p>
                             )}
-                            <p className="text-xs leading-5 text-[#253B3C]">{q.noidungch}</p>
+                            <p className="text-xs leading-5 text-[#0B3B2C]">{q.noidungch}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
                             <button
                               type="button"
                               onClick={() => setQModal({ mode: 'edit', data: { ...q, nhomch: q.nhomch || '' } })}
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                               title="Sửa câu hỏi"
                             >
                               <Edit2 size={14} />
@@ -381,7 +381,7 @@ export default function QuestionBankPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveBank} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {bankModal.mode === 'add' ? 'Thêm bộ câu hỏi mới' : 'Cập nhật bộ câu hỏi'}
               </h3>
               <button type="button" onClick={() => setBankModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -410,7 +410,7 @@ export default function QuestionBankPage() {
               <button type="button" onClick={() => setBankModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu
               </button>
             </div>
@@ -423,7 +423,7 @@ export default function QuestionBankPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <form onSubmit={handleSaveQuestion} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#253B3C]">
+              <h3 className="text-base font-bold text-[#0B3B2C]">
                 {qModal.mode === 'add' ? 'Thêm câu hỏi mới' : 'Cập nhật câu hỏi'}
               </h3>
               <button type="button" onClick={() => setQModal(null)} className="text-slate-400 hover:text-slate-600">
@@ -489,7 +489,7 @@ export default function QuestionBankPage() {
                     type="checkbox"
                     checked={Boolean(qModal.data.batbuoc)}
                     onChange={(e) => setQModal((m) => ({ ...m, data: { ...m.data, batbuoc: e.target.checked } }))}
-                    className="h-4 w-4 accent-[#087F8C]"
+                    className="h-4 w-4 accent-[#167A59]"
                   />
                   Câu hỏi bắt buộc trả lời
                 </label>
@@ -510,7 +510,7 @@ export default function QuestionBankPage() {
               <button type="button" onClick={() => setQModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold">
                 Hủy
               </button>
-              <button type="submit" className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]">
+              <button type="submit" className="rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146]">
                 Lưu câu hỏi
               </button>
             </div>

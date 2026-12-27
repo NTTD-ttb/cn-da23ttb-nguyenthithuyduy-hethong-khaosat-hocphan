@@ -42,7 +42,7 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#F5FBFA] text-[#253B3C]">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F4FAF6] text-[#0B3B2C]">
       {/* HEADER */}
       <header className="w-full bg-white border-b border-slate-200/80 py-3.5 px-6 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
@@ -50,7 +50,7 @@ const AdminLoginPage = () => {
             <img src={logoImg} alt="TVU Logo" className="h-full w-full object-contain" />
           </div>
           <div>
-            <h1 className="text-xs sm:text-sm font-bold text-[#087F8C] tracking-wide">
+            <h1 className="text-xs sm:text-sm font-bold text-[#167A59] tracking-wide">
               CỔNG QUẢN TRỊ HỆ THỐNG KHẢO SÁT
             </h1>
             <p className="text-[11px] text-slate-500">Trường Kỹ thuật và Công nghệ - ĐH Trà Vinh</p>
@@ -59,7 +59,7 @@ const AdminLoginPage = () => {
 
         <Link
           to="/login"
-          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#087F8C] transition"
+          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#167A59] transition"
         >
           <ArrowLeft size={14} />
           <span>Về trang sinh viên</span>
@@ -70,10 +70,10 @@ const AdminLoginPage = () => {
       <main className="flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl p-8 shadow-xl shadow-slate-200/60">
           <div className="text-center mb-6">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C] mb-3">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E5F4EC] text-[#167A59] mb-3">
               <Server size={28} />
             </div>
-            <h2 className="text-xl font-bold text-[#253B3C] tracking-tight">
+            <h2 className="text-xl font-bold text-[#0B3B2C] tracking-tight">
               Quản Trị Viên Đăng Nhập
             </h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -103,7 +103,7 @@ const AdminLoginPage = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@tvu.edu.vn hoặc ADMIN01"
-                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-4 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-4 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
               </div>
             </div>
@@ -122,7 +122,7 @@ const AdminLoginPage = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
@@ -137,7 +137,7 @@ const AdminLoginPage = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#087F8C] hover:bg-[#16A6A1] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#087F8C]/20 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#167A59] hover:bg-[#116146] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#167A59]/20 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               <LogIn size={16} />
               <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập Quản Trị'}</span>
@@ -146,7 +146,7 @@ const AdminLoginPage = () => {
 
           <div className="mt-6 pt-4 border-t border-slate-100 text-center">
             <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-              <ShieldCheck size={13} className="text-[#087F8C]" />
+              <ShieldCheck size={13} className="text-[#167A59]" />
               <span>Phân hệ Quản trị viên • Bảo mật JWT</span>
             </p>
           </div>

@@ -42,7 +42,7 @@ export default function LecturerNotificationDetailPage() {
       <button
         type="button"
         onClick={() => navigate('/lecturer/home')}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#253B3C] transition hover:border-[#69C9BD] hover:text-[#087F8C]"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#0B3B2C] transition hover:border-[#CBE9D9] hover:text-[#167A59]"
       >
         <ArrowLeft size={14} />
         <span>Quay lại Trang chủ</span>
@@ -60,22 +60,22 @@ export default function LecturerNotificationDetailPage() {
         </div>
       ) : (
         <article className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
-          <div className="border-b border-slate-100 bg-[#D9F3EF]/50 px-6 py-5">
+          <div className="border-b border-slate-100 bg-[#E5F4EC]/50 px-6 py-5">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#087F8C] text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#167A59] text-white">
                 <Bell size={20} />
               </span>
               <div className="space-y-2">
-                <h1 className="text-lg font-bold text-[#253B3C] sm:text-xl leading-snug">
+                <h1 className="text-lg font-bold text-[#0B3B2C] sm:text-xl leading-snug">
                   {notif.tieudetb}
                 </h1>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock size={13} className="text-[#087F8C]" />
+                    <Clock size={13} className="text-[#167A59]" />
                     {formatDateTime(notif.thoidiemtb)}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <User size={13} className="text-[#087F8C]" />
+                    <User size={13} className="text-[#167A59]" />
                     Người đăng: <strong>{notif.ten_nguoitao || 'Quản trị viên'}</strong>
                   </span>
                 </div>
@@ -84,7 +84,7 @@ export default function LecturerNotificationDetailPage() {
           </div>
 
           <div className="px-6 py-6">
-            <p className="whitespace-pre-wrap text-sm leading-7 text-[#253B3C]">
+            <p className="whitespace-pre-wrap text-sm leading-7 text-[#0B3B2C]">
               {notif.noidungtb}
             </p>
           </div>

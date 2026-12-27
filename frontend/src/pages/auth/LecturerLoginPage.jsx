@@ -4,8 +4,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   AlertCircle,
   ArrowLeft,
-  BarChart3,
-  BookOpenCheck,
   Eye,
   EyeOff,
   Lock,
@@ -45,7 +43,7 @@ const LecturerLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#F5FBFA] text-[#253B3C]">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F4FAF6] text-[#0B3B2C]">
       {/* HEADER */}
       <header className="w-full bg-white border-b border-slate-200/80 py-3.5 px-4 sm:px-8 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
@@ -57,7 +55,7 @@ const LecturerLoginPage = () => {
             />
           </div>
           <div>
-            <h1 className="text-xs sm:text-sm font-bold text-[#087F8C] tracking-tight leading-snug">
+            <h1 className="text-xs sm:text-sm font-bold text-[#167A59] tracking-tight leading-snug">
               CỔNG GIẢNG VIÊN – HỆ THỐNG KHẢO SÁT HỌC PHẦN
             </h1>
             <p className="text-[11px] text-slate-500 font-medium">
@@ -68,7 +66,7 @@ const LecturerLoginPage = () => {
 
         <Link
           to="/login"
-          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#087F8C] font-medium transition"
+          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#167A59] font-medium transition"
         >
           <ArrowLeft size={14} />
           <span className="hidden sm:inline">Về trang sinh viên</span>
@@ -77,130 +75,96 @@ const LecturerLoginPage = () => {
 
       {/* MAIN */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-4">
-        <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12">
-          {/* CỘT TRÁI */}
-          <div className="md:col-span-5 bg-gradient-to-br from-[#087F8C] to-[#16A6A1] p-8 text-white flex flex-col justify-between">
-            <div className="space-y-5">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-[#69C9BD]/60">
-                <BookOpenCheck size={24} className="text-white" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D9F3EF]">
-                  Dành cho Giảng viên
-                </p>
-                <h2 className="mt-1.5 text-2xl font-bold leading-snug">
-                  Theo dõi phản hồi & cải tiến chất lượng giảng dạy
-                </h2>
-                <p className="mt-3 text-xs leading-relaxed text-white/90">
-                  Xem tổng hợp điểm đánh giá định lượng, phân bố cảm xúc và chủ đề phản ánh của sinh viên cho các học phần phụ trách.
-                </p>
-              </div>
-            </div>
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-6 sm:p-9 flex flex-col justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-[#0B3B2C] tracking-tight">
+              Đăng nhập Giảng viên
+            </h2>
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Sử dụng email giảng viên hoặc mã giảng viên do nhà trường cấp để truy cập hệ thống.
+            </p>
 
-            <div className="mt-8 space-y-3 border-t border-white/20 pt-5 text-xs text-white/95">
-              <div className="flex items-start gap-2.5">
-                <BarChart3 size={16} className="mt-0.5 shrink-0 text-[#D9F3EF]" />
-                <span>Thống kê chi tiết theo từng học phần và học kỳ.</span>
+            {error && (
+              <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-red-50 p-3 text-xs text-red-600 border border-red-100">
+                <AlertCircle size={16} className="shrink-0" />
+                <span>{error}</span>
               </div>
-              <div className="flex items-start gap-2.5">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#D9F3EF]" />
-                <span>Dữ liệu khảo sát được ẩn danh 100% nhằm đảm bảo tính khách quan.</span>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Email giảng viên hoặc Mã giảng viên
+                </label>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                    <User size={16} />
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="VD: nnlam@tvu.edu.vn hoặc GV001"
+                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                  />
+                </div>
               </div>
-            </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Mật khẩu <span className="text-red-500">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      alert('Vui lòng liên hệ Quản trị viên qua email ktcn@tvu.edu.vn để được cấp lại mật khẩu.')
+                    }
+                    className="text-[11px] text-slate-500 hover:text-[#167A59] transition cursor-pointer"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                    <Lock size={16} />
+                  </div>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Nhập mật khẩu"
+                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#167A59] hover:bg-[#116146] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#167A59]/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
+              >
+                <LogIn size={16} />
+                <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập Giảng viên'}</span>
+              </button>
+            </form>
           </div>
 
-          {/* CỘT PHẢI */}
-          <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-[#253B3C] tracking-tight">
-                Đăng nhập Giảng viên
-              </h2>
-              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Sử dụng email giảng viên hoặc mã giảng viên do nhà trường cấp để truy cập hệ thống.
-              </p>
-
-              {error && (
-                <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-red-50 p-3 text-xs text-red-600 border border-red-100">
-                  <AlertCircle size={16} className="shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Email giảng viên hoặc Mã giảng viên
-                  </label>
-                  <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                      <User size={16} />
-                    </div>
-                    <input
-                      type="text"
-                      required
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="VD: nnlam@tvu.edu.vn hoặc GV001"
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Mật khẩu <span className="text-red-500">*</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        alert('Vui lòng liên hệ Quản trị viên qua email ktcn@tvu.edu.vn để được cấp lại mật khẩu.')
-                      }
-                      className="text-[11px] text-slate-500 hover:text-[#087F8C] transition cursor-pointer"
-                    >
-                      Quên mật khẩu?
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                      <Lock size={16} />
-                    </div>
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Nhập mật khẩu"
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#087F8C] hover:bg-[#16A6A1] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#087F8C]/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
-                >
-                  <LogIn size={16} />
-                  <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập Giảng viên'}</span>
-                </button>
-              </form>
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Phân hệ Giảng viên • v2.0</span>
-              <span className="flex items-center gap-1">
-                <ShieldCheck size={13} />
-                Bảo mật JWT
-              </span>
-            </div>
+          <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Phân hệ Giảng viên • v2.0</span>
+            <span className="flex items-center gap-1">
+              <ShieldCheck size={13} />
+              Bảo mật JWT
+            </span>
           </div>
         </div>
       </main>

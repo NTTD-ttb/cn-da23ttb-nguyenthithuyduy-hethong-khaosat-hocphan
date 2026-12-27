@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  BookOpenCheck,
-  CheckCircle2,
-  Clock3,
-  Printer,
-  RotateCcw,
-  Search,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { Printer, RotateCcw, Search, X } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
 const EMPTY_TERMS = [];
@@ -18,6 +9,7 @@ const getErrorMessage = (error) =>
 
 export default function StudentStatsPage() {
   const [summary, setSummary] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,15 +18,26 @@ export default function StudentStatsPage() {
 
   useEffect(() => {
     let active = true;
-    axiosClient
-      .get('/student/stats/summary')
-      .then((data) => {
+    Promise.allSettled([
+      axiosClient.get('/student/stats/summary'),
+      axiosClient.get('/student/profile'),
+    ])
+      .then(([statsRes, profRes]) => {
         if (!active) return;
+        if (statsRes.status !== 'fulfilled') {
+          throw statsRes.reason || new Error('Không thể tải thống kê khảo sát.');
+        }
+        const data = statsRes.value;
         const result = data?.data || data;
         if (!result || !Array.isArray(result.theo_hocky)) {
           throw new Error('Dữ liệu thống kê học kỳ không hợp lệ.');
         }
         setSummary(result);
+
+        if (profRes.status === 'fulfilled' && profRes.value) {
+          const p = profRes.value?.data || profRes.value;
+          if (p) setProfile(p);
+        }
         setError('');
       })
       .catch((requestError) => {
@@ -59,162 +62,335 @@ export default function StudentStatsPage() {
     });
   }, [terms, searchTerm, selectedTerm]);
 
-  const selectedTermStats =
-    selectedTerm === 'all'
-      ? null
-      : terms.find((term) => String(term.mahocky) === selectedTerm);
-  const scopedTotal = selectedTermStats?.tong_duocgiao ?? summary?.tong_hocphan ?? 0;
-  const scopedCompleted = selectedTermStats?.dahoanthanh ?? summary?.tong_dahoanthanh ?? 0;
-
   const handleResetFilters = () => {
     setSearchTerm('');
     setSelectedTerm('all');
   };
 
   const handleExportCertificate = (term) => {
-    const certificateWindow = window.open('', '_blank', 'width=900,height=700');
+    const certificateWindow = window.open('', '_blank', 'width=960,height=640');
     if (!certificateWindow) {
       window.alert('Trình duyệt đang chặn cửa sổ xuất chứng nhận. Vui lòng cho phép cửa sổ bật lên.');
       return;
     }
 
     const printDocument = certificateWindow.document;
-    printDocument.title = `Chứng nhận khảo sát ${term.tenhocky}`;
+    printDocument.title = `Chứng nhận hoàn thành khảo sát - ${term.tenhocky}`;
+
+    const pct = Math.min(100, Math.max(0, Number(term.tyle_hoanthanh || 0)));
+    const studentName = (profile?.tennguoidung || 'SINH VIÊN').toLocaleUpperCase('vi');
+    const studentCode = profile?.manguoidung || '—';
+    const classCode = profile?.malop || '—';
+    const facultyName = profile?.tenkhoa || '';
 
     const style = printDocument.createElement('style');
     style.textContent = `
-      body { margin: 0; padding: 48px; color: #0B3B2C; font: 15px Arial, sans-serif; }
-      main { max-width: 760px; margin: 0 auto; border: 2px solid #167A59; padding: 42px; }
-      h1 { margin: 0; color: #167A59; text-align: center; font-size: 24px; }
-      .subtitle { margin: 12px 0 32px; color: #475569; text-align: center; }
-      table { width: 100%; border-collapse: collapse; }
-      td { border: 1px solid #cbd5e1; padding: 14px 16px; }
-      td:first-child { width: 48%; background: #f8fafc; font-weight: 600; }
-      .footer { margin-top: 32px; color: #64748b; font-size: 12px; text-align: center; }
-      @media print { body { padding: 0; } main { border: 2px solid #167A59; } }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 36px 24px;
+        background: #f4faf6;
+        color: #0b3b2c;
+        font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .toolbar {
+        max-width: 820px;
+        margin: 0 auto 16px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .print-btn {
+        border: none;
+        background: #167a59;
+        color: #ffffff;
+        padding: 9px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .print-btn:hover { background: #116146; }
+      .cert {
+        max-width: 820px;
+        margin: 0 auto;
+        background: #fbfdfb;
+        border: 2px solid #cbe9d9;
+        border-radius: 16px;
+        padding: 40px 44px 32px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(11, 59, 44, 0.08);
+      }
+      .cert-title {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: #167a59;
+        text-transform: uppercase;
+      }
+      .divider-top {
+        width: 58%;
+        height: 1.5px;
+        margin: 14px auto 22px;
+        background: #167a59;
+        opacity: 0.55;
+      }
+      .intro-label {
+        margin: 0;
+        font-size: 14px;
+        color: #334155;
+      }
+      .student-name {
+        margin: 8px 0 10px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: #0b3b2c;
+      }
+      .student-meta {
+        margin: 0;
+        font-size: 14px;
+        color: #334155;
+      }
+      .student-meta strong { color: #0b3b2c; }
+      .faculty-line {
+        margin: 5px 0 14px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0b3b2c;
+      }
+      .desc-line {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: #1e293b;
+      }
+      .summary-box {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr 1fr;
+        align-items: center;
+        background: #e5f4ec;
+        border: 1.5px solid #cbe9d9;
+        border-radius: 14px;
+        padding: 18px 16px;
+        text-align: left;
+      }
+      .col-1 {
+        text-align: center;
+        padding: 0 14px;
+        border-right: 1px solid #cbe9d9;
+      }
+      .col-1-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #167a59;
+        letter-spacing: 0.03em;
+      }
+      .col-1-num {
+        margin: 2px 0;
+        font-size: 30px;
+        font-weight: 800;
+        color: #167a59;
+        line-height: 1.15;
+      }
+      .col-1-sub {
+        font-size: 12px;
+        color: #334155;
+      }
+      .col-2 {
+        padding: 0 22px;
+        border-right: 1px solid #cbe9d9;
+      }
+      .col-2-label {
+        font-size: 13px;
+        color: #1e293b;
+        margin-bottom: 10px;
+      }
+      .col-2-label strong { color: #0b3b2c; }
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar-track {
+        flex: 1;
+        height: 12px;
+        background: #ffffff;
+        border: 1px solid #cbe9d9;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        width: ${pct}%;
+        background: #167a59;
+        border-radius: 999px;
+      }
+      .pct-pill {
+        background: #167a59;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .col-3 {
+        padding: 0 14px 0 20px;
+        font-size: 13px;
+        line-height: 1.8;
+        color: #334155;
+      }
+      .col-3 strong { color: #0b3b2c; }
+      .cert-footer {
+        margin-top: 20px;
+        font-size: 11.5px;
+        color: #64748b;
+      }
+      @media print {
+        body { background: #ffffff; padding: 12px; }
+        .toolbar { display: none; }
+        .cert { box-shadow: none; }
+      }
     `;
     printDocument.head.appendChild(style);
 
-    const certificate = printDocument.createElement('main');
+    const toolbar = printDocument.createElement('div');
+    toolbar.className = 'toolbar';
+    const printBtn = printDocument.createElement('button');
+    printBtn.type = 'button';
+    printBtn.className = 'print-btn';
+    printBtn.textContent = 'In / Lưu PDF';
+    printBtn.onclick = () => certificateWindow.print();
+    toolbar.appendChild(printBtn);
+    printDocument.body.appendChild(toolbar);
+
+    const cert = printDocument.createElement('main');
+    cert.className = 'cert';
+
     const title = printDocument.createElement('h1');
-    title.textContent = 'CHỨNG NHẬN THỐNG KÊ KHẢO SÁT';
-    certificate.appendChild(title);
+    title.className = 'cert-title';
+    title.textContent = 'CHỨNG NHẬN HOÀN THÀNH KHẢO SÁT MÔN HỌC';
+    cert.appendChild(title);
 
-    const subtitle = printDocument.createElement('p');
-    subtitle.className = 'subtitle';
-    subtitle.textContent = `${term.tenhocky} · Năm học ${term.namhoc}`;
-    certificate.appendChild(subtitle);
+    const d1 = printDocument.createElement('div');
+    d1.className = 'divider-top';
+    cert.appendChild(d1);
 
-    const table = printDocument.createElement('table');
-    [
-      ['Tổng số học phần được khảo sát', term.tong_duocgiao],
-      ['Số học phần đã hoàn thành', term.dahoanthanh],
-      ['Số học phần chưa hoàn thành', term.chuahoanthanh],
-      ['Tỷ lệ hoàn thành', `${term.tyle_hoanthanh}%`],
-    ].forEach(([label, value]) => {
-      const row = printDocument.createElement('tr');
-      const labelCell = printDocument.createElement('td');
-      labelCell.textContent = label;
-      const valueCell = printDocument.createElement('td');
-      valueCell.textContent = String(value);
-      row.append(labelCell, valueCell);
-      table.appendChild(row);
-    });
-    certificate.appendChild(table);
+    const intro = printDocument.createElement('p');
+    intro.className = 'intro-label';
+    intro.textContent = 'Sinh viên';
+    cert.appendChild(intro);
+
+    const nameEl = printDocument.createElement('h2');
+    nameEl.className = 'student-name';
+    nameEl.textContent = studentName;
+    cert.appendChild(nameEl);
+
+    const metaEl = printDocument.createElement('p');
+    metaEl.className = 'student-meta';
+    metaEl.append('Mã số sinh viên: ');
+    const codeB = printDocument.createElement('strong');
+    codeB.textContent = studentCode;
+    metaEl.append(codeB, '   •   Lớp: ');
+    const lopB = printDocument.createElement('strong');
+    lopB.textContent = classCode;
+    metaEl.appendChild(lopB);
+    cert.appendChild(metaEl);
+
+    if (facultyName) {
+      const facEl = printDocument.createElement('p');
+      facEl.className = 'faculty-line';
+      facEl.textContent = facultyName;
+      cert.appendChild(facEl);
+    }
+
+    const desc = printDocument.createElement('p');
+    desc.className = 'desc-line';
+    desc.textContent =
+      term.chuahoanthanh === 0 && term.tong_duocgiao > 0
+        ? 'Đã hoàn thành khảo sát lấy ý kiến phản hồi về hoạt động giảng dạy và môn học'
+        : 'Đã tham gia khảo sát lấy ý kiến phản hồi về hoạt động giảng dạy và môn học';
+    cert.appendChild(desc);
+
+    const box = printDocument.createElement('div');
+    box.className = 'summary-box';
+
+    // Cột 1
+    const col1 = printDocument.createElement('div');
+    col1.className = 'col-1';
+    const c1l = printDocument.createElement('div');
+    c1l.className = 'col-1-label';
+    c1l.textContent = 'ĐÃ HOÀN THÀNH';
+    const c1n = printDocument.createElement('div');
+    c1n.className = 'col-1-num';
+    c1n.textContent = `${term.dahoanthanh} / ${term.tong_duocgiao}`;
+    const c1s = printDocument.createElement('div');
+    c1s.className = 'col-1-sub';
+    c1s.textContent = 'khảo sát môn học';
+    col1.append(c1l, c1n, c1s);
+
+    // Cột 2
+    const col2 = printDocument.createElement('div');
+    col2.className = 'col-2';
+    const c2l = printDocument.createElement('div');
+    c2l.className = 'col-2-label';
+    c2l.append('Tỷ lệ hoàn thành: ');
+    const c2b = printDocument.createElement('strong');
+    c2b.textContent = `${pct}%`;
+    c2l.appendChild(c2b);
+
+    const barRow = printDocument.createElement('div');
+    barRow.className = 'bar-row';
+    const track = printDocument.createElement('div');
+    track.className = 'bar-track';
+    const fill = printDocument.createElement('div');
+    fill.className = 'bar-fill';
+    track.appendChild(fill);
+    const pill = printDocument.createElement('span');
+    pill.className = 'pct-pill';
+    pill.textContent = `${pct}%`;
+    barRow.append(track, pill);
+    col2.append(c2l, barRow);
+
+    // Cột 3
+    const col3 = printDocument.createElement('div');
+    col3.className = 'col-3';
+    const termRow = printDocument.createElement('div');
+    termRow.append('Học kỳ: ');
+    const termB = printDocument.createElement('strong');
+    termB.textContent = term.tenhocky;
+    termRow.appendChild(termB);
+    const yearRow = printDocument.createElement('div');
+    yearRow.append('Niên khóa: ');
+    const yearB = printDocument.createElement('strong');
+    yearB.textContent = term.namhoc;
+    yearRow.appendChild(yearB);
+    col3.append(termRow, yearRow);
+
+    box.append(col1, col2, col3);
+    cert.appendChild(box);
 
     const footer = printDocument.createElement('p');
-    footer.className = 'footer';
-    footer.textContent = `Xuất từ hệ thống thống kê khảo sát lúc ${new Intl.DateTimeFormat(
+    footer.className = 'cert-footer';
+    footer.textContent = `Trường Kỹ thuật và Công nghệ – Đại học Trà Vinh • Xuất ${new Intl.DateTimeFormat(
       'vi-VN',
       { dateStyle: 'long', timeStyle: 'short' }
-    ).format(new Date())}.`;
-    certificate.appendChild(footer);
-    printDocument.body.appendChild(certificate);
+    ).format(new Date())}`;
+    cert.appendChild(footer);
+
+    printDocument.body.appendChild(cert);
 
     certificateWindow.focus();
     certificateWindow.setTimeout(() => {
       certificateWindow.print();
-      certificateWindow.close();
     }, 250);
   };
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tổng số phiếu đã hoàn thành</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <CheckCircle2 size={18} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#0B3B2C]">
-              {loading ? '—' : `${summary?.tong_dahoanthanh ?? 0} phiếu`}
-            </span>
-          </div>
-          <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Trên {summary?.tong_hocphan ?? 0} lượt khảo sát
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
-              {selectedTermStats
-                ? `Tiến độ ${selectedTermStats.tenhocky}`
-                : 'Tiến độ tất cả học kỳ'}
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <BookOpenCheck size={18} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#0B3B2C]">
-              {loading ? '—' : `${scopedCompleted} / ${scopedTotal}`}
-              <span className="ml-1 text-lg font-semibold text-slate-500">môn</span>
-            </span>
-          </div>
-          <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Số môn đã hoàn thành / được khảo sát
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tỷ lệ hoàn thành chung</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <TrendingUp size={18} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-extrabold text-emerald-600">
-              {loading ? '—' : `${summary?.tyle_chung ?? 0}%`}
-            </span>
-          </div>
-          <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Tính trên tất cả học kỳ
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Số học kỳ có thống kê</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Clock3 size={18} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#0B3B2C]">
-              {loading ? '—' : `${terms.length} học kỳ`}
-            </span>
-          </div>
-          <div className="mt-3 text-[11px] font-medium text-slate-500">
-            Các học kỳ có đợt khảo sát
-          </div>
-        </div>
-      </div>
-
       {/* BỘ LỌC */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -284,13 +460,6 @@ export default function StudentStatsPage() {
 
       {/* BẢNG TỔNG HỢP */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-sm font-bold text-[#0B3B2C]">Tổng hợp khảo sát theo học kỳ</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Số liệu tổng số học phần được khảo sát, đã hoàn thành và còn lại ở từng học kỳ.
-          </p>
-        </div>
-
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-500">
             Đang tải thống kê khảo sát...

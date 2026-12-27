@@ -182,7 +182,7 @@ export default function EnrollmentImportPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">
+            <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
               Nhập dữ liệu đăng ký học phần
             </h1>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -192,7 +192,7 @@ export default function EnrollmentImportPage() {
           <button
             type="button"
             onClick={handleDownloadTemplate}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#69C9BD] bg-[#F5FBFA] px-4 py-2.5 text-xs font-bold text-[#087F8C] hover:bg-[#D9F3EF]"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-[#F4FAF6] px-4 py-2.5 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]"
           >
             <Download size={15} /> Tải tệp mẫu (.xlsx)
           </button>
@@ -211,7 +211,7 @@ export default function EnrollmentImportPage() {
                 key={s.num}
                 className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
                   active
-                    ? 'border-[#087F8C] bg-[#087F8C] text-white'
+                    ? 'border-[#167A59] bg-[#167A59] text-white'
                     : done
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                     : 'border-slate-200 bg-slate-50/70 text-slate-500'
@@ -220,7 +220,7 @@ export default function EnrollmentImportPage() {
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     active
-                      ? 'bg-white text-[#087F8C]'
+                      ? 'bg-white text-[#167A59]'
                       : done
                       ? 'bg-emerald-600 text-white'
                       : 'bg-slate-200 text-slate-600'
@@ -230,7 +230,7 @@ export default function EnrollmentImportPage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-bold">{s.title}</p>
-                  <p className={`text-[11px] ${active ? 'text-[#D9F3EF]' : 'opacity-75'}`}>{s.desc}</p>
+                  <p className={`text-[11px] ${active ? 'text-[#E5F4EC]' : 'opacity-75'}`}>{s.desc}</p>
                 </div>
               </div>
             );
@@ -263,14 +263,14 @@ export default function EnrollmentImportPage() {
             onClick={() => fileInputRef.current?.click()}
             className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition ${
               dragOver
-                ? 'border-[#087F8C] bg-[#D9F3EF]/50'
-                : 'border-[#69C9BD] bg-[#F5FBFA] hover:bg-[#D9F3EF]/40'
+                ? 'border-[#167A59] bg-[#E5F4EC]/50'
+                : 'border-[#CBE9D9] bg-[#F4FAF6] hover:bg-[#E5F4EC]/40'
             }`}
           >
-            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C]">
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E5F4EC] text-[#167A59]">
               <UploadCloud size={24} />
             </span>
-            <p className="text-sm font-bold text-[#253B3C]">
+            <p className="text-sm font-bold text-[#0B3B2C]">
               Kéo thả tệp Excel/CSV vào đây hoặc nhấn để chọn tệp
             </p>
             <p className="mt-1 text-xs text-slate-500">
@@ -278,13 +278,13 @@ export default function EnrollmentImportPage() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-[#69C9BD] bg-[#F5FBFA] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                 <FileSpreadsheet size={22} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#253B3C]">{selectedFile.name}</p>
+                <p className="truncate text-sm font-bold text-[#0B3B2C]">{selectedFile.name}</p>
                 <p className="text-[11px] text-slate-500">
                   Dung lượng: {(selectedFile.size / 1024).toFixed(1)} KB
                   {preview ? ` • Tổng dòng: ${preview.total_rows}` : ''}
@@ -296,7 +296,7 @@ export default function EnrollmentImportPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#253B3C] hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B3B2C] hover:bg-slate-50"
               >
                 Thay tệp khác
               </button>
@@ -318,7 +318,7 @@ export default function EnrollmentImportPage() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
               <p className="text-xs font-semibold text-slate-500">Tổng số dòng tệp</p>
-              <p className="mt-1 text-2xl font-extrabold text-[#253B3C]">{preview.total_rows}</p>
+              <p className="mt-1 text-2xl font-extrabold text-[#0B3B2C]">{preview.total_rows}</p>
               <p className="text-[11px] text-slate-400">100% dòng đọc được</p>
             </div>
             <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xs">
@@ -364,8 +364,8 @@ export default function EnrollmentImportPage() {
                     onClick={() => setPreviewFilter(f.key)}
                     className={`rounded-lg px-3 py-1.5 transition ${
                       previewFilter === f.key
-                        ? 'bg-[#087F8C] text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-[#D9F3EF]'
+                        ? 'bg-[#167A59] text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-[#E5F4EC]'
                     }`}
                   >
                     {f.label}
@@ -378,7 +378,7 @@ export default function EnrollmentImportPage() {
                   value={previewSearch}
                   onChange={(e) => setPreviewSearch(e.target.value)}
                   placeholder="Tìm MSSV hoặc mã HP..."
-                  className="w-full rounded-xl border border-slate-200 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#087F8C] sm:w-56"
+                  className="w-full rounded-xl border border-slate-200 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#167A59] sm:w-56"
                 />
               </div>
             </div>
@@ -407,13 +407,13 @@ export default function EnrollmentImportPage() {
                           ? 'bg-rose-50/50'
                           : r.status === 'duplicate'
                           ? 'bg-amber-50/40'
-                          : 'hover:bg-[#F5FBFA]'
+                          : 'hover:bg-[#F4FAF6]'
                       }
                     >
                       <td className="px-4 py-2.5 text-slate-500">{r.row}</td>
-                      <td className="px-4 py-2.5 font-mono font-bold text-[#253B3C]">{r.masv || '—'}</td>
-                      <td className="px-4 py-2.5 font-medium text-[#253B3C]">{r.tensv || '—'}</td>
-                      <td className="px-4 py-2.5 font-mono font-bold text-[#087F8C]">{r.mahocphan || '—'}</td>
+                      <td className="px-4 py-2.5 font-mono font-bold text-[#0B3B2C]">{r.masv || '—'}</td>
+                      <td className="px-4 py-2.5 font-medium text-[#0B3B2C]">{r.tensv || '—'}</td>
+                      <td className="px-4 py-2.5 font-mono font-bold text-[#167A59]">{r.mahocphan || '—'}</td>
                       <td className="px-4 py-2.5 text-slate-700">{r.tenhocphan || '—'}</td>
                       <td className="px-4 py-2.5 text-slate-600">{r.tenhocky || '—'}</td>
                       <td className="px-4 py-2.5 text-slate-600">{r.tengiangvien || '—'}</td>
@@ -453,7 +453,7 @@ export default function EnrollmentImportPage() {
                 type="button"
                 disabled={importing || preview.valid_count === 0 || Boolean(importReport)}
                 onClick={handleConfirmImport}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#087F8C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#167A59] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span>
                   {importing
@@ -473,7 +473,7 @@ export default function EnrollmentImportPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#253B3C]">
+            <h2 className="text-sm font-bold text-[#0B3B2C]">
               Danh sách sinh viên đã đăng ký học phần ({enrollments.length})
             </h2>
             <p className="text-[11px] text-slate-500">
@@ -484,7 +484,7 @@ export default function EnrollmentImportPage() {
             <select
               value={filterTerm}
               onChange={(e) => setFilterTerm(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#087F8C]"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -499,7 +499,7 @@ export default function EnrollmentImportPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm MSSV, tên SV, mã HP..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white sm:w-64"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white sm:w-64"
               />
             </div>
           </div>
@@ -534,11 +534,11 @@ export default function EnrollmentImportPage() {
                 </tr>
               ) : (
                 enrollments.map((row) => (
-                  <tr key={`${row.masv}-${row.mahocphan}`} className="hover:bg-[#F5FBFA]">
-                    <td className="px-5 py-3 font-mono font-bold text-[#253B3C]">{row.masv}</td>
-                    <td className="px-5 py-3 font-semibold text-[#253B3C]">{row.tensv}</td>
+                  <tr key={`${row.masv}-${row.mahocphan}`} className="hover:bg-[#F4FAF6]">
+                    <td className="px-5 py-3 font-mono font-bold text-[#0B3B2C]">{row.masv}</td>
+                    <td className="px-5 py-3 font-semibold text-[#0B3B2C]">{row.tensv}</td>
                     <td className="px-5 py-3 text-slate-600">{row.malop || '—'}</td>
-                    <td className="px-5 py-3 font-mono font-bold text-[#087F8C]">{row.mahocphan}</td>
+                    <td className="px-5 py-3 font-mono font-bold text-[#167A59]">{row.mahocphan}</td>
                     <td className="px-5 py-3 text-slate-700">{row.tenhocphan}</td>
                     <td className="px-5 py-3 text-slate-600">
                       {row.tenhocky}

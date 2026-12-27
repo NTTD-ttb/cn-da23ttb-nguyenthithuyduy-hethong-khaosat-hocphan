@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
   Camera,
@@ -7,8 +8,8 @@ import {
   Edit2,
   Eye,
   EyeOff,
-  GraduationCap,
   Key,
+  Link2,
   Lock,
   Mail,
   Save,
@@ -32,6 +33,14 @@ export default function StudentProfilePage() {
 
   const [initialPhone, setInitialPhone] = useState('');
   const [phone, setPhone] = useState('');
+  const [initialAvatarUrl, setInitialAvatarUrl] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarImgError, setAvatarImgError] = useState(false);
+  const avatarInputRef = useRef(null);
+  const infoSectionRef = useRef(null);
+  const passwordSectionRef = useRef(null);
+  const currentPwInputRef = useRef(null);
+  const location = useLocation();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -62,6 +71,9 @@ export default function StudentProfilePage() {
         setProfile(data);
         setPhone(data.sdt || '');
         setInitialPhone(data.sdt || '');
+        setAvatarUrl(data.url_anh || '');
+        setInitialAvatarUrl(data.url_anh || '');
+        setAvatarImgError(false);
         setProfileError('');
       })
       .catch((error) => {
@@ -80,6 +92,18 @@ export default function StudentProfilePage() {
     };
   }, [reloadKey]);
 
+  useEffect(() => {
+    const section = location.state?.section;
+    if (!section || isRefreshing) return;
+
+    if (section === 'password') {
+      passwordSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => currentPwInputRef.current?.focus(), 200);
+    } else if (section === 'info') {
+      infoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.state, isRefreshing]);
+
   const hasMinLength = newPassword.length >= 8;
   const hasUpperAndNumber = /[A-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
   const hasSpecialChar = /[@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword);
@@ -94,16 +118,27 @@ export default function StudentProfilePage() {
     e.preventDefault();
     setSavingProfile(true);
     try {
-      const response = await axiosClient.put('/student/profile', { sdt: phone });
+      const payload = {
+        sdt: phone.trim() || null,
+        url_anh: avatarUrl.trim() || null,
+      };
+      const response = await axiosClient.put('/student/profile', payload);
       const updated = response?.data || response;
-      if (updated?.manguoidung) setProfile(updated);
-      const savedPhone = updated?.sdt ?? phone;
+      if (updated?.manguoidung) {
+        setProfile(updated);
+        window.dispatchEvent(new CustomEvent('student-profile-updated', { detail: updated }));
+      }
+      const savedPhone = updated?.sdt ?? (payload.sdt || '');
+      const savedAvatarUrl = updated?.url_anh ?? (payload.url_anh || '');
       setPhone(savedPhone || '');
       setInitialPhone(savedPhone || '');
-      showToast('Cập nhật số điện thoại liên hệ thành công!');
+      setAvatarUrl(savedAvatarUrl || '');
+      setInitialAvatarUrl(savedAvatarUrl || '');
+      setAvatarImgError(false);
+      showToast('Cập nhật thông tin liên hệ và ảnh đại diện thành công!');
     } catch (error) {
       showToast(
-        error.response?.data?.detail || error.message || 'Không thể cập nhật số điện thoại.',
+        error.response?.data?.detail || error.message || 'Không thể cập nhật thông tin cá nhân.',
         true
       );
     } finally {
@@ -209,31 +244,29 @@ export default function StudentProfilePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="relative shrink-0">
               <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-[#E5F4EC] to-[#CBE9D9]/40 text-2xl font-bold text-[#167A59] shadow-inner">
-                {profile.url_anh ? (
+                {(avatarUrl.trim() || profile.url_anh) && !avatarImgError ? (
                   <img
-                    src={profile.url_anh}
+                    src={avatarUrl.trim() || profile.url_anh}
                     alt={`Ảnh đại diện ${profile.tennguoidung}`}
+                    onError={() => setAvatarImgError(true)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   initials
                 )}
               </div>
-              <span
-                title="Ảnh đại diện"
-                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#167A59] text-white shadow-sm"
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.focus()}
+                title="Nhập URL ảnh đại diện"
+                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#167A59] text-white shadow-sm hover:bg-[#116146] transition cursor-pointer"
               >
                 <Camera size={13} />
-              </span>
+              </button>
             </div>
 
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-bold text-[#0B3B2C]">{profile.tennguoidung}</h2>
-                <span className="font-mono text-xs font-bold text-[#167A59]">
-                  • {profile.malop || profile.tenlop || 'Chưa cập nhật lớp'}
-                </span>
-              </div>
+              <h2 className="text-xl font-bold text-[#0B3B2C]">{profile.tennguoidung}</h2>
 
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-semibold text-slate-600">
@@ -241,20 +274,13 @@ export default function StudentProfilePage() {
                 </span>
               </div>
 
+              <p className="text-xs font-medium text-slate-600">
+                Lớp: <strong>{profile.tenlop || profile.malop || 'Chưa cập nhật'}</strong>
+              </p>
+
               <p className="text-xs text-slate-600">
                 <strong>{profile.tenkhoa || 'Chưa cập nhật khoa'}</strong>
               </p>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-0.5">
-                <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                  <CheckCircle2 size={13} />
-                  Hồ sơ từ hệ thống
-                </span>
-                <span className="flex items-center gap-1 text-slate-600 font-medium">
-                  <GraduationCap size={14} className="text-slate-400" />
-                  Lớp: <strong>{profile.tenlop || profile.malop || 'Chưa cập nhật'}</strong>
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -263,7 +289,11 @@ export default function StudentProfilePage() {
       {/* BỐ CỤC 2 CỘT */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* CỘT TRÁI: THÔNG TIN CÁ NHÂN & LIÊN HỆ */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7 flex flex-col justify-between">
+        <div
+          id="profile-info"
+          ref={infoSectionRef}
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7 flex flex-col justify-between"
+        >
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
@@ -271,17 +301,12 @@ export default function StudentProfilePage() {
                   <User size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B3B2C]">Thông tin cá nhân & Liên hệ</h3>
-                  <p className="text-[11px] text-slate-400">
-                    Dữ liệu liên hệ và thông tin cơ bản của sinh viên
-                  </p>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Thông tin cá nhân</h3>
+                  
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59]">
-                <Lock size={12} />
-                Được xác thực TVU
-              </span>
+              
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-1">
@@ -372,10 +397,43 @@ export default function StudentProfilePage() {
               </div>
             </div>
 
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Ảnh đại diện (URL)
+              </label>
+              <div className="relative">
+                <input
+                  ref={avatarInputRef}
+                  type="url"
+                  value={avatarUrl}
+                  onChange={(e) => {
+                    setAvatarUrl(e.target.value);
+                    setAvatarImgError(false);
+                  }}
+                  placeholder="https://example.com/avatar.jpg"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs font-medium text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                />
+                <Link2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              </div>
+              {avatarUrl.trim() && avatarImgError ? (
+                <p className="mt-1 text-[11px] font-medium text-amber-600">
+                  Không tải được ảnh từ URL này, vui lòng kiểm tra lại đường dẫn ảnh.
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Dán đường dẫn ảnh (https://...) để xem trước và lưu ảnh đại diện mới.
+                </p>
+              )}
+            </div>
+
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setPhone(initialPhone)}
+                onClick={() => {
+                  setPhone(initialPhone);
+                  setAvatarUrl(initialAvatarUrl);
+                  setAvatarImgError(false);
+                }}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
               >
                 Hủy thay đổi
@@ -393,7 +451,11 @@ export default function StudentProfilePage() {
         </div>
 
         {/* CỘT PHẢI: BẢO MẬT & ĐỔI MẬT KHẨU */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-5 flex flex-col justify-between">
+        <div
+          id="change-password"
+          ref={passwordSectionRef}
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-5 flex flex-col justify-between"
+        >
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
@@ -401,13 +463,11 @@ export default function StudentProfilePage() {
                   <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B3B2C]">Bảo mật & Đổi mật khẩu</h3>
-                  <p className="text-[11px] text-slate-400">
-                    Cập nhật định kỳ để bảo vệ tài khoản
-                  </p>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Đổi mật khẩu</h3>
+                  
                 </div>
               </div>
-              <ShieldCheck size={18} className="text-emerald-500" />
+              
             </div>
 
             <div>
@@ -416,6 +476,7 @@ export default function StudentProfilePage() {
               </label>
               <div className="relative">
                 <input
+                  ref={currentPwInputRef}
                   type={showCurrentPw ? 'text' : 'password'}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}

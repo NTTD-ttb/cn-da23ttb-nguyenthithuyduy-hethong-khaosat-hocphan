@@ -12,8 +12,8 @@ const ProtectedRoute = ({ allowedRoles }) => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F5FBFA]">
-        <div className="text-lg font-medium text-[#087F8C]">Đang tải...</div>
+      <div className="flex h-screen items-center justify-center bg-[#F4FAF6]">
+        <div className="text-lg font-medium text-[#167A59]">Đang tải...</div>
       </div>
     );
   }
