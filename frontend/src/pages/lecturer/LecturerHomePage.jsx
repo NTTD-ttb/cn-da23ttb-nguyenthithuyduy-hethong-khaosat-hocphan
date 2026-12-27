@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
   Bell,
+  ChevronLeft,
   ChevronRight,
   Clock,
-  GraduationCap,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import { useAuth } from '../../contexts/AuthContext';
+import lecturerBannerImg from '../../assets/images/banner_giangvien.png';
+
+const NOTIFS_PER_PAGE = 5;
 
 export default function LecturerHomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [notifPage, setNotifPage] = useState(1);
 
   useEffect(() => {
     axiosClient
@@ -45,31 +48,44 @@ export default function LecturerHomePage() {
     });
   };
 
+  const notifTotalPages = Math.max(1, Math.ceil(notifications.length / NOTIFS_PER_PAGE));
+  const safeNotifPage = Math.min(notifPage, notifTotalPages);
+  const paginatedNotifications = notifications.slice(
+    (safeNotifPage - 1) * NOTIFS_PER_PAGE,
+    safeNotifPage * NOTIFS_PER_PAGE
+  );
+
   return (
     <div className="space-y-6 pb-8">
-      {/* BANNER GIỚI THIỆU HỆ THỐNG */}
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#167A59] to-[#0B3B2C] p-6 text-white shadow-sm sm:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E5F4EC]">
-              <GraduationCap size={17} />
-              <span>Cổng thông tin Giảng viên • Đại học Trà Vinh</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      {/* BANNER CHÀO MỪNG GIẢNG VIÊN */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#CBE9D9] bg-[#E5F4EC] shadow-xs">
+        <img
+          src={lecturerBannerImg}
+          alt="Banner Cổng thông tin Giảng viên TVU"
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#E5F4EC]/95 via-[#E5F4EC]/80 to-transparent md:from-[#E5F4EC]/75 md:via-[#E5F4EC]/30 md:to-transparent"
+        />
+
+        <div className="relative z-10 flex min-h-[200px] flex-col justify-center p-6 sm:min-h-[235px] sm:p-8 lg:min-h-[260px] lg:p-10">
+          <div className="max-w-lg">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0B3B2C] sm:text-3xl">
               Xin chào, {user?.tennguoidung || 'Quý Giảng viên'}
             </h1>
-            <p className="text-xs leading-relaxed text-white/90 sm:text-sm">
-              Chào mừng Quý Giảng viên đến với <strong>Hệ thống Thu thập và Phân tích Thông minh Phản hồi Sinh viên về Học phần</strong>. Hệ thống hỗ trợ theo dõi danh sách học phần phụ trách, tổng hợp kết quả đánh giá định lượng, phân tích cảm xúc – chủ đề từ nhận xét văn bản bằng mô hình AI (<strong>PhoBERT & mDeBERTa-v3</strong>) và đề xuất cải thiện giảng dạy bằng <strong>Gemini AI</strong>.
+            <p className="mt-2 text-xs leading-relaxed font-medium text-[#0B3B2C]/80 sm:text-sm">
+              Theo dõi kết quả đánh giá của sinh viên để nâng cao chất lượng giảng dạy.
             </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[#E5F4EC]">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck size={15} />
-                Phản hồi sinh viên ẩn danh 100%
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles size={15} />
-                Phân tích NLP & Gợi ý cải thiện tự động
-              </span>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/lecturer/results')}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#167A59] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#116146] active:scale-[0.99] cursor-pointer sm:text-sm"
+              >
+                <span>Xem kết quả khảo sát</span>
+                <ArrowRight size={16} />
+              </button>
             </div>
           </div>
         </div>
@@ -99,8 +115,8 @@ export default function LecturerHomePage() {
             <div className="py-10 text-center text-xs text-slate-400">
               Đang tải thông báo...
             </div>
-          ) : notifications.length > 0 ? (
-            notifications.map((notif) => (
+          ) : paginatedNotifications.length > 0 ? (
+            paginatedNotifications.map((notif) => (
               <button
                 key={notif.matb}
                 type="button"
@@ -135,6 +151,32 @@ export default function LecturerHomePage() {
               Hiện tại chưa có thông báo nào dành cho giảng viên.
             </div>
           )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span className="text-[11px] font-medium text-slate-500">
+            Trang <strong className="text-[#0B3B2C]">{safeNotifPage}</strong> / {notifTotalPages}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Trang thông báo trước"
+              disabled={safeNotifPage <= 1}
+              onClick={() => setNotifPage((p) => Math.max(1, p - 1))}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Trang thông báo tiếp theo"
+              disabled={safeNotifPage >= notifTotalPages}
+              onClick={() => setNotifPage((p) => Math.min(notifTotalPages, p + 1))}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
         </div>
       </section>
     </div>

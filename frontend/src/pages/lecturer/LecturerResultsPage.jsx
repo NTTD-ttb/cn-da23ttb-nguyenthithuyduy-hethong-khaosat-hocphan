@@ -11,6 +11,7 @@ import {
   Filter,
   Lightbulb,
   MessageSquareText,
+  RotateCcw,
   Search,
   Sparkles,
   Star,
@@ -323,20 +324,40 @@ export default function LecturerResultsPage() {
 
   return (
     <div className="space-y-6 pb-10">
-      {/* HEADER + BỘ LỌC */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs space-y-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
-            Kết quả khảo sát học phần
-          </h1>
-          <p className="text-xs text-slate-500 sm:text-sm">
-            Tổng hợp đánh giá định lượng (Phần A, B, C), phân tích NLP phản hồi văn bản (Phần D) và đề xuất cải thiện từ Gemini AI. Toàn bộ dữ liệu được <strong>ẩn danh 100%</strong>.
-          </p>
+      {/* BỘ LỌC KẾT QUẢ */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
+              <Filter size={16} />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-[#0B3B2C]">Bộ lọc thống kê khảo sát</h2>
+              <p className="text-[11px] text-slate-500">
+                Chọn học kỳ hoặc học phần phụ trách để xem báo cáo chi tiết.
+              </p>
+            </div>
+          </div>
+
+          {(selectedTerm || selectedCourse) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTerm('');
+                setSelectedCourse('');
+                setPage(0);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-[#E5F4EC]/60 px-3 py-1.5 text-xs font-semibold text-[#167A59] transition hover:bg-[#E5F4EC] cursor-pointer"
+            >
+              <RotateCcw size={13} />
+              <span>Đặt lại bộ lọc</span>
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-slate-600">Học kỳ</span>
+            <span className="mb-1.5 block text-xs font-semibold text-slate-600">Học kỳ</span>
             <select
               value={selectedTerm}
               onChange={(e) => {
@@ -344,7 +365,7 @@ export default function LecturerResultsPage() {
                 setSelectedCourse('');
                 setPage(0);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 cursor-pointer"
             >
               <option value="">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -356,14 +377,14 @@ export default function LecturerResultsPage() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-slate-600">Học phần phụ trách</span>
+            <span className="mb-1.5 block text-xs font-semibold text-slate-600">Học phần phụ trách</span>
             <select
               value={selectedCourse}
               onChange={(e) => {
                 setSelectedCourse(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 cursor-pointer"
             >
               <option value="">Tất cả học phần phụ trách</option>
               {filteredCourseOptions.map((c) => (

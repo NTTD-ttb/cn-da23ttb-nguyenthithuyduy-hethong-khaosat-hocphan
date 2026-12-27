@@ -55,14 +55,7 @@ export default function LecturerCoursesPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
-          Học phần phụ trách
-        </h1>
-        <p className="text-xs text-slate-500 sm:text-sm">
-          Danh sách các học phần được phân công giảng dạy (chế độ chỉ xem).
-        </p>
-      </div>
+      
 
       {/* BỘ LỌC */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
@@ -118,7 +111,7 @@ export default function LecturerCoursesPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
               <tr>
                 <th className="px-5 py-3.5">Mã học phần</th>
                 <th className="px-5 py-3.5">Tên học phần</th>

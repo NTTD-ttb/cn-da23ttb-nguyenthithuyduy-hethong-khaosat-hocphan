@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
-  Building2,
   Camera,
   CheckCircle2,
   Clock,
@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Key,
+  Link2,
   Lock,
   Mail,
   Save,
@@ -29,6 +30,15 @@ export default function LecturerProfilePage() {
   });
   const [initialPhone, setInitialPhone] = useState('');
   const [phone, setPhone] = useState('');
+  const [initialAvatarUrl, setInitialAvatarUrl] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarImgError, setAvatarImgError] = useState(false);
+
+  const avatarInputRef = useRef(null);
+  const infoSectionRef = useRef(null);
+  const passwordSectionRef = useRef(null);
+  const currentPwInputRef = useRef(null);
+  const location = useLocation();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -41,25 +51,49 @@ export default function LecturerProfilePage() {
   const [changingPassword, setChangingPassword] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
+    let active = true;
     axiosClient
       .get('/lecturer/profile')
       .then((res) => {
         const data = res?.data || res;
+        if (!active) return;
         setProfile(data);
         setPhone(data.sdt || '');
         setInitialPhone(data.sdt || '');
+        setAvatarUrl(data.url_anh || '');
+        setInitialAvatarUrl(data.url_anh || '');
+        setAvatarImgError(false);
         setError('');
       })
       .catch((err) => {
-        setError(err.response?.data?.detail || 'Không thể tải hồ sơ giảng viên.');
+        if (active) {
+          setError(err.response?.data?.detail || 'Không thể tải hồ sơ giảng viên.');
+        }
       })
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  useEffect(() => {
+    const section = location.state?.section;
+    if (!section || loading) return;
+
+    if (section === 'password') {
+      passwordSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => currentPwInputRef.current?.focus(), 200);
+    } else if (section === 'info') {
+      infoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.state, loading]);
 
   const showToast = (message, isError = false) => {
     setToast({ message, isError });
@@ -69,19 +103,37 @@ export default function LecturerProfilePage() {
   const hasMinLength = newPassword.length >= 8;
   const hasUpperAndNumber = /[A-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
   const hasSpecialChar = /[@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword);
+  const notSameAsLecturerCode =
+    newPassword.length > 0 &&
+    (!profile.manguoidung ||
+      !newPassword.toLowerCase().includes(profile.manguoidung.toLowerCase())) &&
+    (!profile.tennguoidung ||
+      !newPassword.toLowerCase().includes(profile.tennguoidung.toLowerCase().replace(/\s+/g, '')));
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setSavingProfile(true);
     try {
-      const res = await axiosClient.put('/lecturer/profile', { sdt: phone });
+      const payload = {
+        sdt: phone.trim() || null,
+        url_anh: avatarUrl.trim() || null,
+      };
+      const res = await axiosClient.put('/lecturer/profile', payload);
       const updated = res?.data || res;
-      setProfile(updated);
-      setPhone(updated.sdt || '');
-      setInitialPhone(updated.sdt || '');
-      showToast('Cập nhật số điện thoại liên hệ thành công!');
+      if (updated?.manguoidung) {
+        setProfile(updated);
+        window.dispatchEvent(new CustomEvent('lecturer-profile-updated', { detail: updated }));
+      }
+      const savedPhone = updated?.sdt ?? (payload.sdt || '');
+      const savedAvatarUrl = updated?.url_anh ?? (payload.url_anh || '');
+      setPhone(savedPhone || '');
+      setInitialPhone(savedPhone || '');
+      setAvatarUrl(savedAvatarUrl || '');
+      setInitialAvatarUrl(savedAvatarUrl || '');
+      setAvatarImgError(false);
+      showToast('Cập nhật thông tin liên hệ và ảnh đại diện thành công!');
     } catch (err) {
-      showToast(err.response?.data?.detail || 'Không thể cập nhật thông tin.', true);
+      showToast(err.response?.data?.detail || 'Không thể cập nhật thông tin cá nhân.', true);
     } finally {
       setSavingProfile(false);
     }
@@ -123,7 +175,18 @@ export default function LecturerProfilePage() {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
         <AlertCircle className="mx-auto text-rose-600" size={28} />
-        <p className="mt-2 text-sm font-semibold text-rose-800">{error}</p>
+        <p className="mt-3 text-sm font-semibold text-rose-800">Không thể tải hồ sơ giảng viên</p>
+        <p className="mt-1 text-xs text-rose-700">{error}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoading(true);
+            setReloadKey((k) => k + 1);
+          }}
+          className="mt-4 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-semibold text-white hover:bg-[#116146] cursor-pointer"
+        >
+          Thử tải lại
+        </button>
       </div>
     );
   }
@@ -150,39 +213,60 @@ export default function LecturerProfilePage() {
 
       {/* BANNER HỒ SƠ */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
-        <div className="bg-[#167A59] px-6 py-2.5 text-[11px] font-semibold tracking-wider text-white uppercase">
-          THÔNG TIN GIẢNG VIÊN
+        <div className="flex items-center justify-between bg-[#167A59] px-6 py-2.5 text-[11px] font-semibold tracking-wider text-white uppercase">
+          <span>THÔNG TIN GIẢNG VIÊN</span>
         </div>
-        <div className="p-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative shrink-0">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-[#E5F4EC] to-[#CBE9D9]/40 text-2xl font-bold text-[#167A59]">
-              {profile.url_anh ? (
-                <img src={profile.url_anh} alt={profile.tennguoidung} className="h-full w-full object-cover" />
-              ) : (
-                initials
-              )}
-            </div>
-            <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#167A59] text-white shadow-sm">
-              <Camera size={13} />
-            </span>
-          </div>
 
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-[#0B3B2C]">{profile.tennguoidung}</h2>
-            <p className="font-mono text-xs font-semibold text-slate-600">
-              Mã giảng viên: {profile.manguoidung}
-            </p>
-            <p className="inline-flex items-center gap-1.5 text-xs text-slate-600">
-              <Building2 size={14} className="text-[#167A59]" />
-              <strong>{profile.tenkhoa || 'Chưa cập nhật khoa'}</strong>
-            </p>
+        <div className="p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="relative shrink-0">
+              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-[#E5F4EC] to-[#CBE9D9]/40 text-2xl font-bold text-[#167A59] shadow-inner">
+                {(avatarUrl.trim() || profile.url_anh) && !avatarImgError ? (
+                  <img
+                    src={avatarUrl.trim() || profile.url_anh}
+                    alt={`Ảnh đại diện ${profile.tennguoidung}`}
+                    onError={() => setAvatarImgError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.focus()}
+                title="Nhập URL ảnh đại diện"
+                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#167A59] text-white shadow-sm hover:bg-[#116146] transition cursor-pointer"
+              >
+                <Camera size={13} />
+              </button>
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl font-bold text-[#0B3B2C]">{profile.tennguoidung}</h2>
+
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-semibold text-slate-600">
+                  Mã GV: {profile.manguoidung}
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-600">
+                <strong>{profile.tenkhoa || 'Chưa cập nhật khoa'}</strong>
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 2 CỘT */}
+      {/* BỐ CỤC 2 CỘT */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7">
+        {/* CỘT TRÁI: THÔNG TIN CÁ NHÂN & LIÊN HỆ */}
+        <div
+          id="profile-info"
+          ref={infoSectionRef}
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-7 flex flex-col justify-between"
+        >
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
@@ -190,34 +274,37 @@ export default function LecturerProfilePage() {
                   <User size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B3B2C]">Thông tin cá nhân & Liên hệ</h3>
-                  <p className="text-[11px] text-slate-400">Hồ sơ giảng viên từ hệ thống</p>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Thông tin cá nhân</h3>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59]">
-                <Lock size={12} />
-                Được xác thực TVU
-              </span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-1">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Họ và tên</label>
-                <input
-                  type="text"
-                  value={profile.tennguoidung}
-                  disabled
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3.5 text-xs font-medium text-slate-700 cursor-not-allowed"
-                />
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Họ và tên *</label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={profile.tennguoidung}
+                    disabled
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-3.5 pr-8 text-xs font-medium text-slate-700 cursor-not-allowed"
+                  />
+                  <Lock size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Mã giảng viên</label>
-                <input
-                  type="text"
-                  value={profile.manguoidung}
-                  disabled
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3.5 text-xs font-medium text-slate-700 cursor-not-allowed"
-                />
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Mã giảng viên *
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={profile.manguoidung}
+                    disabled
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-3.5 pr-8 text-xs font-medium text-slate-700 cursor-not-allowed"
+                  />
+                  <Lock size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                </div>
               </div>
             </div>
 
@@ -246,7 +333,7 @@ export default function LecturerProfilePage() {
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Số điện thoại liên hệ
+                Số điện thoại di động (Liên hệ)
               </label>
               <div className="relative">
                 <input
@@ -254,25 +341,58 @@ export default function LecturerProfilePage() {
                   value={phone}
                   maxLength={15}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Nhập số điện thoại..."
+                  placeholder="Nhập số điện thoại liên hệ..."
                   className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs font-medium text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <Edit2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               </div>
             </div>
 
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Ảnh đại diện (URL)
+              </label>
+              <div className="relative">
+                <input
+                  ref={avatarInputRef}
+                  type="url"
+                  value={avatarUrl}
+                  onChange={(e) => {
+                    setAvatarUrl(e.target.value);
+                    setAvatarImgError(false);
+                  }}
+                  placeholder="https://example.com/avatar.jpg"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs font-medium text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                />
+                <Link2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              </div>
+              {avatarUrl.trim() && avatarImgError ? (
+                <p className="mt-1 text-[11px] font-medium text-amber-600">
+                  Không tải được ảnh từ URL này, vui lòng kiểm tra lại đường dẫn ảnh.
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Dán đường dẫn ảnh (https://...) để xem trước và lưu ảnh đại diện mới.
+                </p>
+              )}
+            </div>
+
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setPhone(initialPhone)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                onClick={() => {
+                  setPhone(initialPhone);
+                  setAvatarUrl(initialAvatarUrl);
+                  setAvatarImgError(false);
+                }}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
               >
                 Hủy thay đổi
               </button>
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#116146] transition disabled:opacity-60 cursor-pointer"
               >
                 <Save size={13} />
                 <span>{savingProfile ? 'Đang lưu...' : 'Lưu cập nhật thông tin'}</span>
@@ -281,7 +401,12 @@ export default function LecturerProfilePage() {
           </form>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-5">
+        {/* CỘT PHẢI: BẢO MẬT & ĐỔI MẬT KHẨU */}
+        <div
+          id="change-password"
+          ref={passwordSectionRef}
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs lg:col-span-5 flex flex-col justify-between"
+        >
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
@@ -289,25 +414,28 @@ export default function LecturerProfilePage() {
                   <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B3B2C]">Bảo mật & Đổi mật khẩu</h3>
-                  <p className="text-[11px] text-slate-400">Cập nhật định kỳ để bảo vệ tài khoản</p>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Đổi mật khẩu</h3>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Mật khẩu hiện tại *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Mật khẩu hiện tại *
+              </label>
               <div className="relative">
                 <input
+                  ref={currentPwInputRef}
                   type={showCurrentPw ? 'text' : 'password'}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                  placeholder="Nhập mật khẩu hiện tại"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPw((p) => !p)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showCurrentPw ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
@@ -315,18 +443,21 @@ export default function LecturerProfilePage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Mật khẩu mới *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Mật khẩu mới *
+              </label>
               <div className="relative">
                 <input
                   type={showNewPw ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                  placeholder="Tối thiểu 8 ký tự"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPw((p) => !p)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showNewPw ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
@@ -334,45 +465,72 @@ export default function LecturerProfilePage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Xác nhận mật khẩu mới *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Xác nhận mật khẩu mới *
+              </label>
               <div className="relative">
                 <input
                   type={showConfirmPw ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
+                  placeholder="Nhập lại mật khẩu mới"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPw((p) => !p)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 space-y-1.5 text-[11px]">
-              <p className={hasMinLength ? 'text-emerald-600 font-medium' : 'text-slate-500'}>
-                • Tối thiểu 8 ký tự
-              </p>
-              <p className={hasUpperAndNumber ? 'text-emerald-600 font-medium' : 'text-slate-500'}>
-                • Có chữ hoa và số
-              </p>
-              <p className={hasSpecialChar ? 'text-emerald-600 font-medium' : 'text-slate-500'}>
-                • Có ký tự đặc biệt
-              </p>
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 space-y-2">
+              <span className="block text-[11px] font-semibold text-slate-700">
+                Quy định mật khẩu mạnh:
+              </span>
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-600 font-medium' : 'text-slate-500'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${hasMinLength ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span>Tối thiểu 8 ký tự</span>
+                </div>
+                <div className={`flex items-center gap-1.5 ${hasUpperAndNumber ? 'text-emerald-600 font-medium' : 'text-slate-500'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${hasUpperAndNumber ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span>Có chữ hoa và số</span>
+                </div>
+                <div className={`flex items-center gap-1.5 ${hasSpecialChar ? 'text-emerald-600 font-medium' : 'text-slate-500'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${hasSpecialChar ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span>Ký tự đặc biệt</span>
+                </div>
+                <div className={`flex items-center gap-1.5 ${notSameAsLecturerCode ? 'text-emerald-600 font-medium' : 'text-slate-500'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${notSameAsLecturerCode ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                  <span>Không trùng mã GV / tên</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span className="flex items-center gap-1">
+                <Clock size={12} />
+                Đổi mật khẩu được xác thực bởi hệ thống
+              </span>
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                <Clock size={12} />
-                Bảo mật bcrypt
-              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  showToast('Vui lòng liên hệ Quản trị viên qua email ktcn@tvu.edu.vn để được cấp lại mật khẩu.')
+                }
+                className="text-xs font-semibold text-slate-500 hover:text-[#167A59] transition cursor-pointer"
+              >
+                Quên mật khẩu?
+              </button>
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#116146] transition disabled:opacity-60 cursor-pointer"
               >
                 <Key size={13} />
                 <span>{changingPassword ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>

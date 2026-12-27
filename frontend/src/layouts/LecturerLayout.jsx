@@ -48,17 +48,32 @@ export default function LecturerLayout() {
   const profileRef = useRef(null);
 
   useEffect(() => {
-    axiosClient
-      .get('/lecturer/profile')
-      .then((res) => {
-        const data = res?.data !== undefined ? res.data : res;
-        if (data && (data.tennguoidung || data.manguoidung)) {
-          setLecturerInfo(data);
-        }
-      })
-      .catch((err) => {
-        console.error('Chưa tải được hồ sơ giảng viên:', err);
-      });
+    const loadProfile = () => {
+      axiosClient
+        .get('/lecturer/profile')
+        .then((res) => {
+          const data = res?.data !== undefined ? res.data : res;
+          if (data && (data.tennguoidung || data.manguoidung)) {
+            setLecturerInfo(data);
+          }
+        })
+        .catch((err) => {
+          console.error('Chưa tải được hồ sơ giảng viên:', err);
+        });
+    };
+
+    loadProfile();
+
+    const handleProfileUpdated = (e) => {
+      if (e?.detail && (e.detail.tennguoidung || e.detail.manguoidung)) {
+        setLecturerInfo(e.detail);
+      } else {
+        loadProfile();
+      }
+    };
+
+    window.addEventListener('lecturer-profile-updated', handleProfileUpdated);
+    return () => window.removeEventListener('lecturer-profile-updated', handleProfileUpdated);
   }, []);
 
   const fetchNotifications = () => {
@@ -271,9 +286,11 @@ export default function LecturerLayout() {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      navigate('/lecturer/profile');
+                      navigate('/lecturer/profile', {
+                        state: { section: 'info', triggerAt: Date.now() },
+                      });
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium cursor-pointer"
                   >
                     <User size={15} className="text-slate-400" />
                     <span>Thông tin cá nhân</span>
@@ -282,9 +299,11 @@ export default function LecturerLayout() {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      navigate('/lecturer/profile');
+                      navigate('/lecturer/profile', {
+                        state: { section: 'password', triggerAt: Date.now() },
+                      });
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#167A59] transition font-medium cursor-pointer"
                   >
                     <Key size={15} className="text-slate-400" />
                     <span>Đổi mật khẩu</span>
