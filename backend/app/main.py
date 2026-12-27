@@ -13,6 +13,23 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.routers import auth, system
+from app.routers.admin_v2 import (
+    campaigns as admin_campaigns,
+    dashboard as admin_dashboard,
+    enrollments as admin_enrollments,
+    faculties_classes as admin_faculties_classes,
+    question_banks as admin_question_banks,
+    results as admin_results,
+    support as admin_support,
+    terms_courses as admin_terms_courses,
+    users as admin_users,
+)
+from app.routers.lecturer import (
+    courses as lecturer_courses,
+    notifications as lecturer_notifications,
+    profile as lecturer_profile,
+    results as lecturer_results,
+)
 from app.routers.student import (
     contact as student_contact,
     notifications as student_notifications,
@@ -20,27 +37,6 @@ from app.routers.student import (
     stats as student_stats,
     surveys as student_surveys,
 )
-
-# TODO: Tạm ẩn các router Admin cũ (CSDL v1 HeThongKhaoSat) để server khởi động sạch
-# trên CSDL mới `db_khaosathocphan`. Sẽ mở lại từng router sau khi chuyển đổi sang v2.
-# from app.routers.admin import (
-#     faculties,
-#     student_classes,
-#     lecturers,
-#     courses,
-#     course_sections,
-#     academic_terms,
-#     users,
-#     import_data,
-#     training_data_imports,
-#     survey_templates,
-#     survey_campaigns,
-#     survey_progress,
-#     dashboard,
-#     notifications,
-#     nlp_analysis,
-#     contact as admin_contact,
-# )
 
 app = FastAPI(
     title="Hệ thống khảo sát học phần (v2)",
@@ -56,15 +52,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Router Hệ thống & Xác thực (3 vai trò: sinhvien, giangvien, quantrivien) ---
+# --- Hệ thống & Xác thực (3 vai trò: sinhvien, giangvien, quantrivien) ---
 app.include_router(system.router)
 app.include_router(auth.router)
 
-# --- Router Phân hệ Sinh viên (đã chuyển đổi sang db_khaosathocphan) ---
+# --- Phân hệ Sinh viên ---
 app.include_router(student_profile.router)
 app.include_router(student_surveys.router)
 app.include_router(student_stats.router)
 app.include_router(student_contact.router)
 app.include_router(student_notifications.router)
 
-# TODO: Đăng ký lại các router Admin & bổ sung router Giảng viên ở bước tiếp theo.
+# --- Phân hệ Giảng viên ---
+app.include_router(lecturer_profile.router)
+app.include_router(lecturer_notifications.router)
+app.include_router(lecturer_courses.router)
+app.include_router(lecturer_results.router)
+
+# --- Phân hệ Quản trị viên v2 ---
+app.include_router(admin_dashboard.router)
+app.include_router(admin_faculties_classes.router)
+app.include_router(admin_users.router)
+app.include_router(admin_terms_courses.router)
+app.include_router(admin_enrollments.router)
+app.include_router(admin_question_banks.router)
+app.include_router(admin_campaigns.router)
+app.include_router(admin_results.router)
+app.include_router(admin_support.router)

@@ -21,11 +21,11 @@ const DONGY_OPTIONS = [
 ];
 
 const THOILUONG_OPTIONS = [
-  { value: 1, label: 'Dưới 20%' },
-  { value: 2, label: 'Từ 20% - 40%' },
-  { value: 3, label: 'Từ 40% - 60%' },
-  { value: 4, label: 'Từ 60% - 80%' },
-  { value: 5, label: 'Trên 80%' },
+  { value: 1, label: 'Quá ít' },
+  { value: 2, label: 'Hơi ít' },
+  { value: 3, label: 'Phù hợp' },
+  { value: 4, label: 'Hơi nhiều' },
+  { value: 5, label: 'Quá nhiều' },
 ];
 
 const EMPTY_QUESTIONS = [];

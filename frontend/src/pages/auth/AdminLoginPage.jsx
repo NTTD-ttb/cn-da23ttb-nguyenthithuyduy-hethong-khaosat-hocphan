@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { 
-  ShieldAlert, 
-  Lock, 
-  Mail, 
-  Eye, 
-  EyeOff, 
-  LogIn, 
+import {
   AlertCircle,
   ArrowLeft,
-  Server
+  Eye,
+  EyeOff,
+  Lock,
+  LogIn,
+  Mail,
+  ShieldCheck,
+  Server,
 } from 'lucide-react';
-import logoImg from '../../assets/images/logo_KTCN.png'; 
+import logoImg from '../../assets/images/logo_KTCN.png';
 
 const AdminLoginPage = () => {
   const [email, setEmail] = useState('');
@@ -42,25 +42,24 @@ const AdminLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-900 text-slate-100">
-      
-      {/* HEADER QUẢN TRỊ */}
-      <header className="w-full bg-slate-950/80 backdrop-blur-md border-b border-slate-800 py-3 px-6 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F5FBFA] text-[#253B3C]">
+      {/* HEADER */}
+      <header className="w-full bg-white border-b border-slate-200/80 py-3.5 px-6 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-full bg-white p-0.5 flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-full border border-slate-200 p-0.5 flex items-center justify-center bg-white shrink-0">
             <img src={logoImg} alt="TVU Logo" className="h-full w-full object-contain" />
           </div>
           <div>
-            <h1 className="text-xs sm:text-sm font-bold text-white tracking-wide">
+            <h1 className="text-xs sm:text-sm font-bold text-[#087F8C] tracking-wide">
               CỔNG QUẢN TRỊ HỆ THỐNG KHẢO SÁT
             </h1>
-            <p className="text-[10px] text-slate-400">Trường Kỹ thuật và Công nghệ - ĐH Trà Vinh</p>
+            <p className="text-[11px] text-slate-500">Trường Kỹ thuật và Công nghệ - ĐH Trà Vinh</p>
           </div>
         </div>
 
-        <Link 
+        <Link
           to="/login"
-          className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
+          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#087F8C] transition"
         >
           <ArrowLeft size={14} />
           <span>Về trang sinh viên</span>
@@ -69,37 +68,33 @@ const AdminLoginPage = () => {
 
       {/* CARD ĐĂNG NHẬP ADMIN */}
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-slate-950 border border-slate-800 rounded-2xl p-8 shadow-2xl shadow-black/80">
-          
-          {/* Header Card */}
+        <div className="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl p-8 shadow-xl shadow-slate-200/60">
           <div className="text-center mb-6">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#002060] text-blue-400 border border-blue-900/50 mb-3 shadow-lg shadow-blue-950">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C] mb-3">
               <Server size={28} />
             </div>
-            <h2 className="text-xl font-bold text-white tracking-tight">
+            <h2 className="text-xl font-bold text-[#253B3C] tracking-tight">
               Quản Trị Viên Đăng Nhập
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Khu vực dành riêng cho Ban quản lý & Cán bộ khảo sát
             </p>
           </div>
 
-          {/* Báo lỗi */}
           {error && (
-            <div className="mb-5 flex items-center gap-2.5 rounded-xl bg-red-950/50 p-3 text-xs text-red-400 border border-red-800/60">
+            <div className="mb-5 flex items-center gap-2.5 rounded-xl bg-rose-50 p-3 text-xs text-rose-600 border border-rose-200">
               <AlertCircle size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Email hoặc Mã quản trị viên
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                   <Mail size={16} />
                 </div>
                 <input
@@ -108,17 +103,17 @@ const AdminLoginPage = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@tvu.edu.vn hoặc ADMIN01"
-                  className="w-full rounded-xl bg-slate-900 border border-slate-700 py-2.5 pl-10 pr-4 text-xs text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-4 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Mật khẩu quản trị
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                   <Lock size={16} />
                 </div>
                 <input
@@ -127,12 +122,12 @@ const AdminLoginPage = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl bg-slate-900 border border-slate-700 py-2.5 pl-10 pr-10 text-xs text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-xl bg-slate-50/60 border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-slate-300 cursor-pointer"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -142,27 +137,25 @@ const AdminLoginPage = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#002060] hover:bg-blue-900 text-white text-xs font-bold flex items-center justify-center gap-2 border border-blue-800 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#087F8C] hover:bg-[#16A6A1] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#087F8C]/20 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               <LogIn size={16} />
-              <span>{isSubmitting ? 'Đang xác thực bảo mật...' : 'Đăng nhập Quản Trị'}</span>
+              <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập Quản Trị'}</span>
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-slate-800/80 text-center">
+          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
             <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-              <ShieldAlert size={13} className="text-amber-500" />
-              <span>Mọi hoạt động truy cập đều được ghi nhật ký hệ thống (Audit Log).</span>
+              <ShieldCheck size={13} className="text-[#087F8C]" />
+              <span>Phân hệ Quản trị viên • Bảo mật JWT</span>
             </p>
           </div>
         </div>
       </main>
 
-      {/* FOOTER */}
-      <footer className="w-full py-3 px-6 text-center text-[11px] text-slate-500 border-t border-slate-800/60">
-        Hệ thống khảo sát sinh viên | Trường Kỹ thuật và công nghệ - Đại học Trà Vinh
+      <footer className="w-full bg-white py-3 px-6 text-center text-[11px] text-slate-500 border-t border-slate-200/80">
+        © Hệ thống khảo sát học phần | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
       </footer>
-
     </div>
   );
 };

@@ -34,7 +34,11 @@ class Settings(BaseSettings):
 
     # cấu hình bảo mật và thời hạn đăng nhập cho hệ thống
     SECRET_KEY: str = ""
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60   
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    # Gemini AI API (tổng hợp đề xuất cải thiện cho giảng viên)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
     # ------------------------------------------------------------------
     # CORS: danh sách origin của frontend, phân tách bằng dấu phẩy.
     # Mặc định là địa chỉ mặc định của Vite (React) khi chạy `npm run dev`.

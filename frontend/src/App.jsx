@@ -13,41 +13,43 @@ import StudentStatsPage from './pages/student/StudentStatsPage';
 import StudentProfilePage from './pages/student/StudentProfilePage';
 import StudentSupportPage from './pages/student/StudentSupportPage';
 
+import LecturerLayout from './layouts/LecturerLayout';
 import LecturerHomePage from './pages/lecturer/LecturerHomePage';
+import LecturerCoursesPage from './pages/lecturer/LecturerCoursesPage';
+import LecturerResultsPage from './pages/lecturer/LecturerResultsPage';
+import LecturerProfilePage from './pages/lecturer/LecturerProfilePage';
+import LecturerNotificationDetailPage from './pages/lecturer/LecturerNotificationDetailPage';
 
 import AdminLayout from './layouts/AdminLayout';
 import DashboardPage from './pages/admin/DashboardPage';
-import TrainingDataPage from './pages/admin/TrainingDataPage';
+import FacultyClassPage from './pages/admin/FacultyClassPage';
 import UserManagementPage from './pages/admin/UserManagementPage';
+import TermCoursePage from './pages/admin/TermCoursePage';
 import EnrollmentImportPage from './pages/admin/EnrollmentImportPage';
+import QuestionBankPage from './pages/admin/QuestionBankPage';
 import SurveyCampaignPage from './pages/admin/SurveyCampaignPage';
-import SurveyProgressPage from './pages/admin/SurveyProgressPage';
-import SupportRequestPage from './pages/admin/SupportRequestPage';
 import NlpAnalysisPage from './pages/admin/NlpAnalysisPage';
+import SupportRequestPage from './pages/admin/SupportRequestPage';
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Cổng đăng nhập riêng cho SINH VIÊN */}
           <Route path="/login" element={<LoginPage />} />
-
-          {/* Cổng đăng nhập riêng cho GIẢNG VIÊN */}
           <Route path="/giangvien/login" element={<LecturerLoginPage />} />
-
-          {/* Cổng đăng nhập riêng cho QUẢN TRỊ VIÊN */}
           <Route path="/admin/login" element={<AdminLoginPage />} />
 
           {/* Vùng bảo vệ cho QUẢN TRỊ VIÊN */}
           <Route element={<ProtectedRoute allowedRoles={['quantrivien']} />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin/dashboard" element={<DashboardPage />} />
-              <Route path="/admin/training-data" element={<TrainingDataPage />} />
+              <Route path="/admin/faculties-classes" element={<FacultyClassPage />} />
               <Route path="/admin/users" element={<UserManagementPage />} />
+              <Route path="/admin/terms-courses" element={<TermCoursePage />} />
               <Route path="/admin/enrollment-import" element={<EnrollmentImportPage />} />
+              <Route path="/admin/question-banks" element={<QuestionBankPage />} />
               <Route path="/admin/campaigns" element={<SurveyCampaignPage />} />
-              <Route path="/admin/progress" element={<SurveyProgressPage />} />
               <Route path="/admin/nlp-analysis" element={<NlpAnalysisPage />} />
               <Route path="/admin/support-requests" element={<SupportRequestPage />} />
             </Route>
@@ -55,7 +57,13 @@ function App() {
 
           {/* Vùng bảo vệ cho GIẢNG VIÊN */}
           <Route element={<ProtectedRoute allowedRoles={['giangvien']} />}>
-            <Route path="/lecturer/home" element={<LecturerHomePage />} />
+            <Route element={<LecturerLayout />}>
+              <Route path="/lecturer/home" element={<LecturerHomePage />} />
+              <Route path="/lecturer/courses" element={<LecturerCoursesPage />} />
+              <Route path="/lecturer/results" element={<LecturerResultsPage />} />
+              <Route path="/lecturer/profile" element={<LecturerProfilePage />} />
+              <Route path="/lecturer/notifications/:matb" element={<LecturerNotificationDetailPage />} />
+            </Route>
           </Route>
 
           {/* Vùng bảo vệ cho SINH VIÊN */}

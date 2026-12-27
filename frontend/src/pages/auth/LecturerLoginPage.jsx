@@ -4,8 +4,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   AlertCircle,
   ArrowLeft,
-  BookOpenCheck,
   BarChart3,
+  BookOpenCheck,
   Eye,
   EyeOff,
   Lock,
@@ -45,7 +45,7 @@ const LecturerLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#F4F8FB] text-slate-800">
+    <div className="min-h-screen flex flex-col justify-between bg-[#F5FBFA] text-[#253B3C]">
       {/* HEADER */}
       <header className="w-full bg-white border-b border-slate-200/80 py-3.5 px-4 sm:px-8 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
@@ -57,7 +57,7 @@ const LecturerLoginPage = () => {
             />
           </div>
           <div>
-            <h1 className="text-xs sm:text-sm font-bold text-[#0F3D5E] tracking-tight leading-snug">
+            <h1 className="text-xs sm:text-sm font-bold text-[#087F8C] tracking-tight leading-snug">
               CỔNG GIẢNG VIÊN – HỆ THỐNG KHẢO SÁT HỌC PHẦN
             </h1>
             <p className="text-[11px] text-slate-500 font-medium">
@@ -68,7 +68,7 @@ const LecturerLoginPage = () => {
 
         <Link
           to="/login"
-          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#0F3D5E] font-medium transition"
+          className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#087F8C] font-medium transition"
         >
           <ArrowLeft size={14} />
           <span className="hidden sm:inline">Về trang sinh viên</span>
@@ -78,41 +78,41 @@ const LecturerLoginPage = () => {
       {/* MAIN */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-4">
         <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12">
-          {/* CỘT TRÁI: GIỚI THIỆU HỌC THUẬT */}
-          <div className="md:col-span-5 bg-gradient-to-br from-[#0F3D5E] via-[#145374] to-[#087F8C] p-8 text-white flex flex-col justify-between">
+          {/* CỘT TRÁI */}
+          <div className="md:col-span-5 bg-gradient-to-br from-[#087F8C] to-[#16A6A1] p-8 text-white flex flex-col justify-between">
             <div className="space-y-5">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-[#69C9BD]/60">
                 <BookOpenCheck size={24} className="text-white" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-200">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D9F3EF]">
                   Dành cho Giảng viên
                 </p>
                 <h2 className="mt-1.5 text-2xl font-bold leading-snug">
                   Theo dõi phản hồi & cải tiến chất lượng giảng dạy
                 </h2>
-                <p className="mt-3 text-xs leading-relaxed text-white/85">
+                <p className="mt-3 text-xs leading-relaxed text-white/90">
                   Xem tổng hợp điểm đánh giá định lượng, phân bố cảm xúc và chủ đề phản ánh của sinh viên cho các học phần phụ trách.
                 </p>
               </div>
             </div>
 
-            <div className="mt-8 space-y-3 border-t border-white/15 pt-5 text-xs text-white/90">
+            <div className="mt-8 space-y-3 border-t border-white/20 pt-5 text-xs text-white/95">
               <div className="flex items-start gap-2.5">
-                <BarChart3 size={16} className="mt-0.5 shrink-0 text-cyan-200" />
+                <BarChart3 size={16} className="mt-0.5 shrink-0 text-[#D9F3EF]" />
                 <span>Thống kê chi tiết theo từng học phần và học kỳ.</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-cyan-200" />
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#D9F3EF]" />
                 <span>Dữ liệu khảo sát được ẩn danh 100% nhằm đảm bảo tính khách quan.</span>
               </div>
             </div>
           </div>
 
-          {/* CỘT PHẢI: FORM ĐĂNG NHẬP */}
+          {/* CỘT PHẢI */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-[#0F3D5E] tracking-tight">
+              <h2 className="text-2xl font-bold text-[#253B3C] tracking-tight">
                 Đăng nhập Giảng viên
               </h2>
               <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
@@ -141,7 +141,7 @@ const LecturerLoginPage = () => {
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="VD: nnlam@tvu.edu.vn hoặc GV001"
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-slate-800 outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/20"
+                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
                     />
                   </div>
                 </div>
@@ -156,7 +156,7 @@ const LecturerLoginPage = () => {
                       onClick={() =>
                         alert('Vui lòng liên hệ Quản trị viên qua email ktcn@tvu.edu.vn để được cấp lại mật khẩu.')
                       }
-                      className="text-[11px] text-slate-500 hover:text-[#0F3D5E] transition cursor-pointer"
+                      className="text-[11px] text-slate-500 hover:text-[#087F8C] transition cursor-pointer"
                     >
                       Quên mật khẩu?
                     </button>
@@ -171,7 +171,7 @@ const LecturerLoginPage = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Nhập mật khẩu"
-                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-slate-800 outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/20"
+                      className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-10 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
                     />
                     <button
                       type="button"
@@ -186,7 +186,7 @@ const LecturerLoginPage = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#0F3D5E] hover:bg-[#145374] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#0F3D5E]/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
+                  className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#087F8C] hover:bg-[#16A6A1] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#087F8C]/20 transition active:scale-[0.99] disabled:opacity-70 cursor-pointer"
                 >
                   <LogIn size={16} />
                   <span>{isSubmitting ? 'Đang xác thực...' : 'Đăng nhập Giảng viên'}</span>

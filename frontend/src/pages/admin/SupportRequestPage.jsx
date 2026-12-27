@@ -1,1357 +1,846 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  LifeBuoy,
+  AlertCircle,
   Bell,
-  Send,
+  Building2,
   CheckCircle2,
   Clock,
-  AlertCircle,
-  AlertTriangle,
-  Search,
-  Filter,
-  RefreshCw,
-  MessageSquare,
-  Edit3,
-  Trash2,
-  Plus,
-  X,
-  User,
+  Edit2,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  LifeBuoy,
   Mail,
-  Copy,
-  Check,
-  Calendar,
-  Sparkles,
-  HelpCircle,
-  BookOpen,
-  Radio,
-  FileText,
-  Layers,
-  ChevronLeft,
-  ChevronRight,
+  MessageSquareReply,
+  Phone,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  X,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
-const PaginationControls = ({
-  page,
-  pageSize,
-  totalRecords,
-  itemLabel,
-  onPageChange,
-  onPageSizeChange,
-}) => {
-  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const firstRecord = totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const lastRecord = Math.min(currentPage * pageSize, totalRecords);
-
-  return (
-    <div className="flex flex-col gap-3 border-t border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <span>Số mục mỗi trang:</span>
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 outline-none"
-        >
-          <option value={10}>10</option>
-          <option value={20}>20</option>
-          <option value={50}>50</option>
-        </select>
-        <span>
-          Hiển thị <strong className="text-slate-800">{firstRecord}–{lastRecord}</strong> của{' '}
-          <strong className="text-slate-800">{totalRecords}</strong> {itemLabel}
-        </span>
-      </div>
-
-      <div className="flex items-center gap-2 self-center sm:self-auto">
-        <button
-          type="button"
-          disabled={currentPage <= 1}
-          onClick={() => onPageChange(currentPage - 1)}
-          aria-label="Trang trước"
-          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
-        >
-          <ChevronLeft size={16} />
-        </button>
-        <span className="min-w-20 text-center font-medium">
-          Trang {currentPage} / {totalPages}
-        </span>
-        <button
-          type="button"
-          disabled={currentPage >= totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-          aria-label="Trang sau"
-          className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
-        >
-          <ChevronRight size={16} />
-        </button>
-      </div>
-    </div>
-  );
+const TARGET_META = {
+  tatca: { label: 'Tất cả người dùng', badge: 'bg-[#D9F3EF] text-[#087F8C] border-[#69C9BD]/60' },
+  sinhvien: { label: 'Sinh viên', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  giangvien: { label: 'Giảng viên', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+  canhan: { label: 'Cá nhân', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
 };
 
-// Phân loại yêu cầu hỗ trợ
-const REQUEST_TYPE_CONFIG = {
-  sai_thong_tin: {
-    label: 'Sai thông tin',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
-  },
-  khong_thay_hoc_phan: {
-    label: 'Không thấy học phần',
-    badge: 'bg-rose-50 text-rose-700 border-rose-200',
-  },
-  loi_lam_bai: {
-    label: 'Lỗi kỹ thuật làm bài',
-    badge: 'bg-red-50 text-red-700 border-red-200',
-  },
-  gop_y: {
-    label: 'Góp ý hệ thống',
-    badge: 'bg-purple-50 text-purple-700 border-purple-200',
-  },
-  khac: {
-    label: 'Khác',
-    badge: 'bg-slate-50 text-slate-700 border-slate-200',
-  },
+const SUPPORT_STATUS = {
+  cho_xu_ly: { label: 'Chờ xử lý', color: 'text-amber-700', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+  dang_xu_ly: { label: 'Đang xử lý', color: 'text-sky-700', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+  da_xu_ly: { label: 'Đã xử lý', color: 'text-emerald-700', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
 };
 
-// Trạng thái xử lý
-const STATUS_CONFIG = {
-  pending: {
-    label: 'Chờ tiếp nhận',
-    badge: 'bg-amber-100 text-amber-800 border-amber-300',
-    dot: 'bg-amber-500 animate-pulse',
+const QUICK_REPLIES = [
+  {
+    label: 'Bổ sung học phần',
+    status: 'da_xu_ly',
+    text: 'Nhà trường đã kiểm tra và bổ sung học phần còn thiếu vào danh sách khảo sát của bạn. Bạn vui lòng tải lại trang Khảo sát học phần để thực hiện đánh giá.',
   },
-  in_progress: {
-    label: 'Đang xử lý',
-    badge: 'bg-blue-100 text-blue-800 border-blue-300',
-    dot: 'bg-blue-500',
+  {
+    label: 'Đang kiểm tra lớp',
+    status: 'dang_xu_ly',
+    text: 'Quản trị viên đã tiếp nhận yêu cầu và đang phối hợp với Phòng Đào tạo để rà soát thông tin lớp/học phần. Kết quả sẽ được cập nhật sớm nhất.',
   },
-  resolved: {
-    label: 'Đã giải quyết',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    dot: 'bg-emerald-500',
+  {
+    label: 'Xác nhận đã xử lý',
+    status: 'da_xu_ly',
+    text: 'Yêu cầu của bạn đã được xử lý hoàn tất. Nếu vẫn còn vướng mắc, bạn vui lòng gửi phản hồi mới hoặc liên hệ bộ phận hỗ trợ.',
   },
-  closed: {
-    label: 'Đã đóng',
-    badge: 'bg-slate-100 text-slate-700 border-slate-300',
-    dot: 'bg-slate-400',
-  },
+];
+
+const EMPTY_TB = {
+  tieudetb: '',
+  noidungtb: '',
+  doituongnhan: 'tatca',
+  trangthai: 'hienthi',
+  manguoinhan: '',
 };
 
-// Loại thông báo hệ thống
-const NOTIF_TYPE_CONFIG = {
-  survey: {
-    label: 'Đợt khảo sát',
-    badge: 'bg-blue-50 text-blue-700 border-blue-200',
-    icon: FileText,
-    iconColor: 'text-blue-600 bg-blue-100',
-  },
-  deadline: {
-    label: 'Nhắc hạn chót',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
-    icon: AlertTriangle,
-    iconColor: 'text-amber-600 bg-amber-100',
-  },
-  support: {
-    label: 'Hỗ trợ kỹ thuật',
-    badge: 'bg-purple-50 text-purple-700 border-purple-200',
-    icon: LifeBuoy,
-    iconColor: 'text-purple-600 bg-purple-100',
-  },
-  general: {
-    label: 'Thông báo chung',
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    icon: Bell,
-    iconColor: 'text-emerald-600 bg-emerald-100',
-  },
-};
-
-
-const SupportRequestPage = () => {
-  // Tab chính: 'requests' (Hộp thư hỗ trợ) | 'notifications' (Thông báo hệ thống)
-  const [activeTab, setActiveTab] = useState('requests');
-
-  // Dữ liệu Yêu cầu hỗ trợ
-  const [requests, setRequests] = useState([]);
-  const [loadingRequests, setLoadingRequests] = useState(false);
-  const [requestStats, setRequestStats] = useState({
-    total: 0,
-    pending: 0,
-    in_progress: 0,
-    resolved: 0,
-    closed: 0,
+function formatDateTime(val) {
+  if (!val) return '—';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val);
+  return d.toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
   });
+}
 
-  // Lọc & tìm kiếm Yêu cầu
-  const [requestSearch, setRequestSearch] = useState('');
-  const [requestStatusFilter, setRequestStatusFilter] = useState('all');
-  const [requestTypeFilter, setRequestTypeFilter] = useState('all');
-  const [requestPage, setRequestPage] = useState(1);
-  const [requestPageSize, setRequestPageSize] = useState(10);
+export default function SupportRequestPage() {
+  const [tab, setTab] = useState('thongbao'); // 'thongbao' | 'hotro'
 
-  // Modal Xử lý / Phản hồi yêu cầu
-  const [selectedRequest, setSelectedRequest] = useState(null);
-  const [replyForm, setReplyForm] = useState({
-    status: 'in_progress',
-    admin_note: '',
-  });
-  const [submittingReply, setSubmittingReply] = useState(false);
+  const [allThongBao, setAllThongBao] = useState([]);
+  const [thongbaos, setThongbaos] = useState([]);
+  const [allYeuCau, setAllYeuCau] = useState([]);
+  const [yeucaus, setYeucaus] = useState([]);
+  const [users, setUsers] = useState([]);
 
-  // Dữ liệu Thông báo
-  const [notifications, setNotifications] = useState([]);
-  const [loadingNotifs, setLoadingNotifs] = useState(false);
-  const [notifSearch, setNotifSearch] = useState('');
-  const [notifTypeFilter, setNotifTypeFilter] = useState('all');
-  const [notifPage, setNotifPage] = useState(1);
-  const [notifPageSize, setNotifPageSize] = useState(10);
+  // Filters Thông báo
+  const [tbTargetFilter, setTbTargetFilter] = useState('');
+  const [tbStatusFilter, setTbStatusFilter] = useState('');
+  const [tbSearch, setTbSearch] = useState('');
 
-  // Modal Tạo / Sửa Thông báo
-  const [showNotifModal, setShowNotifModal] = useState(false);
-  const [editingNotif, setEditingNotif] = useState(null);
-  const [notifForm, setNotifForm] = useState({
-    title: '',
-    content_notification: '',
-    notification_type: 'survey',
-    user_id: '',
-  });
-  const [submittingNotif, setSubmittingNotif] = useState(false);
+  // Filters Hỗ trợ
+  const [statusFilter, setStatusFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [search, setSearch] = useState('');
 
-  // Toast / feedback message
-  const [feedback, setFeedback] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(null);
 
-  const showToast = (message, type = 'success') => {
-    setFeedback({ message, type });
-    setTimeout(() => setFeedback(null), 4000);
+  const [tbModal, setTbModal] = useState(null);
+  const [replyModal, setReplyModal] = useState(null);
+
+  const showToast = (message, isError = false) => {
+    setToast({ message, isError });
+    setTimeout(() => setToast(null), 3500);
   };
 
-  const handleCopyEmail = (email) => {
-    if (!email) return;
-    navigator.clipboard.writeText(email);
-    setCopiedEmail(email);
-    showToast(`Đã sao chép email: ${email}`, 'success');
-    setTimeout(() => setCopiedEmail(null), 2500);
-  };
-
-  // 1. Tải danh sách & thống kê yêu cầu hỗ trợ
-  const fetchRequests = useCallback(async () => {
-    setLoadingRequests(true);
+  const loadStatsAndUsers = async () => {
     try {
-      // Tải song song cả danh sách và thống kê
-      const [listRes, statsRes] = await Promise.all([
-        axiosClient.get('/admin/contact-requests/', {
-          params: {
-            status: requestStatusFilter === 'all' ? undefined : requestStatusFilter,
-            request_type: requestTypeFilter === 'all' ? undefined : requestTypeFilter,
-            search: requestSearch.trim() || undefined,
-            limit: 150,
-          },
-        }),
-        axiosClient.get('/admin/contact-requests/stats').catch(() => null),
+      const [tbAll, ycAll, uRes] = await Promise.all([
+        axiosClient.get('/admin/thongbao'),
+        axiosClient.get('/admin/yeucauhotro'),
+        axiosClient.get('/admin/users'),
       ]);
-
-      const data = listRes?.data || listRes || [];
-      setRequests(Array.isArray(data) ? data : []);
-
-      if (statsRes?.data) {
-        setRequestStats(statsRes.data);
-      } else if (Array.isArray(data)) {
-        // Fallback tự tính nếu endpoint stats chưa sẵn sàng
-        const counts = { total: data.length, pending: 0, in_progress: 0, resolved: 0, closed: 0 };
-        data.forEach((r) => {
-          if (counts[r.status_contact_request] !== undefined) {
-            counts[r.status_contact_request]++;
-          }
-        });
-        setRequestStats(counts);
-      }
-    } catch (err) {
-      console.error('Lỗi khi tải danh sách yêu cầu hỗ trợ:', err);
-      showToast('Không thể tải danh sách yêu cầu hỗ trợ. Vui lòng thử lại.', 'error');
-    } finally {
-      setLoadingRequests(false);
+      setAllThongBao(Array.isArray(tbAll) ? tbAll : []);
+      setAllYeuCau(Array.isArray(ycAll) ? ycAll : []);
+      setUsers(Array.isArray(uRes) ? uRes : []);
+    } catch {
+      // ignore
     }
-  }, [requestStatusFilter, requestTypeFilter, requestSearch]);
+  };
 
-  // 2. Tải danh sách thông báo
-  const fetchNotifications = useCallback(async () => {
-    setLoadingNotifs(true);
+  const loadThongBao = async () => {
     try {
-      const res = await axiosClient.get('/admin/notifications/', {
-        params: { limit: 100 },
-      });
-      const data = res?.data || res || [];
-      setNotifications(Array.isArray(data) ? data : []);
+      const params = {};
+      if (tbTargetFilter) params.doituongnhan = tbTargetFilter;
+      if (tbStatusFilter) params.trangthai = tbStatusFilter;
+      if (tbSearch.trim()) params.search = tbSearch.trim();
+      const res = await axiosClient.get('/admin/thongbao', { params });
+      setThongbaos(Array.isArray(res) ? res : []);
     } catch (err) {
-      console.error('Lỗi khi tải thông báo:', err);
-      showToast('Không thể tải danh sách thông báo.', 'error');
-    } finally {
-      setLoadingNotifs(false);
+      showToast(err.response?.data?.detail || 'Không thể tải danh sách thông báo.', true);
     }
+  };
+
+  const loadYeuCau = async () => {
+    try {
+      const params = {};
+      if (statusFilter) params.trangthaixuly = statusFilter;
+      if (typeFilter) params.loaiyc = typeFilter;
+      if (search.trim()) params.search = search.trim();
+      const res = await axiosClient.get('/admin/yeucauhotro', { params });
+      setYeucaus(Array.isArray(res) ? res : []);
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'Không thể tải yêu cầu hỗ trợ.', true);
+    }
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.allSettled([loadStatsAndUsers(), loadThongBao(), loadYeuCau()]).finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    fetchRequests();
-  }, [fetchRequests]);
+    const t = setTimeout(loadThongBao, tbSearch.trim() ? 250 : 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tbTargetFilter, tbStatusFilter, tbSearch]);
 
   useEffect(() => {
-    if (activeTab === 'notifications') {
-      fetchNotifications();
-    }
-  }, [activeTab, fetchNotifications]);
+    const t = setTimeout(loadYeuCau, search.trim() ? 250 : 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, typeFilter, search]);
 
-  // Mở modal phản hồi
-  const handleOpenReplyModal = (req) => {
-    setSelectedRequest(req);
-    setReplyForm({
-      status: req.status_contact_request || 'in_progress',
-      admin_note: req.admin_note || '',
-    });
+  const kpi = useMemo(() => {
+    const tbShow = allThongBao.filter((t) => t.trangthai === 'hienthi').length;
+    const tbHide = allThongBao.length - tbShow;
+    const ycWait = allYeuCau.filter((y) => y.trangthaixuly === 'cho_xu_ly').length;
+    const ycProg = allYeuCau.filter((y) => y.trangthaixuly === 'dang_xu_ly').length;
+    const ycDone = allYeuCau.filter((y) => y.trangthaixuly === 'da_xu_ly').length;
+    return { tbTotal: allThongBao.length, tbShow, tbHide, ycTotal: allYeuCau.length, ycWait, ycProg, ycDone };
+  }, [allThongBao, allYeuCau]);
+
+  const requestTypes = useMemo(() => {
+    const set = new Set();
+    for (const y of allYeuCau) {
+      if (y.loaiyc) set.add(y.loaiyc);
+    }
+    return Array.from(set).sort();
+  }, [allYeuCau]);
+
+  const refreshThongBao = async () => {
+    await Promise.all([loadThongBao(), loadStatsAndUsers()]);
   };
 
-  // Submit phản hồi yêu cầu
+  const refreshYeuCau = async () => {
+    await Promise.all([loadYeuCau(), loadStatsAndUsers()]);
+  };
+
+  const handleSaveTb = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const d = tbModal.data;
+      const payload = {
+        tieudetb: d.tieudetb.trim(),
+        noidungtb: d.noidungtb.trim(),
+        doituongnhan: d.doituongnhan,
+        trangthai: d.trangthai,
+        manguoinhan: d.doituongnhan === 'canhan' ? d.manguoinhan || null : null,
+      };
+      if (tbModal.mode === 'add') {
+        await axiosClient.post('/admin/thongbao', payload);
+        showToast('Đã phát thông báo mới!');
+      } else {
+        await axiosClient.put(`/admin/thongbao/${d.matb}`, payload);
+        showToast('Đã cập nhật thông báo!');
+      }
+      setTbModal(null);
+      await refreshThongBao();
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'Lỗi lưu thông báo.', true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleTbStatus = async (tb) => {
+    const nextStatus = tb.trangthai === 'hienthi' ? 'an' : 'hienthi';
+    try {
+      await axiosClient.patch(`/admin/thongbao/${tb.matb}/status`, { trangthai: nextStatus });
+      showToast(nextStatus === 'hienthi' ? `Đã hiển thị thông báo #${tb.matb}.` : `Đã ẩn thông báo #${tb.matb}.`);
+      await refreshThongBao();
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'Không thể đổi trạng thái thông báo.', true);
+    }
+  };
+
+  const handleDeleteTb = async (matb) => {
+    if (!window.confirm(`Bạn chắc chắn muốn xóa thông báo #${matb}?`)) return;
+    try {
+      await axiosClient.delete(`/admin/thongbao/${matb}`);
+      showToast(`Đã xóa thông báo #${matb}.`);
+      await refreshThongBao();
+    } catch (err) {
+      showToast(err.response?.data?.detail || 'Không thể xóa thông báo.', true);
+    }
+  };
+
   const handleSaveReply = async (e) => {
     e.preventDefault();
-    if (!selectedRequest) return;
-    setSubmittingReply(true);
+    setSaving(true);
     try {
-      await axiosClient.put(`/admin/contact-requests/${selectedRequest.request_id}`, {
-        status_contact_request: replyForm.status,
-        admin_note: replyForm.admin_note.trim(),
+      await axiosClient.put(`/admin/yeucauhotro/${replyModal.mayc}`, {
+        trangthaixuly: replyModal.trangthaixuly,
+        noidungphanhoi: replyModal.noidungphanhoi?.trim() || null,
       });
-      showToast('Đã lưu phản hồi và cập nhật trạng thái yêu cầu thành công!', 'success');
-      setSelectedRequest(null);
-      fetchRequests();
+      showToast(`Đã cập nhật phản hồi cho yêu cầu #${replyModal.mayc}!`);
+      setReplyModal(null);
+      await refreshYeuCau();
     } catch (err) {
-      console.error('Lỗi khi lưu phản hồi:', err);
-      showToast(err?.response?.data?.detail || 'Không thể lưu phản hồi. Vui lòng thử lại.', 'error');
+      showToast(err.response?.data?.detail || 'Không thể cập nhật phản hồi.', true);
     } finally {
-      setSubmittingReply(false);
+      setSaving(false);
     }
   };
 
-  // Xóa yêu cầu
-  const handleDeleteRequest = async (requestId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa yêu cầu hỗ trợ này khỏi hệ thống?')) return;
-    try {
-      await axiosClient.delete(`/admin/contact-requests/${requestId}`);
-      showToast('Đã xóa yêu cầu hỗ trợ.', 'success');
-      setRequests((prev) => prev.filter((r) => r.request_id !== requestId));
-      setRequestStats((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
-    } catch (err) {
-      console.error('Lỗi khi xóa yêu cầu:', err);
-      showToast('Không thể xóa yêu cầu.', 'error');
-    }
-  };
-
-  // Mở modal tạo / sửa thông báo
-  const handleOpenNotifModal = (notif = null) => {
-    if (notif) {
-      setEditingNotif(notif);
-      setNotifForm({
-        title: notif.title || '',
-        content_notification: notif.content_notification || '',
-        notification_type: notif.notification_type || 'survey',
-        user_id: notif.user_id ? String(notif.user_id) : '',
-      });
-    } else {
-      setEditingNotif(null);
-      setNotifForm({
-        title: '',
-        content_notification: '',
-        notification_type: 'survey',
-        user_id: '',
-      });
-    }
-    setShowNotifModal(true);
-  };
-
-  // Submit lưu thông báo
-  const handleSaveNotif = async (e) => {
-    e.preventDefault();
-    if (!notifForm.title.trim() || !notifForm.content_notification.trim()) {
-      showToast('Vui lòng điền đầy đủ tiêu đề và nội dung thông báo.', 'error');
-      return;
-    }
-
-    setSubmittingNotif(true);
-    try {
-      const payload = {
-        title: notifForm.title.trim(),
-        content_notification: notifForm.content_notification.trim(),
-        notification_type: notifForm.notification_type,
-        user_id: notifForm.user_id ? parseInt(notifForm.user_id, 10) : null,
-      };
-
-      if (editingNotif) {
-        await axiosClient.put(`/admin/notifications/${editingNotif.notification_id}`, payload);
-        showToast('Đã cập nhật thông báo thành công!', 'success');
-      } else {
-        await axiosClient.post('/admin/notifications/', payload);
-        showToast('Đã phát hành thông báo mới thành công!', 'success');
-      }
-      setShowNotifModal(false);
-      setNotifPage(1);
-      fetchNotifications();
-    } catch (err) {
-      console.error('Lỗi khi lưu thông báo:', err);
-      showToast(err?.response?.data?.detail || 'Không thể lưu thông báo. Vui lòng kiểm tra lại.', 'error');
-    } finally {
-      setSubmittingNotif(false);
-    }
-  };
-
-  // Xóa thông báo
-  const handleDeleteNotif = async (notifId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa thông báo này? Hành động này sẽ gỡ thông báo khỏi sinh viên.')) return;
-    try {
-      await axiosClient.delete(`/admin/notifications/${notifId}`);
-      showToast('Đã xóa thông báo.', 'success');
-      setNotifications((prev) => prev.filter((n) => n.notification_id !== notifId));
-    } catch (err) {
-      console.error('Lỗi khi xóa thông báo:', err);
-      showToast('Không thể xóa thông báo.', 'error');
-    }
-  };
-
-  // Lọc thông báo ở phía client
-  const filteredNotifications = useMemo(() => {
-    return notifications.filter((item) => {
-      const matchType = notifTypeFilter === 'all' || item.notification_type === notifTypeFilter;
-      const q = notifSearch.toLowerCase().trim();
-      const matchSearch =
-        !q ||
-        (item.title && item.title.toLowerCase().includes(q)) ||
-        (item.content_notification && item.content_notification.toLowerCase().includes(q));
-      return matchType && matchSearch;
-    });
-  }, [notifications, notifTypeFilter, notifSearch]);
-
-  const totalRequestPages = Math.max(1, Math.ceil(requests.length / requestPageSize));
-  const currentRequestPage = Math.min(requestPage, totalRequestPages);
-  const paginatedRequests = useMemo(() => {
-    const start = (currentRequestPage - 1) * requestPageSize;
-    return requests.slice(start, start + requestPageSize);
-  }, [requests, currentRequestPage, requestPageSize]);
-
-  const totalNotifPages = Math.max(1, Math.ceil(filteredNotifications.length / notifPageSize));
-  const currentNotifPage = Math.min(notifPage, totalNotifPages);
-  const paginatedNotifications = useMemo(() => {
-    const start = (currentNotifPage - 1) * notifPageSize;
-    return filteredNotifications.slice(start, start + notifPageSize);
-  }, [filteredNotifications, currentNotifPage, notifPageSize]);
-
-  // Helper render format date
-  const formatDateTime = (val) => {
-    if (!val) return 'Chưa cập nhật';
-    try {
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return val;
-      return d.toLocaleString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      });
-    } catch {
-      return val;
-    }
-  };
-
-  // Helper render badge request type
-  const renderRequestType = (type) => {
-    const config = REQUEST_TYPE_CONFIG[type] || {
-      label: type || 'Yêu cầu',
-      badge: 'bg-slate-100 text-slate-700 border-slate-200',
-    };
-    return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${config.badge}`}>
-        {config.label}
-      </span>
-    );
-  };
-
-  // Helper render badge request status
-  const renderRequestStatus = (status) => {
-    const config = STATUS_CONFIG[status] || {
-      label: status || 'Chưa rõ',
-      badge: 'bg-slate-100 text-slate-700 border-slate-200',
-      dot: 'bg-slate-400',
-    };
-    return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${config.badge}`}>
-        <span className={`w-2 h-2 rounded-full ${config.dot}`} />
-        {config.label}
-      </span>
-    );
-  };
+  const hasTbFilters = Boolean(tbTargetFilter || tbStatusFilter || tbSearch.trim());
+  const hasYcFilters = Boolean(statusFilter || typeFilter || search.trim());
 
   return (
-    <div className="space-y-6">
-      {/* Toast Alert */}
-      {feedback && (
+    <div className="space-y-5 pb-8">
+      {toast && (
         <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-xl border text-sm font-medium transition-all duration-300 animate-slide-in ${
-            feedback.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          className={`fixed right-6 top-20 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-lg ${
+            toast.isError ? 'bg-rose-600' : 'bg-emerald-600'
           }`}
         >
-          {feedback.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
-          <span>{feedback.message}</span>
+          {toast.isError ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+          <span>{toast.message}</span>
         </div>
       )}
 
-      {/* HEADER TRANG */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 md:p-6 transition-all">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#002060]/10 flex items-center justify-center text-[#002060]">
-                <LifeBuoy size={22} className="stroke-[2.2]" />
-              </div>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                  Quản lý Thông báo và Yêu cầu Hỗ trợ
-                </h1>
-                
-              </div>
-            </div>
-          </div>
+      {/* HEADER */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-[#253B3C] sm:text-2xl">Thông báo & Hỗ trợ sinh viên</h1>
+          <p className="text-xs text-slate-500">
+            Đồng bộ bảng <code>thongbao</code> và <code>yeucauhotro</code> — phát thông báo theo đối tượng và xử lý phản ánh từ sinh viên.
+          </p>
+        </div>
+        {tab === 'thongbao' && (
+          <button
+            type="button"
+            onClick={() => setTbModal({ mode: 'add', data: { ...EMPTY_TB } })}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16A6A1] transition shadow-2xs"
+          >
+            <Plus size={15} /> Tạo thông báo mới
+          </button>
+        )}
+      </div>
 
-          {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {activeTab === 'requests' ? (
-              <button
-                type="button"
-                onClick={fetchRequests}
-                disabled={loadingRequests}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl transition shadow-sm disabled:opacity-60"
-              >
-                <RefreshCw size={15} className={loadingRequests ? 'animate-spin' : ''} />
-                <span>Làm mới hộp thư</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => handleOpenNotifModal(null)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-semibold text-white bg-[#002060] hover:bg-[#002060]/90 rounded-xl shadow-sm transition hover:shadow"
-              >
-                <Plus size={16} />
-                <span>Tạo thông báo mới</span>
-              </button>
-            )}
+      {/* 4 KPI CARDS */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">Tổng thông báo</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+              <Bell size={16} />
+            </span>
           </div>
+          <p className="mt-2 text-2xl font-extrabold text-[#253B3C]">{kpi.tbTotal}</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            <span className="text-emerald-700 font-semibold">{kpi.tbShow} hiển thị</span> · {kpi.tbHide} đang ẩn
+          </p>
         </div>
 
-        {/* TABS SWITCHER */}
-        <div className="flex items-center gap-2 mt-6 border-b border-slate-200/80 -mb-5 md:-mb-6 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('requests')}
-            className={`flex items-center gap-2.5 px-4 py-3 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-              activeTab === 'requests'
-                ? 'border-[#002060] text-[#002060]'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <MessageSquare size={17} />
-            <span>Yêu cầu hỗ trợ & Phản hồi</span>
-            {requestStats.pending > 0 && (
-              <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold bg-amber-500 text-white rounded-full">
-                {requestStats.pending}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('notifications')}
-            className={`flex items-center gap-2.5 px-4 py-3 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-              activeTab === 'notifications'
-                ? 'border-[#002060] text-[#002060]'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <Bell size={17} />
-            <span>Thông báo hệ thống</span>
-            <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-full">
-              {notifications.length}
+        <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-amber-700">Chờ xử lý</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Clock size={16} />
             </span>
-          </button>
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-amber-600">{kpi.ycWait}</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Yêu cầu sinh viên mới gửi</p>
+        </div>
+
+        <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-sky-700">Đang xử lý</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <LifeBuoy size={16} />
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-sky-600">{kpi.ycProg}</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Đang phối hợp kiểm tra</p>
+        </div>
+
+        <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-emerald-700">Đã xử lý</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={16} />
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-600">{kpi.ycDone}</p>
+          <p className="mt-0.5 text-[11px] text-slate-400">Trên tổng {kpi.ycTotal} yêu cầu</p>
         </div>
       </div>
 
-      {/* ======================= TAB 1: YÊU CẦU HỖ TRỢ SINH VIÊN ======================= */}
-      {activeTab === 'requests' && (
-        <div className="space-y-6">
-          {/* KPI CARDS THỐNG KÊ */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Tổng số */}
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng số yêu cầu</p>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1">{requestStats.total}</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Tiếp nhận từ sinh viên</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <Layers size={22} />
-              </div>
-            </div>
-
-            {/* Chờ tiếp nhận */}
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-amber-200/80 shadow-sm flex items-center justify-between bg-gradient-to-br from-white to-amber-50/40">
-              <div>
-                <p className="text-xs font-medium text-amber-700 uppercase tracking-wider">Chờ tiếp nhận</p>
-                <h3 className="text-2xl font-bold text-amber-600 mt-1">{requestStats.pending}</h3>
-                <p className="text-xs text-amber-600/80 mt-0.5">Cần ưu tiên xử lý</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                <Clock size={22} className="animate-pulse" />
-              </div>
-            </div>
-
-            {/* Đang xử lý */}
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-blue-200/80 shadow-sm flex items-center justify-between bg-gradient-to-br from-white to-blue-50/40">
-              <div>
-                <p className="text-xs font-medium text-blue-700 uppercase tracking-wider">Đang xử lý</p>
-                <h3 className="text-2xl font-bold text-blue-600 mt-1">{requestStats.in_progress}</h3>
-                <p className="text-xs text-blue-600/80 mt-0.5">Đã tiếp nhận đối soát</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-                <RefreshCw size={22} />
-              </div>
-            </div>
-
-            {/* Đã giải quyết */}
-            <div className="bg-white p-4 md:p-5 rounded-2xl border border-emerald-200/80 shadow-sm flex items-center justify-between bg-gradient-to-br from-white to-emerald-50/40">
-              <div>
-                <p className="text-xs font-medium text-emerald-700 uppercase tracking-wider">Đã giải quyết</p>
-                <h3 className="text-2xl font-bold text-emerald-600 mt-1">{requestStats.resolved}</h3>
-                <p className="text-xs text-emerald-600/80 mt-0.5">Đã gửi kết quả cho SV</p>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <CheckCircle2 size={22} />
-              </div>
-            </div>
+      {/* TABS + BỘ LỌC */}
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex w-fit items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setTab('thongbao')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
+                tab === 'thongbao' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+              }`}
+            >
+              <Bell size={14} /> Thông báo ({kpi.tbTotal})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('hotro')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
+                tab === 'hotro' ? 'bg-[#087F8C] text-white shadow-xs' : 'text-slate-600 hover:text-[#253B3C]'
+              }`}
+            >
+              <LifeBuoy size={14} /> Hỗ trợ sinh viên ({kpi.ycTotal})
+              {kpi.ycWait > 0 && (
+                <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold text-[#253B3C]">
+                  {kpi.ycWait}
+                </span>
+              )}
+            </button>
           </div>
 
-          {/* THANH BỘ LỌC & TÌM KIẾM */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 md:p-5 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              {/* Search input */}
-              <div className="relative flex-1">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={requestSearch}
-                  onChange={(e) => {
-                    setRequestSearch(e.target.value);
-                    setRequestPage(1);
-                  }}
-                  placeholder="Tìm theo MSSV, Họ tên sinh viên, Tiêu đề hoặc Nội dung..."
-                  className="w-full pl-10 pr-4 py-2 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-                />
-                {requestSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setRequestSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
+          {tab === 'thongbao' ? (
+            hasTbFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTbTargetFilter('');
+                  setTbStatusFilter('');
+                  setTbSearch('');
+                }}
+                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 md:self-auto"
+              >
+                <RotateCcw size={13} /> Đặt lại lọc
+              </button>
+            )
+          ) : (
+            hasYcFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter('');
+                  setTypeFilter('');
+                  setSearch('');
+                }}
+                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 md:self-auto"
+              >
+                <RotateCcw size={13} /> Đặt lại lọc
+              </button>
+            )
+          )}
+        </div>
 
-              {/* Phân loại Dropdown */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500 font-medium whitespace-nowrap flex items-center gap-1">
-                  <Filter size={13} /> Loại:
-                </span>
-                <select
-                  value={requestTypeFilter}
-                  onChange={(e) => {
-                    setRequestTypeFilter(e.target.value);
-                    setRequestPage(1);
-                  }}
-                  className="text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
+        {tab === 'thongbao' ? (
+          <div className="grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative lg:col-span-2">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={tbSearch}
+                onChange={(e) => setTbSearch(e.target.value)}
+                placeholder="Tìm theo tiêu đề hoặc nội dung thông báo..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white"
+              />
+            </div>
+            <select
+              value={tbTargetFilter}
+              onChange={(e) => setTbTargetFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+            >
+              <option value="">Tất cả đối tượng</option>
+              <option value="tatca">Tất cả người dùng</option>
+              <option value="sinhvien">Sinh viên</option>
+              <option value="giangvien">Giảng viên</option>
+              <option value="canhan">Cá nhân</option>
+            </select>
+            <select
+              value={tbStatusFilter}
+              onChange={(e) => setTbStatusFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="hienthi">Đang hiển thị</option>
+              <option value="an">Đang ẩn</option>
+            </select>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative lg:col-span-2">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Tìm MSSV, tên sinh viên, tiêu đề hoặc nội dung..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#087F8C] focus:bg-white"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+            >
+              <option value="">Tất cả trạng thái</option>
+              <option value="cho_xu_ly">Chờ xử lý</option>
+              <option value="dang_xu_ly">Đang xử lý</option>
+              <option value="da_xu_ly">Đã xử lý</option>
+            </select>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#087F8C]"
+            >
+              <option value="">Tất cả loại yêu cầu</option>
+              {requestTypes.map((lt) => (
+                <option key={lt} value={lt}>
+                  {lt}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* NỘI DUNG */}
+      {loading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center text-xs text-slate-400">
+          Đang tải dữ liệu...
+        </div>
+      ) : tab === 'thongbao' ? (
+        <div className="space-y-3">
+          {thongbaos.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center text-xs text-slate-400">
+              Không có thông báo phù hợp với bộ lọc.
+            </div>
+          ) : (
+            thongbaos.map((tb) => {
+              const tgt = TARGET_META[tb.doituongnhan] || {
+                label: tb.doituongnhan,
+                badge: 'bg-slate-100 text-slate-600 border-slate-200',
+              };
+              const isVisible = tb.trangthai === 'hienthi';
+              return (
+                <article
+                  key={tb.matb}
+                  className={`rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-[#69C9BD] ${
+                    isVisible ? 'border-slate-200' : 'border-dashed border-slate-300 opacity-85'
+                  }`}
                 >
-                  <option value="all">Tất cả phân loại</option>
-                  <option value="sai_thong_tin">Sai lệch thông tin</option>
-                  <option value="khong_thay_hoc_phan">Không thấy học phần</option>
-                  <option value="loi_lam_bai">Lỗi kỹ thuật khi làm bài</option>
-                  <option value="gop_y">Góp ý</option>
-                  <option value="khac">Khác</option>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="font-mono font-bold text-[#087F8C]">#{tb.matb}</span>
+                        <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tgt.badge}`}>
+                          {tgt.label}
+                          {tb.doituongnhan === 'canhan' && tb.ten_nguoinhan
+                            ? `: ${tb.ten_nguoinhan} (${tb.manguoinhan})`
+                            : ''}
+                        </span>
+                        <span className={isVisible ? 'font-bold text-emerald-700' : 'font-semibold text-slate-400'}>
+                          ● {isVisible ? 'Hiển thị' : 'Đang ẩn'}
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500">{formatDateTime(tb.thoidiemtb)}</span>
+                      </div>
+                      <h2 className="text-sm font-bold text-[#253B3C]">{tb.tieudetb}</h2>
+                      <p className="whitespace-pre-line text-xs leading-6 text-slate-600">{tb.noidungtb}</p>
+                      <p className="text-[11px] text-slate-400">
+                        Người tạo: <strong className="text-slate-500">{tb.ten_nguoitao || tb.nguoitao}</strong>
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleTbStatus(tb)}
+                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-[11px] font-bold transition ${
+                          isVisible
+                            ? 'border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        }`}
+                        title={isVisible ? 'Ẩn thông báo' : 'Hiển thị thông báo'}
+                      >
+                        {isVisible ? <EyeOff size={13} /> : <Eye size={13} />}
+                        <span>{isVisible ? 'Ẩn' : 'Hiện'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTbModal({
+                            mode: 'edit',
+                            data: {
+                              matb: tb.matb,
+                              tieudetb: tb.tieudetb,
+                              noidungtb: tb.noidungtb,
+                              doituongnhan: tb.doituongnhan,
+                              trangthai: tb.trangthai,
+                              manguoinhan: tb.manguoinhan || '',
+                            },
+                          })
+                        }
+                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-[#D9F3EF] hover:text-[#087F8C]"
+                        title="Sửa thông báo"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTb(tb.matb)}
+                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                        title="Xóa thông báo"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {yeucaus.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center text-xs text-slate-400">
+              Không có yêu cầu hỗ trợ nào phù hợp với bộ lọc.
+            </div>
+          ) : (
+            yeucaus.map((yc) => {
+              const st = SUPPORT_STATUS[yc.trangthaixuly] || SUPPORT_STATUS.cho_xu_ly;
+              return (
+                <article
+                  key={yc.mayc}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3 hover:border-[#69C9BD] transition"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="font-mono font-bold text-[#087F8C]">#{yc.mayc}</span>
+                        <span className={`rounded-full border px-2.5 py-0.5 font-bold ${st.badge}`}>
+                          {st.label}
+                        </span>
+                        <span className="font-semibold text-slate-600">{yc.loaiyc}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500">{formatDateTime(yc.thoidiemyc)}</span>
+                      </div>
+                      <h2 className="text-sm font-bold text-[#253B3C]">{yc.tieudeyc}</h2>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <GraduationCap size={13} className="text-[#087F8C]" />
+                          <strong className="text-[#253B3C]">{yc.tensv || yc.masv}</strong> ({yc.masv})
+                        </span>
+                        {(yc.malop_sv || yc.tenkhoa_sv) && (
+                          <span className="inline-flex items-center gap-1">
+                            <Building2 size={13} className="text-slate-400" />
+                            {[yc.malop_sv, yc.tenkhoa_sv].filter(Boolean).join(' · ')}
+                          </span>
+                        )}
+                        {yc.email_sv && (
+                          <span className="inline-flex items-center gap-1">
+                            <Mail size={13} className="text-slate-400" />
+                            {yc.email_sv}
+                          </span>
+                        )}
+                        {yc.sdt_sv && (
+                          <span className="inline-flex items-center gap-1">
+                            <Phone size={13} className="text-slate-400" />
+                            {yc.sdt_sv}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setReplyModal({
+                          mayc: yc.mayc,
+                          tieudeyc: yc.tieudeyc,
+                          noidungyc: yc.noidungyc,
+                          tensv: yc.tensv || yc.masv,
+                          masv: yc.masv,
+                          malop_sv: yc.malop_sv,
+                          tenkhoa_sv: yc.tenkhoa_sv,
+                          trangthaixuly: yc.trangthaixuly,
+                          noidungphanhoi: yc.noidungphanhoi || '',
+                        })
+                      }
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#087F8C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#16A6A1]"
+                    >
+                      <MessageSquareReply size={14} /> Phản hồi / Cập nhật
+                    </button>
+                  </div>
+
+                  <div className="rounded-xl bg-[#F5FBFA] p-3.5 text-xs leading-6 text-[#253B3C]">
+                    {yc.noidungyc}
+                  </div>
+
+                  {yc.noidungphanhoi && (
+                    <div className="rounded-xl border border-[#69C9BD]/60 bg-[#D9F3EF]/50 p-3.5 text-xs">
+                      <p className="mb-1 text-[11px] font-bold text-[#087F8C]">
+                        Phản hồi của Quản trị viên {yc.ten_admin ? `(${yc.ten_admin})` : ''}
+                        {yc.thoidiemxuly ? ` • ${formatDateTime(yc.thoidiemxuly)}` : ''}
+                      </p>
+                      <p className="whitespace-pre-line leading-6 text-[#253B3C]">{yc.noidungphanhoi}</p>
+                    </div>
+                  )}
+                </article>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* MODAL THÔNG BÁO */}
+      {tbModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+          <form onSubmit={handleSaveTb} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-[#253B3C]">
+                {tbModal.mode === 'add' ? 'Tạo thông báo mới' : `Chỉnh sửa thông báo #${tbModal.data.matb}`}
+              </h3>
+              <button type="button" onClick={() => setTbModal(null)} className="text-slate-400 hover:text-slate-600">
+                <X size={18} />
+              </button>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Tiêu đề thông báo *</label>
+              <input
+                required
+                maxLength={200}
+                value={tbModal.data.tieudetb}
+                onChange={(e) => setTbModal((m) => ({ ...m, data: { ...m.data, tieudetb: e.target.value } }))}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Đối tượng nhận *</label>
+                <select
+                  value={tbModal.data.doituongnhan}
+                  onChange={(e) => setTbModal((m) => ({ ...m, data: { ...m.data, doituongnhan: e.target.value } }))}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
+                  <option value="tatca">Tất cả người dùng</option>
+                  <option value="sinhvien">Sinh viên</option>
+                  <option value="giangvien">Giảng viên</option>
+                  <option value="canhan">Cá nhân cụ thể</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Trạng thái</label>
+                <select
+                  value={tbModal.data.trangthai}
+                  onChange={(e) => setTbModal((m) => ({ ...m, data: { ...m.data, trangthai: e.target.value } }))}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
+                  <option value="hienthi">Hiển thị</option>
+                  <option value="an">Ẩn</option>
                 </select>
               </div>
             </div>
-
-            {/* Status pills selector */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-              <span className="text-xs font-semibold text-slate-500 mr-1">Trạng thái:</span>
-              {[
-                { id: 'all', label: 'Tất cả' },
-                { id: 'pending', label: 'Chờ tiếp nhận' },
-                { id: 'in_progress', label: 'Đang xử lý' },
-                { id: 'resolved', label: 'Đã giải quyết' },
-                { id: 'closed', label: 'Đã đóng' },
-              ].map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => {
-                    setRequestStatusFilter(st.id);
-                    setRequestPage(1);
-                  }}
-                  className={`text-xs px-3 py-1.5 rounded-lg font-medium transition ${
-                    requestStatusFilter === st.id
-                      ? 'bg-[#002060] text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* DANH SÁCH YÊU CẦU HỖ TRỢ (TABLE & CARD HYBRID) */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900 text-sm md:text-base">Hộp thư hỗ trợ sinh viên</h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
-                  {requests.length} yêu cầu
-                </span>
-              </div>
-              <span className="text-xs text-slate-400">Hiển thị yêu cầu mới nhất trước</span>
-            </div>
-
-            {loadingRequests ? (
-              <div className="p-12 text-center text-slate-400">
-                <RefreshCw size={28} className="animate-spin mx-auto mb-2 text-[#002060]" />
-                <p className="text-sm">Đang nạp dữ liệu phản ánh từ sinh viên...</p>
-              </div>
-            ) : requests.length === 0 ? (
-              <div className="p-12 text-center text-slate-500">
-                <div className="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
-                  <CheckCircle2 size={28} />
-                </div>
-                <h4 className="font-semibold text-slate-800 text-sm md:text-base">Không có yêu cầu hỗ trợ nào phù hợp</h4>
-                <p className="text-xs text-slate-400 mt-1">
-                  Hiện tại không có khiếu nại hay yêu cầu nào cần xử lý trong bộ lọc đã chọn.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs md:text-sm text-slate-600">
-                  <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4 w-12 text-center">STT</th>
-                      <th className="py-3 px-4">Sinh viên yêu cầu</th>
-                      <th className="py-3 px-4">Phân loại và Tiêu đề</th>
-                      <th className="py-3 px-4">Thời gian gửi</th>
-                      <th className="py-3 px-4">Trạng thái</th>
-                      {/* <th className="py-3 px-4">Phản hồi của Admin</th> */}
-                      <th className="py-3 px-4 text-center">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {paginatedRequests.map((req) => {
-                      const studentCode = req.student_code || req.student_email?.split('@')[0] || '---';
-                      const studentName = req.student_name || 'Sinh viên TVU';
-                      const initials = studentName
-                        .split(' ')
-                        .map((w) => w[0])
-                        .slice(-2)
-                        .join('')
-                        .toUpperCase();
-
-                      return (
-                        <tr key={req.request_id} className="hover:bg-slate-50/60 transition group">
-                          {/* STT */}
-                          <td className="py-3 px-4 text-center font-mono text-slate-400 text-xs">
-                            {`#REQ-${req.request_id}`}
-                          </td>
-
-                          {/* Sinh viên */}
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-2.5">
-                              {/* <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#002060] to-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-                                {initials}
-                              </div> */}
-                              <div className="min-w-0">
-                                <p className="font-semibold text-slate-900 truncate">{studentName}</p>
-                                <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
-                                  <span className="font-mono font-medium text-[#002060]">{studentCode}</span>
-                                  {req.student_class && (
-                                    <>
-                                      <span>•</span>
-                                      <span className="truncate max-w-[120px]">{req.student_class}</span>
-                                    </>
-                                  )}
-                                </div>
-                                {req.student_email && (
-                                  <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
-                                    <span className="truncate max-w-[150px]">{req.student_email}</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyEmail(req.student_email)}
-                                      title="Sao chép email"
-                                      className="hover:text-slate-600 p-0.5"
-                                    >
-                                      {copiedEmail === req.student_email ? (
-                                        <Check size={11} className="text-emerald-600" />
-                                      ) : (
-                                        <Copy size={11} />
-                                      )}
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Phân loại & Tiêu đề */}
-                          <td className="py-3 px-4 max-w-xs">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                {renderRequestType(req.request_type)}
-                                <span className="font-mono text-[11px] text-slate-400"></span>
-                              </div>
-                              <p className="font-semibold text-slate-900 line-clamp-1">
-                                {req.subject || 'Không có tiêu đề'}
-                              </p>
-                              {/* <p className="text-xs text-slate-500 line-clamp-2">
-                                {req.content_contact_request}
-                              </p> */}
-                            </div>
-                          </td>
-
-                          {/* Thời gian */}
-                          <td className="py-3 px-4 whitespace-nowrap text-xs">
-                            <div className="text-slate-700 font-medium">{formatDateTime(req.created_contact_request)}</div>
-                            {req.resolved_contact_request && (
-                              <div className="text-[11px] text-emerald-600 flex items-center gap-1 mt-0.5">
-                                 Đã xong {formatDateTime(req.resolved_contact_request)}
-                              </div>
-                            )}
-                          </td>
-
-                          {/* Trạng thái */}
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            {renderRequestStatus(req.status_contact_request)}
-                          </td>
-
-                          {/* Phản hồi từ Admin */}
-                          {/* <td className="py-3 px-4 max-w-[220px]">
-                            {req.admin_note ? (
-                              <div className="p-2 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-900">
-                                <div className="flex items-center gap-1 font-semibold text-emerald-800 text-[11px] mb-0.5">
-                                  <Check size={12} /> Đã phản hồi:
-                                </div>
-                                <p className="line-clamp-2 italic">{req.admin_note}</p>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 italic">Chưa gửi phản hồi</span>
-                            )}
-                          </td> */}
-
-                          {/* Thao tác */}
-                          <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenReplyModal(req)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#002060] text-white hover:bg-[#002060]/90 rounded-lg text-xs font-medium transition shadow-sm"
-                                title="Xem và gửi phản hồi"
-                              >
-                                <MessageSquare size={13} />
-                                <span>Phản hồi</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteRequest(req.request_id)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                                title="Xóa yêu cầu"
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {!loadingRequests && requests.length > 0 && (
-              <PaginationControls
-                page={currentRequestPage}
-                pageSize={requestPageSize}
-                totalRecords={requests.length}
-                itemLabel="yêu cầu hỗ trợ"
-                onPageChange={setRequestPage}
-                onPageSizeChange={(size) => {
-                  setRequestPageSize(size);
-                  setRequestPage(1);
-                }}
-              />
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ======================= TAB 2: QUẢN LÝ THÔNG BÁO HỆ THỐNG ======================= */}
-      {activeTab === 'notifications' && (
-        <div className="space-y-6">
-          {/* Lọc & Tìm kiếm Thông báo */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="relative w-full md:w-96">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={notifSearch}
-                onChange={(e) => {
-                  setNotifSearch(e.target.value);
-                  setNotifPage(1);
-                }}
-                placeholder="Tìm tiêu đề hoặc nội dung thông báo..."
-                className="w-full pl-10 pr-4 py-2 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-              />
-            </div>
-
-            {/* Bộ lọc loại thông báo */}
-            <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
-              <span className="text-xs text-slate-500 font-medium whitespace-nowrap">Phân loại:</span>
-              {[
-                { id: 'all', label: 'Tất cả' },
-                { id: 'survey', label: 'Khảo sát' },
-                { id: 'deadline', label: 'Hạn chót' },
-                { id: 'support', label: 'Hỗ trợ' },
-                { id: 'general', label: 'Chung' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setNotifTypeFilter(tab.id);
-                    setNotifPage(1);
-                  }}
-                  className={`text-xs px-3 py-1.5 rounded-lg font-medium transition whitespace-nowrap ${
-                    notifTypeFilter === tab.id
-                      ? 'bg-[#002060] text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* GRID DANH SÁCH THÔNG BÁO */}
-          {loadingNotifs ? (
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-400">
-              <RefreshCw size={28} className="animate-spin mx-auto mb-2 text-[#002060]" />
-              <p className="text-sm">Đang tải danh sách thông báo hệ thống...</p>
-            </div>
-          ) : filteredNotifications.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-500">
-              <Bell size={32} className="mx-auto mb-3 text-slate-300" />
-              <h4 className="font-semibold text-slate-800 text-sm md:text-base">Không tìm thấy thông báo nào</h4>
-              <p className="text-xs text-slate-400 mt-1">
-                Hãy nhấn &quot;Tạo thông báo mới&quot; để phát tin tức tới sinh viên.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {paginatedNotifications.map((notif) => {
-                const typeConf = NOTIF_TYPE_CONFIG[notif.notification_type] || NOTIF_TYPE_CONFIG.general;
-                const IconComp = typeConf.icon;
-
-                return (
-                  <div
-                    key={notif.notification_id}
-                    className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between hover:shadow-md transition-all group relative overflow-hidden"
-                  >
-                    {/* Top row */}
-                    <div>
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${typeConf.iconColor}`}>
-                          <IconComp size={20} />
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${typeConf.badge}`}>
-                            {typeConf.label}
-                          </span>
-                        </div>
-                      </div>
-
-                      <h4 className="font-bold text-slate-900 text-base line-clamp-2 group-hover:text-[#002060] transition mb-2">
-                        {notif.title}
-                      </h4>
-
-                      <p className="text-xs text-slate-600 line-clamp-3 mb-4 leading-relaxed">
-                        {notif.content_notification}
-                      </p>
-                    </div>
-
-                    {/* Bottom row */}
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                      <div className="flex items-center gap-1.5">
-                        <Calendar size={13} className="text-slate-400" />
-                        <span>{formatDateTime(notif.created_notification)}</span>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenNotifModal(notif)}
-                          className="p-1.5 text-slate-400 hover:text-[#002060] hover:bg-slate-100 rounded-lg transition"
-                          title="Chỉnh sửa thông báo"
-                        >
-                          <Edit3 size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteNotif(notif.notification_id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                          title="Xóa thông báo"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Target tag */}
-                    <div className="mt-2 pt-2 border-t border-slate-50 flex items-center justify-between text-[11px] text-slate-400">
-                      <span>Đối tượng:</span>
-                      <span className="font-medium text-slate-600">
-                        {notif.user_id ? `Sinh viên ID: #${notif.user_id}` : 'Toàn thể sinh viên (Toàn trường)'}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {!loadingNotifs && filteredNotifications.length > 0 && (
-            <PaginationControls
-              page={currentNotifPage}
-              pageSize={notifPageSize}
-              totalRecords={filteredNotifications.length}
-              itemLabel="thông báo"
-              onPageChange={setNotifPage}
-              onPageSizeChange={(size) => {
-                setNotifPageSize(size);
-                setNotifPage(1);
-              }}
-            />
-          )}
-        </div>
-      )}
-
-      {/* ======================= MODAL XỬ LÝ & PHẢN HỒI YÊU CẦU ======================= */}
-      {selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
-            {/* Modal Header */}
-            <div className="px-6 py-4 bg-[#002060] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                  <MessageSquare size={18} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base md:text-lg">Xử lý & Phản hồi yêu cầu hỗ trợ</h3>
-                  <p className="text-xs text-white/80">#REQ-{selectedRequest.request_id} • Sinh viên TVU</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedRequest(null)}
-                className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-5">
-              {/* Thông tin sinh viên gửi */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                  <div className="flex items-center gap-2">
-                    <User size={15} className="text-[#002060]" />
-                    <span className="text-sm font-bold text-slate-900">
-                      {selectedRequest.student_name || 'Sinh viên TVU'}
-                    </span>
-                    <span className="text-xs font-mono px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-semibold">
-                      MSSV: {selectedRequest.student_code || selectedRequest.student_email?.split('@')[0]}
-                    </span>
-                  </div>
-                  <span className="text-xs text-slate-500">
-                    Gửi lúc: {formatDateTime(selectedRequest.created_contact_request)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
-                  <div>
-                    <span className="text-slate-400">Email:</span>{' '}
-                    <span className="font-medium text-slate-800">{selectedRequest.student_email || '---'}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400">Lớp sinh viên:</span>{' '}
-                    <span className="font-medium text-slate-800">{selectedRequest.student_class || '---'}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Nội dung phản ánh của sinh viên */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-amber-500" />
-                    Vấn đề sinh viên phản ánh
-                  </label>
-                  {renderRequestType(selectedRequest.request_type)}
-                </div>
-
-                <div className="p-4 bg-amber-50/50 border border-amber-200 rounded-xl space-y-2">
-                  <p className="font-bold text-slate-900 text-sm">{selectedRequest.subject || 'Không có tiêu đề'}</p>
-                  <p className="text-xs md:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
-                    {selectedRequest.content_contact_request}
-                  </p>
-                </div>
-              </div>
-
-              {/* Form phản hồi của Quản trị viên */}
-              <form id="replyForm" onSubmit={handleSaveReply} className="space-y-4 pt-2 border-t border-slate-100">
-                {/* Chọn trạng thái mới */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Cập nhật trạng thái xử lý <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {[
-                      { id: 'pending', label: 'Chờ tiếp nhận', color: 'border-amber-300 peer-checked:bg-amber-500 peer-checked:text-white' },
-                      { id: 'in_progress', label: 'Đang xử lý', color: 'border-blue-300 peer-checked:bg-blue-600 peer-checked:text-white' },
-                      { id: 'resolved', label: 'Đã giải quyết', color: 'border-emerald-300 peer-checked:bg-emerald-600 peer-checked:text-white' },
-                      { id: 'closed', label: 'Đóng yêu cầu', color: 'border-slate-300 peer-checked:bg-slate-700 peer-checked:text-white' },
-                    ].map((opt) => (
-                      <label
-                        key={opt.id}
-                        className={`cursor-pointer border rounded-xl p-2.5 text-center text-xs font-medium transition flex items-center justify-center gap-1.5 ${
-                          replyForm.status === opt.id
-                            ? 'bg-[#002060] text-white border-[#002060] shadow-sm'
-                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="replyStatus"
-                          value={opt.id}
-                          checked={replyForm.status === opt.id}
-                          onChange={(e) => setReplyForm({ ...replyForm, status: e.target.value })}
-                          className="sr-only"
-                        />
-                        <span>{opt.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-            
-
-                {/* Nội dung phản hồi */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Nội dung phản hồi gửi sinh viên <span className="text-rose-500">*</span>
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={replyForm.admin_note}
-                    onChange={(e) => setReplyForm({ ...replyForm, admin_note: e.target.value })}
-                    placeholder="Nhập nội dung giải đáp, hướng dẫn sinh viên hoặc kết quả xử lý..."
-                    className="w-full p-3 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-                  />
-                  
-                </div>
-              </form>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setSelectedRequest(null)}
-                className="px-4 py-2 text-xs md:text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition"
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="submit"
-                form="replyForm"
-                disabled={submittingReply}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs md:text-sm font-semibold text-white bg-[#002060] hover:bg-[#002060]/90 rounded-xl transition shadow-sm disabled:opacity-60"
-              >
-                {submittingReply ? (
-                  <>
-                    <RefreshCw size={15} className="animate-spin" />
-                    <span>Đang lưu...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={15} />
-                    <span>Lưu & Gửi phản hồi</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ======================= MODAL TẠO / SỬA THÔNG BÁO ======================= */}
-      {showNotifModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
-            {/* Header */}
-            <div className="px-6 py-4 bg-[#002060] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                  <Bell size={18} />
-                </div>
-                <h3 className="font-bold text-base md:text-lg">
-                  {editingNotif ? 'Chỉnh sửa Thông báo hệ thống' : 'Phát hành Thông báo mới'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowNotifModal(false)}
-                className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Form Body */}
-            <form id="notifForm" onSubmit={handleSaveNotif} className="p-6 overflow-y-auto space-y-4">
-              {/* Tiêu đề */}
+            {tbModal.data.doituongnhan === 'canhan' && (
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Tiêu đề thông báo <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Người nhận cụ thể *</label>
+                <select
                   required
-                  value={notifForm.title}
-                  onChange={(e) => setNotifForm({ ...notifForm, title: e.target.value })}
-                  placeholder="Ví dụ: Thông báo mở đợt khảo sát ý kiến sinh viên HK II..."
-                  className="w-full px-3.5 py-2 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-                />
-              </div>
-
-              {/* Loại thông báo */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Loại thông báo <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {[
-                    { id: 'survey', label: 'Khảo sát' },
-                    { id: 'deadline', label: 'Hạn chót' },
-                    { id: 'support', label: 'Hỗ trợ' },
-                    { id: 'general', label: 'Chung' },
-                  ].map((t) => (
-                    <label
-                      key={t.id}
-                      className={`cursor-pointer border rounded-xl p-2.5 text-center text-xs font-semibold transition ${
-                        notifForm.notification_type === t.id
-                          ? 'bg-[#002060] text-white border-[#002060] shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="notifType"
-                        value={t.id}
-                        checked={notifForm.notification_type === t.id}
-                        onChange={(e) => setNotifForm({ ...notifForm, notification_type: e.target.value })}
-                        className="sr-only"
-                      />
-                      <span>{t.label}</span>
-                    </label>
+                  value={tbModal.data.manguoinhan}
+                  onChange={(e) => setTbModal((m) => ({ ...m, data: { ...m.data, manguoinhan: e.target.value } }))}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
+                  <option value="">-- Chọn người nhận --</option>
+                  {users.map((u) => (
+                    <option key={u.manguoidung} value={u.manguoidung}>
+                      {u.tennguoidung} ({u.manguoidung} · {u.quyen})
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
-
-              {/* Đối tượng nhận */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Đối tượng nhận
-                </label>
-                <input
-                  type="text"
-                  value={notifForm.user_id}
-                  onChange={(e) => setNotifForm({ ...notifForm, user_id: e.target.value })}
-                  placeholder="Để trống để phát tới TOÀN TRƯỜNG, hoặc nhập ID tài khoản cụ thể..."
-                  className="w-full px-3.5 py-2 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-                />
-                
-              </div>
-
-              {/* Nội dung thông báo */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Nội dung chi tiết thông báo <span className="text-rose-500">*</span>
-                </label>
-                <textarea
-                  rows={5}
-                  required
-                  value={notifForm.content_notification}
-                  onChange={(e) => setNotifForm({ ...notifForm, content_notification: e.target.value })}
-                  placeholder="Soạn nội dung thông báo gửi đến sinh viên..."
-                  className="w-full p-3 text-xs md:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#002060]/20 focus:border-[#002060] transition"
-                />
-              </div>
-            </form>
-
-            {/* Footer */}
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+            )}
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Nội dung thông báo *</label>
+              <textarea
+                required
+                rows={5}
+                value={tbModal.data.noidungtb}
+                onChange={(e) => setTbModal((m) => ({ ...m, data: { ...m.data, noidungtb: e.target.value } }))}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
               <button
                 type="button"
-                onClick={() => setShowNotifModal(false)}
-                className="px-4 py-2 text-xs md:text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition"
+                onClick={() => setTbModal(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold"
               >
-                Hủy bỏ
+                Hủy
               </button>
               <button
                 type="submit"
-                form="notifForm"
-                disabled={submittingNotif}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs md:text-sm font-semibold text-white bg-[#002060] hover:bg-[#002060]/90 rounded-xl transition shadow-sm disabled:opacity-60"
+                disabled={saving}
+                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
               >
-                {submittingNotif ? (
-                  <>
-                    <RefreshCw size={15} className="animate-spin" />
-                    <span>Đang lưu...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={15} />
-                    <span>{editingNotif ? 'Lưu cập nhật' : 'Phát hành thông báo'}</span>
-                  </>
-                )}
+                {saving ? 'Đang lưu...' : tbModal.mode === 'add' ? 'Phát thông báo' : 'Lưu thay đổi'}
               </button>
             </div>
-          </div>
+          </form>
+        </div>
+      )}
+
+      {/* MODAL PHẢN HỒI YÊU CẦU HỖ TRỢ */}
+      {replyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+          <form onSubmit={handleSaveReply} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-[#253B3C]">Phản hồi yêu cầu #{replyModal.mayc}</h3>
+              <button type="button" onClick={() => setReplyModal(null)} className="text-slate-400 hover:text-slate-600">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-[#F5FBFA] p-3.5 text-xs space-y-1">
+              <p className="font-bold text-[#253B3C]">{replyModal.tieudeyc}</p>
+              <p className="text-[11px] text-slate-500">
+                {replyModal.tensv} ({replyModal.masv})
+                {replyModal.malop_sv ? ` · Lớp ${replyModal.malop_sv}` : ''}
+                {replyModal.tenkhoa_sv ? ` · ${replyModal.tenkhoa_sv}` : ''}
+              </p>
+              <p className="pt-1 leading-5 text-slate-700">{replyModal.noidungyc}</p>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                Mẫu phản hồi nhanh
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_REPLIES.map((qr) => (
+                  <button
+                    key={qr.label}
+                    type="button"
+                    onClick={() =>
+                      setReplyModal((m) => ({
+                        ...m,
+                        trangthaixuly: qr.status,
+                        noidungphanhoi: qr.text,
+                      }))
+                    }
+                    className="rounded-lg border border-[#69C9BD] bg-[#F5FBFA] px-2.5 py-1 text-[11px] font-semibold text-[#087F8C] hover:bg-[#D9F3EF]"
+                  >
+                    + {qr.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Trạng thái xử lý</label>
+              <select
+                value={replyModal.trangthaixuly}
+                onChange={(e) => setReplyModal((m) => ({ ...m, trangthaixuly: e.target.value }))}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              >
+                <option value="cho_xu_ly">Chờ xử lý</option>
+                <option value="dang_xu_ly">Đang xử lý</option>
+                <option value="da_xu_ly">Đã xử lý</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Nội dung phản hồi cho sinh viên</label>
+              <textarea
+                rows={4}
+                placeholder="Nhập nội dung giải đáp hoặc chọn mẫu phản hồi nhanh phía trên..."
+                value={replyModal.noidungphanhoi}
+                onChange={(e) => setReplyModal((m) => ({ ...m, noidungphanhoi: e.target.value }))}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={() => setReplyModal(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-50"
+              >
+                {saving ? 'Đang lưu...' : 'Lưu phản hồi'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
   );
-};
-
-export default SupportRequestPage;
+}
