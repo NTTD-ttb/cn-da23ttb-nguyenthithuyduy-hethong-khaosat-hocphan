@@ -171,7 +171,7 @@ export default function StudentProfilePage() {
             setIsRefreshing(true);
             setReloadKey((key) => key + 1);
           }}
-          className="mt-4 rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16A6A1]"
+          className="mt-4 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-semibold text-white hover:bg-[#116146]"
         >
           Thử tải lại
         </button>
@@ -201,14 +201,14 @@ export default function StudentProfilePage() {
 
       {/* THẺ PROFILE BANNER */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
-        <div className="flex items-center justify-between bg-[#087F8C] px-6 py-2.5 text-[11px] font-semibold tracking-wider text-white uppercase">
+        <div className="flex items-center justify-between bg-[#167A59] px-6 py-2.5 text-[11px] font-semibold tracking-wider text-white uppercase">
           <span>THÔNG TIN SINH VIÊN</span>
         </div>
 
         <div className="p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="relative shrink-0">
-              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-[#D9F3EF] to-[#69C9BD]/40 text-2xl font-bold text-[#087F8C] shadow-inner">
+              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-[#E5F4EC] to-[#CBE9D9]/40 text-2xl font-bold text-[#167A59] shadow-inner">
                 {profile.url_anh ? (
                   <img
                     src={profile.url_anh}
@@ -221,7 +221,7 @@ export default function StudentProfilePage() {
               </div>
               <span
                 title="Ảnh đại diện"
-                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#087F8C] text-white shadow-sm"
+                className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#167A59] text-white shadow-sm"
               >
                 <Camera size={13} />
               </span>
@@ -229,8 +229,8 @@ export default function StudentProfilePage() {
 
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-bold text-[#253B3C]">{profile.tennguoidung}</h2>
-                <span className="font-mono text-xs font-bold text-[#087F8C]">
+                <h2 className="text-xl font-bold text-[#0B3B2C]">{profile.tennguoidung}</h2>
+                <span className="font-mono text-xs font-bold text-[#167A59]">
                   • {profile.malop || profile.tenlop || 'Chưa cập nhật lớp'}
                 </span>
               </div>
@@ -267,18 +267,18 @@ export default function StudentProfilePage() {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
                   <User size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#253B3C]">Thông tin cá nhân & Liên hệ</h3>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Thông tin cá nhân & Liên hệ</h3>
                   <p className="text-[11px] text-slate-400">
                     Dữ liệu liên hệ và thông tin cơ bản của sinh viên
                   </p>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#087F8C]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59]">
                 <Lock size={12} />
                 Được xác thực TVU
               </span>
@@ -366,7 +366,7 @@ export default function StudentProfilePage() {
                   onChange={(e) => setPhone(e.target.value)}
                   maxLength={15}
                   placeholder="Nhập số điện thoại liên hệ..."
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs font-medium text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs font-medium text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <Edit2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               </div>
@@ -383,7 +383,7 @@ export default function StudentProfilePage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#16A6A1] transition disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#116146] transition disabled:opacity-60"
               >
                 <Save size={13} />
                 <span>{savingProfile ? 'Đang lưu...' : 'Lưu cập nhật thông tin'}</span>
@@ -397,11 +397,11 @@ export default function StudentProfilePage() {
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
                   <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#253B3C]">Bảo mật & Đổi mật khẩu</h3>
+                  <h3 className="text-sm font-bold text-[#0B3B2C]">Bảo mật & Đổi mật khẩu</h3>
                   <p className="text-[11px] text-slate-400">
                     Cập nhật định kỳ để bảo vệ tài khoản
                   </p>
@@ -420,7 +420,7 @@ export default function StudentProfilePage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Nhập mật khẩu hiện tại"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
@@ -442,7 +442,7 @@ export default function StudentProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Tối thiểu 8 ký tự"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
@@ -464,7 +464,7 @@ export default function StudentProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Nhập lại mật khẩu mới"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#253B3C] outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#69C9BD]/30"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-xs text-[#0B3B2C] outline-none transition focus:border-[#167A59] focus:ring-2 focus:ring-[#CBE9D9]/30"
                 />
                 <button
                   type="button"
@@ -510,14 +510,14 @@ export default function StudentProfilePage() {
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
               <button
                 type="button"
-                className="text-xs font-semibold text-slate-500 hover:text-[#087F8C] transition"
+                className="text-xs font-semibold text-slate-500 hover:text-[#167A59] transition"
               >
                 Quên mật khẩu?
               </button>
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#16A6A1] transition disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#116146] transition disabled:opacity-60"
               >
                 <Key size={13} />
                 <span>{changingPassword ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>

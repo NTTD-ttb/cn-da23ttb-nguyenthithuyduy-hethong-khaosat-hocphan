@@ -145,7 +145,7 @@ export default function SurveyListPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Nhập tên học phần, mã học phần hoặc giảng viên..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-9 text-xs text-[#0B3B2C] placeholder-slate-400 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             />
             {searchTerm && (
               <button
@@ -162,7 +162,7 @@ export default function SurveyListPage() {
             <select
               value={selectedTerm}
               onChange={(e) => setSelectedTerm(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             >
               <option value="all">Tất cả học kỳ</option>
               {terms.map((t) => (
@@ -177,7 +177,7 @@ export default function SurveyListPage() {
             <select
               value={selectedStatusDropdown}
               onChange={(e) => setSelectedStatusDropdown(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="chua_lam">Chưa thực hiện</option>
@@ -214,8 +214,8 @@ export default function SurveyListPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-[#087F8C] text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-[#253B3C]'
+                    ? 'bg-[#167A59] text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-[#0B3B2C]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -258,22 +258,22 @@ export default function SurveyListPage() {
                 return (
                   <tr key={`${item.madotks}-${item.mahocphan}`} className="transition hover:bg-slate-50/80">
                     <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="font-mono text-[11px] font-semibold text-[#253B3C]">
+                      <span className="font-mono text-[11px] font-semibold text-[#0B3B2C]">
                         {item.mahocphan}
                       </span>
                     </td>
 
                     <td className="px-5 py-4">
-                      <p className="font-bold text-[#253B3C]">{item.tenhocphan}</p>
+                      <p className="font-bold text-[#0B3B2C]">{item.tenhocphan}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500">{item.tenkhoa}</p>
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D9F3EF] font-bold text-[10px] text-[#087F8C]">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5F4EC] font-bold text-[10px] text-[#167A59]">
                           {item.lecturer_initials}
                         </span>
-                        <span className="font-medium text-[#253B3C]">{item.tengiangvien}</span>
+                        <span className="font-medium text-[#0B3B2C]">{item.tengiangvien}</span>
                       </div>
                     </td>
 
@@ -289,7 +289,7 @@ export default function SurveyListPage() {
                         </div>
                       ) : (
                         <div>
-                          <div className="flex items-center gap-1.5 font-medium text-[#253B3C]">
+                          <div className="flex items-center gap-1.5 font-medium text-[#0B3B2C]">
                             <Calendar size={13} className={isExpired ? 'text-rose-500' : 'text-amber-500'} />
                             <span>{item.deadline}</span>
                           </div>
@@ -335,7 +335,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(targetUrl)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#16A6A1]"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#116146]"
                         >
                           <span>Bắt đầu</span>
                           <ArrowRight size={13} />
@@ -345,7 +345,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(targetUrl)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#69C9BD] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#087F8C] shadow-2xs transition hover:bg-[#D9F3EF]/60"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#167A59] shadow-2xs transition hover:bg-[#CBE9D9]/55"
                         >
                           <Edit3 size={13} />
                           <span>Tiếp tục</span>
@@ -355,7 +355,7 @@ export default function SurveyListPage() {
                         <button
                           type="button"
                           onClick={() => navigate(targetUrl)}
-                          className="text-xs font-semibold text-slate-500 hover:text-[#087F8C] transition"
+                          className="text-xs font-semibold text-slate-500 hover:text-[#167A59] transition"
                         >
                           Xem lại phiếu
                         </button>

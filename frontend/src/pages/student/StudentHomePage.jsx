@@ -6,6 +6,7 @@ import {
   Bell,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Compass,
@@ -14,9 +15,9 @@ import {
   X,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import bannerImg from '../../assets/images/banner.png';
 
-const GUIDE_DOCUMENT_URL =
-  'https://docs.google.com/document/d/1vKvC9C6VXi0r0yC5fMYmZ28qcIwhqphZ/edit?usp=drive_link&ouid=116555884419031655025&rtpof=true&sd=true';
+const GUIDE_DOCUMENT_URL = '/huong-dan-khao-sat-sinh-vien.html';
 
 const getGoogleDrivePreviewUrl = (url) => {
   if (!url) return '';
@@ -42,7 +43,10 @@ export default function StudentHomePage() {
   const [selectedTermId, setSelectedTermId] = useState('');
   const [allSurveys, setAllSurveys] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [notifPage, setNotifPage] = useState(1);
   const [recentTab, setRecentTab] = useState('all');
+
+  const NOTIF_PAGE_SIZE = 2;
 
   useEffect(() => {
     fetchInitialData();
@@ -54,7 +58,7 @@ export default function StudentHomePage() {
         axiosClient.get('/student/profile'),
         axiosClient.get('/student/surveys'),
         axiosClient.get('/student/surveys/terms'),
-        axiosClient.get('/student/notifications?limit=5'),
+        axiosClient.get('/student/notifications?limit=50'),
       ]);
 
       if (profileRes.status === 'fulfilled' && profileRes.value) {
@@ -139,10 +143,28 @@ export default function StudentHomePage() {
   }, [scopedSurveys, completedSurveys, openSurveys, expiredSurveys]);
 
   const filteredRecentSurveys = useMemo(() => {
-    if (recentTab === 'completed') return completedSurveys;
-    if (recentTab === 'expired') return expiredSurveys;
-    return [...completedSurveys, ...expiredSurveys];
+    const list =
+      recentTab === 'completed'
+        ? completedSurveys
+        : recentTab === 'expired'
+        ? expiredSurveys
+        : [...completedSurveys, ...expiredSurveys];
+
+    return [...list]
+      .sort((a, b) => {
+        const timeA = new Date(a.thoigiangui || a.tgketthuc || 0).getTime() || 0;
+        const timeB = new Date(b.thoigiangui || b.tgketthuc || 0).getTime() || 0;
+        return timeB - timeA;
+      })
+      .slice(0, 3);
   }, [recentTab, completedSurveys, expiredSurveys]);
+
+  const notifTotalPages = Math.max(1, Math.ceil(notifications.length / NOTIF_PAGE_SIZE));
+  const safeNotifPage = Math.min(notifPage, notifTotalPages);
+  const paginatedNotifications = useMemo(() => {
+    const start = (safeNotifPage - 1) * NOTIF_PAGE_SIZE;
+    return notifications.slice(start, start + NOTIF_PAGE_SIZE);
+  }, [notifications, safeNotifPage]);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return 'Gần đây';
@@ -161,105 +183,45 @@ export default function StudentHomePage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* 1. LỜI CHÀO & COMBOBOX HỌC KỲ */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#253B3C] sm:text-3xl">
-            Xin chào, {studentInfo.tennguoidung}{' '}
-            <span className="inline-block animate-bounce">👋</span>
-          </h1>
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            Chào mừng bạn quay trở lại. Hãy dành chút thời gian đánh giá các học phần để nâng cao chất lượng giảng dạy.
-          </p>
-        </div>
+      {/* 1. BANNER CHÀO MỪNG & HÀNH ĐỘNG NHANH */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#CBE9D9] bg-[#E5F4EC] shadow-xs">
+        <img
+          src={bannerImg}
+          alt="Banner Khảo sát học phần sinh viên TVU"
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        {/* Lớp chuyển sắc dịu bên trái giúp chữ luôn sắc nét trên mọi kích thước màn hình */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#E5F4EC]/95 via-[#E5F4EC]/85 to-transparent md:from-[#E5F4EC]/90 md:via-[#E5F4EC]/45 md:to-transparent"
+        />
 
-        <div className="flex shrink-0 items-center gap-2 self-start rounded-xl border border-[#69C9BD] bg-[#D9F3EF]/75 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <select
-            value={selectedTermId}
-            onChange={(e) => setSelectedTermId(e.target.value)}
-            className="cursor-pointer bg-transparent text-xs font-bold text-[#087F8C] outline-none"
-          >
-            <option value="all" className="text-[#253B3C] bg-white">
-              Tất cả học kỳ
-            </option>
-            {terms.map((t) => (
-              <option key={t.mahocky} value={t.mahocky} className="text-[#253B3C] bg-white">
-                {t.tenhocky} • Niên khóa {t.namhoc}
-              </option>
-            ))}
-          </select>
+        <div className="relative z-10 flex min-h-[200px] flex-col justify-center p-6 sm:min-h-[235px] sm:p-8 lg:min-h-[260px] lg:p-10">
+          <div className="max-w-lg">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0B3B2C] sm:text-3xl">
+              Xin chào, {studentInfo.tennguoidung}
+            </h1>
+            <p className="mt-2 text-xs leading-relaxed font-medium text-[#0B3B2C]/80 sm:text-sm">
+              Hãy dành chút thời gian khảo sát để nâng cao chất lượng giảng dạy!
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/student/surveys')}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#167A59] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#116146] active:scale-[0.99] cursor-pointer sm:text-sm"
+              >
+                <span>Bắt đầu khảo sát ngay</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* 2. HÀNG 3 THẺ KPI */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Khảo sát đang mở</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
-              <FileText size={20} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-3xl font-extrabold text-[#253B3C]">{stats.open}</span>
-          </div>
-          <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-rose-500">
-            <AlertCircle size={14} />
-            <span>
-              {stats.open > 0
-                ? 'Cần xử lý • Học phần cần đánh giá'
-                : 'Bạn đã hoàn thành tất cả phiếu'}
-            </span>
-          </div>
-        </div>
+    
+      
 
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Khảo sát đã hoàn thành</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <CheckCircle2 size={20} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-3xl font-extrabold text-[#253B3C]">
-              {stats.completed}{' '}
-              <span className="text-xl font-medium text-slate-400">/ {stats.total}</span>
-            </span>
-          </div>
-          <div className="mt-3">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{ width: `${stats.rate}%` }}
-              />
-            </div>
-            <div className="mt-2 flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-emerald-600">Đạt {stats.rate}% tiến độ</span>
-              <span className="text-slate-500">{stats.completed} môn hoàn tất</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Khảo sát đã hết hạn</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Clock size={20} />
-            </div>
-          </div>
-          <div className="mt-2">
-            <span className="text-3xl font-extrabold text-[#253B3C]">{stats.expired}</span>
-          </div>
-          <div className="mt-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              <span>Hạn chót học kỳ</span>
-              <span className="text-amber-600 font-semibold">• Theo dõi tiến độ</span>
-            </span>
-          </div>
-        </div>
-      </div>
+      
 
       {/* 3. THÔNG BÁO MỚI & HƯỚNG DẪN */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -267,11 +229,11 @@ export default function StudentHomePage() {
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D9F3EF] text-[#087F8C]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E5F4EC] text-[#167A59]">
                   <Bell size={16} />
                 </span>
-                <h2 className="text-sm font-bold text-[#253B3C]">
-                  Thông báo mới từ Nhà trường
+                <h2 className="text-sm font-bold text-[#0B3B2C]">
+                  Thông báo mới
                 </h2>
               </div>
               <span className="text-[11px] font-medium text-slate-400">
@@ -280,14 +242,14 @@ export default function StudentHomePage() {
             </div>
 
             <div className="mt-3.5 space-y-2.5">
-              {notifications.length > 0 ? (
-                notifications.slice(0, 3).map((notif) => (
+              {paginatedNotifications.length > 0 ? (
+                paginatedNotifications.map((notif) => (
                   <div
                     key={notif.matb}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#69C9BD] hover:bg-[#D9F3EF]/40"
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-[#CBE9D9] hover:bg-[#CBE9D9]/45"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#253B3C] leading-snug">
+                      <h3 className="text-xs font-bold text-[#0B3B2C] leading-snug">
                         {notif.tieudetb}
                       </h3>
                       <span className="flex shrink-0 items-center gap-1 text-[10px] text-slate-400">
@@ -304,7 +266,7 @@ export default function StudentHomePage() {
                       <button
                         type="button"
                         onClick={() => navigate('/student/support')}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#087F8C] hover:text-[#16A6A1] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#167A59] hover:text-[#116146] hover:underline"
                       >
                         <span>Xem chi tiết</span>
                         <ChevronRight size={13} />
@@ -319,27 +281,53 @@ export default function StudentHomePage() {
               )}
             </div>
           </div>
+
+          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+            <span className="text-[11px] font-medium text-slate-500">
+              Trang <strong className="text-[#0B3B2C]">{safeNotifPage}</strong> / {notifTotalPages}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Trang thông báo trước"
+                disabled={safeNotifPage <= 1}
+                onClick={() => setNotifPage((p) => Math.max(1, p - 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                aria-label="Trang thông báo tiếp theo"
+                disabled={safeNotifPage >= notifTotalPages}
+                onClick={() => setNotifPage((p) => Math.min(notifTotalPages, p + 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#69C9BD] bg-gradient-to-br from-[#D9F3EF]/75 via-white to-[#F5FBFA] p-5 shadow-xs lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#CBE9D9] bg-gradient-to-br from-[#E5F4EC]/75 via-white to-[#F4FAF6] p-5 shadow-xs lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 border-b border-[#69C9BD]/70 pb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#087F8C] text-white">
+            <div className="flex items-center gap-2 border-b border-[#CBE9D9]/70 pb-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#167A59] text-white">
                 <Compass size={16} />
               </span>
-              <h2 className="text-sm font-bold text-[#253B3C]">
-                Hướng dẫn & Quy định Khảo sát
+              <h2 className="text-sm font-bold text-[#0B3B2C]">
+                Hướng dẫn và Quy định Khảo sát
               </h2>
             </div>
 
             <div className="mt-3.5 space-y-3 text-xs text-slate-600">
               <p className="leading-relaxed">
-                Khảo sát ý kiến sinh viên là hoạt động thường niên nhằm nâng cao chất lượng giảng dạy và dịch vụ đào tạo tại <strong>Đại học Trà Vinh</strong>.
+                Khảo sát ý kiến sinh viên là hoạt động thường niên nhằm nâng cao chất lượng giảng dạy và dịch vụ đào tạo tại <strong>Trường Kỹ thuật và Công nghệ -Đại học Trà Vinh</strong>.
               </p>
 
-              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#69C9BD]/60">
+              <div className="space-y-2 rounded-xl bg-white/80 p-3.5 border border-[#CBE9D9]/60">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#D9F3EF] text-[10px] font-bold text-[#087F8C]">
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E5F4EC] text-[10px] font-bold text-[#167A59]">
                     1
                   </span>
                   <p className="text-[11px] leading-snug">
@@ -368,11 +356,11 @@ export default function StudentHomePage() {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#69C9BD]/70">
+          <div className="mt-4 pt-3 border-t border-[#CBE9D9]/70">
             <button
               type="button"
               onClick={() => setShowGuideModal(true)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#16A6A1] transition"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#167A59] py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-[#116146] transition"
             >
               <span>Xem hướng dẫn chi tiết</span>
               <ArrowRight size={13} />
@@ -385,8 +373,8 @@ export default function StudentHomePage() {
       <div className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-5 w-1.5 rounded-full bg-[#087F8C]" />
-            <h2 className="text-base font-bold text-[#253B3C]">Khảo sát gần đây</h2>
+            <span className="h-5 w-1.5 rounded-full bg-[#167A59]" />
+            <h2 className="text-base font-bold text-[#0B3B2C]">Khảo sát gần đây</h2>
           </div>
 
           <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-medium text-slate-600">
@@ -395,8 +383,8 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('all')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'all'
-                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
-                  : 'hover:text-[#253B3C]'
+                  ? 'bg-white text-[#167A59] shadow-2xs font-semibold'
+                  : 'hover:text-[#0B3B2C]'
               }`}
             >
               Tất cả
@@ -406,8 +394,8 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('completed')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'completed'
-                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
-                  : 'hover:text-[#253B3C]'
+                  ? 'bg-white text-[#167A59] shadow-2xs font-semibold'
+                  : 'hover:text-[#0B3B2C]'
               }`}
             >
               Đã hoàn thành ({completedSurveys.length})
@@ -417,8 +405,8 @@ export default function StudentHomePage() {
               onClick={() => setRecentTab('expired')}
               className={`rounded-lg px-3 py-1 transition ${
                 recentTab === 'expired'
-                  ? 'bg-white text-[#087F8C] shadow-2xs font-semibold'
-                  : 'hover:text-[#253B3C]'
+                  ? 'bg-white text-[#167A59] shadow-2xs font-semibold'
+                  : 'hover:text-[#0B3B2C]'
               }`}
             >
               Đã hết hạn ({expiredSurveys.length})
@@ -446,10 +434,10 @@ export default function StudentHomePage() {
                     key={`${item.madotks}-${item.mahocphan}`}
                     className="transition hover:bg-slate-50/80"
                   >
-                    <td className="px-5 py-3.5 font-mono font-bold text-[#253B3C]">
+                    <td className="px-5 py-3.5 font-mono font-bold text-[#0B3B2C]">
                       {item.mahocphan}
                     </td>
-                    <td className="px-5 py-3.5 font-medium text-[#253B3C]">
+                    <td className="px-5 py-3.5 font-medium text-[#0B3B2C]">
                       {item.tenhocphan}
                     </td>
                     <td className="px-5 py-3.5 text-slate-600">{item.tengiangvien}</td>
@@ -480,7 +468,7 @@ export default function StudentHomePage() {
                               `/student/surveys/${item.madotks}/${encodeURIComponent(item.mahocphan)}`
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#087F8C]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:text-[#167A59]"
                         >
                           <Eye size={13} />
                           <span>Xem lại phiếu</span>
@@ -518,11 +506,11 @@ export default function StudentHomePage() {
           <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
                   <BookOpen size={18} />
                 </div>
                 <div>
-                  <h2 id="student-guide-title" className="text-sm font-bold text-[#253B3C] sm:text-base">
+                  <h2 id="student-guide-title" className="text-sm font-bold text-[#0B3B2C] sm:text-base">
                     Hướng dẫn thực hiện khảo sát học phần
                   </h2>
                   <p className="mt-0.5 text-[11px] text-slate-500">
@@ -557,12 +545,12 @@ export default function StudentHomePage() {
 
             <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
               <span className="hidden text-[11px] text-slate-400 sm:block">
-                Nội dung được tải trực tiếp từ Google Drive
+                Tài liệu hướng dẫn chính thức dành cho sinh viên TVU
               </span>
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="ml-auto rounded-xl bg-[#087F8C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#16A6A1]"
+                className="ml-auto rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#116146]"
               >
                 Đóng
               </button>

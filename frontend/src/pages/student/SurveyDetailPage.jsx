@@ -235,7 +235,7 @@ export default function SurveyDetailPage() {
           <span className="inline-block font-mono text-[11px] font-bold text-slate-500">
             MÃ HP: {survey.mahocphan} • {survey.tendotks}
           </span>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#253B3C]">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0B3B2C]">
             {survey.tenhocphan}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">{survey.tenkhoa}</p>
@@ -243,24 +243,24 @@ export default function SurveyDetailPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <User size={18} />
             </div>
             <div>
               <p className="text-[11px] font-medium text-slate-400">Giảng viên giảng dạy</p>
-              <p className="text-xs font-bold text-[#253B3C]">
+              <p className="text-xs font-bold text-[#0B3B2C]">
                 {survey.tengiangvien || 'Chưa cập nhật'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <Calendar size={18} />
             </div>
             <div>
               <p className="text-[11px] font-medium text-slate-400">Học kỳ áp dụng</p>
-              <p className="text-xs font-bold text-[#253B3C]">
+              <p className="text-xs font-bold text-[#0B3B2C]">
                 {[survey.tenhocky, survey.namhoc].filter(Boolean).join(' · ') || 'Chưa cập nhật'}
               </p>
             </div>
@@ -277,7 +277,7 @@ export default function SurveyDetailPage() {
         <div className="space-y-1.5 pt-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">Tiến độ hoàn thành biểu mẫu</span>
-            <span className="font-bold text-[#253B3C]">
+            <span className="font-bold text-[#0B3B2C]">
               {progress.answered}/{progress.total} câu đã trả lời{' '}
               <span className="text-emerald-600">({progress.percent}%)</span>
             </span>
@@ -295,10 +295,10 @@ export default function SurveyDetailPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#087F8C] text-xs font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#167A59] text-xs font-bold text-white">
               {progress.total}
             </span>
-            <h2 className="text-sm font-bold text-[#253B3C]">Câu hỏi khảo sát</h2>
+            <h2 className="text-sm font-bold text-[#0B3B2C]">Câu hỏi khảo sát</h2>
           </div>
           <span className="text-xs font-semibold text-rose-500">Câu có dấu * là bắt buộc</span>
         </div>
@@ -325,7 +325,7 @@ export default function SurveyDetailPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    <span className="text-[#087F8C]">{q.kyhieuch}</span>
+                    <span className="text-[#167A59]">{q.kyhieuch}</span>
                     <span>•</span>
                     <span>{q.phan}</span>
                     {q.nhomch && (
@@ -343,7 +343,7 @@ export default function SurveyDetailPage() {
                   )}
                 </div>
 
-                <p className="text-sm font-medium text-[#253B3C]">
+                <p className="text-sm font-medium text-[#0B3B2C]">
                   {q.noidungch}
                   {q.batbuoc && <span className="ml-1 text-rose-500">*</span>}
                 </p>
@@ -360,7 +360,7 @@ export default function SurveyDetailPage() {
                           onClick={() => updateScore(q.macauhoi, option.value)}
                           className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-70 ${
                             selected
-                              ? 'border-[#087F8C] bg-[#087F8C] text-white shadow-sm'
+                              ? 'border-[#167A59] bg-[#167A59] text-white shadow-sm'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                           }`}
                         >
@@ -386,7 +386,7 @@ export default function SurveyDetailPage() {
                     disabled={readOnly}
                     onChange={(event) => updateText(q.macauhoi, event.target.value)}
                     placeholder="Nhập ý kiến nhận xét của bạn..."
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-[#253B3C] placeholder-slate-400 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-[#0B3B2C] placeholder-slate-400 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 disabled:cursor-not-allowed disabled:opacity-70"
                   />
                 )}
               </div>
@@ -419,7 +419,7 @@ export default function SurveyDetailPage() {
               type="button"
               onClick={handleSaveDraft}
               disabled={saving || submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#253B3C] shadow-2xs transition hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#0B3B2C] shadow-2xs transition hover:bg-slate-50 disabled:opacity-60"
             >
               <Save size={14} className="text-slate-500" />
               <span>{saving ? 'Đang lưu...' : 'Lưu bản nháp'}</span>
@@ -429,7 +429,7 @@ export default function SurveyDetailPage() {
               type="button"
               onClick={() => setShowSubmitModal(true)}
               disabled={submitting || questions.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F8C] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#16A6A1] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#116146] disabled:opacity-60"
             >
               <span>Gửi khảo sát</span>
               <Send size={13} />
@@ -442,16 +442,16 @@ export default function SurveyDetailPage() {
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9F3EF] text-[#087F8C]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E5F4EC] text-[#167A59]">
               <Send size={24} />
             </div>
 
-            <h3 className="mt-4 text-base font-bold text-[#253B3C]">
+            <h3 className="mt-4 text-base font-bold text-[#0B3B2C]">
               Xác nhận nộp phiếu khảo sát?
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
               Bạn đang nộp đánh giá cho học phần{' '}
-              <strong className="text-[#253B3C]">{survey.tenhocphan}</strong>. Sau khi nộp,
+              <strong className="text-[#0B3B2C]">{survey.tenhocphan}</strong>. Sau khi nộp,
               phiếu khảo sát sẽ được khóa.
             </p>
 
@@ -468,7 +468,7 @@ export default function SurveyDetailPage() {
                 type="button"
                 onClick={handleSubmitSurvey}
                 disabled={submitting}
-                className="rounded-xl bg-[#087F8C] px-5 py-2 text-xs font-bold text-white hover:bg-[#16A6A1] disabled:opacity-60"
+                className="rounded-xl bg-[#167A59] px-5 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:opacity-60"
               >
                 {submitting ? 'Đang gửi...' : 'Xác nhận nộp'}
               </button>

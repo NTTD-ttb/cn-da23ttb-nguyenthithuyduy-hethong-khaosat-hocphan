@@ -83,15 +83,15 @@ export default function StudentStatsPage() {
 
     const style = printDocument.createElement('style');
     style.textContent = `
-      body { margin: 0; padding: 48px; color: #253B3C; font: 15px Arial, sans-serif; }
-      main { max-width: 760px; margin: 0 auto; border: 2px solid #087F8C; padding: 42px; }
-      h1 { margin: 0; color: #087F8C; text-align: center; font-size: 24px; }
+      body { margin: 0; padding: 48px; color: #0B3B2C; font: 15px Arial, sans-serif; }
+      main { max-width: 760px; margin: 0 auto; border: 2px solid #167A59; padding: 42px; }
+      h1 { margin: 0; color: #167A59; text-align: center; font-size: 24px; }
       .subtitle { margin: 12px 0 32px; color: #475569; text-align: center; }
       table { width: 100%; border-collapse: collapse; }
       td { border: 1px solid #cbd5e1; padding: 14px 16px; }
       td:first-child { width: 48%; background: #f8fafc; font-weight: 600; }
       .footer { margin-top: 32px; color: #64748b; font-size: 12px; text-align: center; }
-      @media print { body { padding: 0; } main { border: 2px solid #087F8C; } }
+      @media print { body { padding: 0; } main { border: 2px solid #167A59; } }
     `;
     printDocument.head.appendChild(style);
 
@@ -144,12 +144,12 @@ export default function StudentStatsPage() {
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Tổng số phiếu đã hoàn thành</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <CheckCircle2 size={18} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#253B3C]">
+            <span className="text-2xl font-extrabold text-[#0B3B2C]">
               {loading ? '—' : `${summary?.tong_dahoanthanh ?? 0} phiếu`}
             </span>
           </div>
@@ -165,12 +165,12 @@ export default function StudentStatsPage() {
                 ? `Tiến độ ${selectedTermStats.tenhocky}`
                 : 'Tiến độ tất cả học kỳ'}
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D9F3EF] text-[#087F8C]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
               <BookOpenCheck size={18} />
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#253B3C]">
+            <span className="text-2xl font-extrabold text-[#0B3B2C]">
               {loading ? '—' : `${scopedCompleted} / ${scopedTotal}`}
               <span className="ml-1 text-lg font-semibold text-slate-500">môn</span>
             </span>
@@ -205,7 +205,7 @@ export default function StudentStatsPage() {
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-[#253B3C]">
+            <span className="text-2xl font-extrabold text-[#0B3B2C]">
               {loading ? '—' : `${terms.length} học kỳ`}
             </span>
           </div>
@@ -232,7 +232,7 @@ export default function StudentStatsPage() {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Tên học kỳ hoặc năm học..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-8 text-xs text-[#253B3C] outline-none transition placeholder:text-slate-400 focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-8 text-xs text-[#0B3B2C] outline-none transition placeholder:text-slate-400 focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
               />
               {searchTerm && (
                 <button
@@ -254,7 +254,7 @@ export default function StudentStatsPage() {
             <select
               value={selectedTerm}
               onChange={(event) => setSelectedTerm(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#087F8C] focus:bg-white focus:ring-2 focus:ring-[#69C9BD]/30"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             >
               <option value="all">Tất cả học kỳ</option>
               {terms.map((term) => (
@@ -269,7 +269,7 @@ export default function StudentStatsPage() {
         <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
             Tìm thấy{' '}
-            <strong className="text-[#253B3C]">{filteredTerms.length} học kỳ</strong>
+            <strong className="text-[#0B3B2C]">{filteredTerms.length} học kỳ</strong>
           </p>
           <button
             type="button"
@@ -285,7 +285,7 @@ export default function StudentStatsPage() {
       {/* BẢNG TỔNG HỢP */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
         <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="text-sm font-bold text-[#253B3C]">Tổng hợp khảo sát theo học kỳ</h2>
+          <h2 className="text-sm font-bold text-[#0B3B2C]">Tổng hợp khảo sát theo học kỳ</h2>
           <p className="mt-1 text-xs text-slate-500">
             Số liệu tổng số học phần được khảo sát, đã hoàn thành và còn lại ở từng học kỳ.
           </p>
@@ -305,7 +305,7 @@ export default function StudentStatsPage() {
                 setLoading(true);
                 setReloadKey((key) => key + 1);
               }}
-              className="mt-3 rounded-lg bg-[#087F8C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#16A6A1]"
+              className="mt-3 rounded-lg bg-[#167A59] px-3 py-2 text-xs font-semibold text-white hover:bg-[#116146]"
             >
               Thử lại
             </button>
@@ -327,12 +327,12 @@ export default function StudentStatsPage() {
                 {filteredTerms.map((term) => (
                   <tr key={term.mahocky} className="transition hover:bg-slate-50/80">
                     <td className="whitespace-nowrap px-5 py-4">
-                      <p className="font-bold text-[#253B3C]">{term.tenhocky}</p>
+                      <p className="font-bold text-[#0B3B2C]">{term.tenhocky}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
                         Năm học {term.namhoc}
                       </p>
                     </td>
-                    <td className="px-5 py-4 text-center font-semibold text-[#253B3C]">
+                    <td className="px-5 py-4 text-center font-semibold text-[#0B3B2C]">
                       {term.tong_duocgiao}
                     </td>
                     <td className="px-5 py-4 text-center font-semibold text-emerald-700">
@@ -357,7 +357,7 @@ export default function StudentStatsPage() {
                             }}
                           />
                         </div>
-                        <span className="w-12 text-right font-bold text-[#253B3C]">
+                        <span className="w-12 text-right font-bold text-[#0B3B2C]">
                           {term.tyle_hoanthanh}%
                         </span>
                       </div>
@@ -366,7 +366,7 @@ export default function StudentStatsPage() {
                       <button
                         type="button"
                         onClick={() => handleExportCertificate(term)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#087F8C] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#16A6A1]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#167A59] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#116146]"
                         title={`Xuất chứng nhận thống kê ${term.tenhocky}`}
                       >
                         <Printer size={13} />

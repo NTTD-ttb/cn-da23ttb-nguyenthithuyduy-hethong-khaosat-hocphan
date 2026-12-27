@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hướng dẫn Khảo sát Học phần – Sinh viên TVU</title>
+    <style>
+      :root {
+        --primary: #167a59;
+        --primary-hover: #116146;
+        --deep: #0b3b2c;
+        --mint: #e5f4ec;
+        --mint-border: #cbe9d9;
+        --bg: #f4faf6;
+        --text: #1e293b;
+        --muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 20px 14px 44px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+        line-height: 1.6;
+      }
+
+      .page {
+        max-width: 920px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid var(--mint-border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(11, 59, 44, 0.06);
+      }
+
+      .hero {
+        background: linear-gradient(125deg, var(--primary) 0%, var(--deep) 100%);
+        color: #ffffff;
+        padding: 26px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .hero .org {
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mint);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: 23px;
+        line-height: 1.3;
+      }
+
+      .hero .sub {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      .print-btn {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        padding: 9px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .print-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .content {
+        padding: 26px 30px 32px;
+      }
+
+      .notice {
+        background: var(--mint);
+        border: 1px solid var(--mint-border);
+        border-left: 4px solid var(--primary);
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 22px;
+        font-size: 13.5px;
+      }
+
+      .notice strong {
+        color: var(--deep);
+      }
+
+      h2 {
+        margin: 26px 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        color: var(--deep);
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .badge-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      p,
+      li {
+        font-size: 14px;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0 12px;
+        padding-left: 20px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      code {
+        background: var(--mint);
+        color: var(--deep);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .scale-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 10px;
+      }
+
+      .card {
+        border: 1px solid var(--mint-border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        background: #fbfdfc;
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: var(--primary);
+      }
+
+      .scale-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .scale-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        padding: 4px 0;
+      }
+
+      .dot-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--mint);
+        color: var(--deep);
+        font-weight: 800;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      /* --- MÔ PHỎNG TƯƠNG TÁC --- */
+      .sim-box {
+        margin-top: 14px;
+        border: 1.5px solid var(--mint-border);
+        border-radius: 16px;
+        background: #f9fcfa;
+        overflow: hidden;
+      }
+
+      .sim-head {
+        background: var(--mint);
+        border-bottom: 1px solid var(--mint-border);
+        padding: 14px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .sim-head h3 {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--deep);
+      }
+
+      .sim-head p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .sim-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--deep);
+      }
+
+      .sim-progress-bar {
+        width: 110px;
+        height: 8px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid var(--mint-border);
+        overflow: hidden;
+      }
+
+      .sim-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--primary);
+        transition: width 0.25s ease;
+      }
+
+      .sim-body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .sim-step-label {
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary);
+        margin-bottom: 8px;
+      }
+
+      .course-picks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+      }
+
+      .course-pick {
+        text-align: left;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 11px 13px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .course-pick:hover {
+        border-color: var(--primary);
+      }
+
+      .course-pick.active {
+        border-color: var(--primary);
+        background: var(--mint);
+      }
+
+      .course-pick .cp-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--deep);
+      }
+
+      .course-pick .cp-meta {
+        margin-top: 2px;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .sim-question {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .sim-q-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--deep);
+        margin: 0 0 10px;
+      }
+
+      .rating-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+
+      .rate-btn {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 8px 6px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-size: 11.5px;
+        color: var(--text);
+      }
+
+      .rate-btn strong {
+        display: block;
+        font-size: 14px;
+        color: var(--deep);
+      }
+
+      .rate-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--mint);
+      }
+
+      .rate-btn.selected {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: #ffffff;
+      }
+
+      .rate-btn.selected strong {
+        color: #ffffff;
+      }
+
+      .rate-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .sim-textarea {
+        width: 100%;
+        min-height: 78px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        resize: vertical;
+        outline: none;
+      }
+
+      .sim-textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(22, 122, 89, 0.14);
+      }
+
+      .sim-textarea:disabled {
+        background: #f1f5f9;
+        color: #64748b;
+      }
+
+      .sample-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .sample-pill {
+        border: 1px dashed var(--primary);
+        background: var(--mint);
+        color: var(--deep);
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .sample-pill:hover:not(:disabled) {
+        background: var(--mint-border);
+      }
+
+      .sample-pill:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .sim-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 14px;
+      }
+
+      .sim-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn-draft {
+        border: 1px solid var(--mint-border);
+        background: #ffffff;
+        color: var(--deep);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-draft:hover:not(:disabled) {
+        background: var(--mint);
+      }
+
+      .btn-submit {
+        border: none;
+        background: var(--primary);
+        color: #ffffff;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-submit:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn-reset {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: var(--muted);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-draft:disabled,
+      .btn-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .sim-status {
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: none;
+      }
+
+      .sim-status.show {
+        display: block;
+      }
+
+      .sim-status.draft {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+      }
+
+      .sim-status.done {
+        background: var(--mint);
+        color: var(--deep);
+        border: 1px solid var(--mint-border);
+      }
+
+      .sim-status.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+
+      .footer {
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+        padding: 14px 30px;
+        font-size: 12.5px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      @media (max-width: 640px) {
+        .hero,
+        .content,
+        .footer {
+          padding: 18px;
+        }
+        .hero h1 {
+          font-size: 20px;
+        }
+        .rating-row {
+          grid-template-columns: 1fr;
+        }
+        .rate-btn {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          text-align: left;
+          padding: 8px 12px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        .page {
+          border: none;
+          box-shadow: none;
+        }
+        .print-btn,
+        .sim-box {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="org">Trường Kỹ thuật và Công nghệ – Đại học Trà Vinh</p>
+          <h1>Hướng dẫn Khảo sát Học phần dành cho Sinh viên</h1>
+          <p class="sub">
+            Tài liệu hướng dẫn đăng nhập, quy trình làm phiếu khảo sát và mô phỏng thực hành trực quan.
+          </p>
+        </div>
+        <button type="button" class="print-btn" onclick="window.print()">In / Lưu PDF</button>
+      </header>
+
+      <div class="content">
+        <div class="notice">
+          <strong>Cam kết ẩn danh 100%:</strong> Hệ thống chỉ ghi nhận trạng thái đã nộp phiếu của sinh viên để
+          thống kê tỷ lệ tham gia. Khi Giảng viên hoặc Quản trị viên xem điểm trung bình và nhận xét văn bản,
+          <strong>MSSV và họ tên sinh viên hoàn toàn không được hiển thị</strong>.
+        </div>
+
+        <h2><span class="badge-num">1</span> Đăng nhập hệ thống</h2>
+        <ol>
+          <li>Truy cập cổng sinh viên tại địa chỉ <code>/login</code>.</li>
+          <li>
+            Nhập <strong>Email sinh viên</strong> (ví dụ: <code>110123081@st.tvu.edu.vn</code>) hoặc
+            <strong>MSSV</strong>, cùng mật khẩu được cấp.
+          </li>
+          <li>
+            Nhấn <strong>Đăng nhập</strong> để vào hệ thống. Sau lần đầu đăng nhập, bạn nên vào mục
+            <strong>Cài đặt tài khoản</strong> để đổi mật khẩu mới (tối thiểu 6 ký tự).
+          </li>
+        </ol>
+
+        <h2><span class="badge-num">2</span> Quy trình thực hiện một phiếu khảo sát</h2>
+        <ol>
+          <li>
+            <strong>Chọn học phần cần khảo sát:</strong> Vào <strong>Danh sách khảo sát</strong> (hoặc bấm nút
+            <strong>Bắt đầu khảo sát ngay</strong> ở Trang chủ), chọn học phần ở trạng thái <em>Chưa làm</em> hoặc
+            <em>Đang làm</em>.
+          </li>
+          <li>
+            <strong>Trả lời đầy đủ các phần của phiếu khảo sát:</strong> Phiếu khảo sát gồm hai phần chính là
+            <strong>đánh giá theo mức độ</strong> và <strong>đánh giá bằng văn bản</strong>:
+            <div class="scale-grid">
+              <div class="card">
+                <h3>1) Đánh giá theo mức độ đồng ý</h3>
+                <ul class="scale-list">
+                  <li><span class="dot-num">1</span> Hoàn toàn không đồng ý</li>
+                  <li><span class="dot-num">2</span> Không đồng ý</li>
+                  <li><span class="dot-num">3</span> Phân vân / Trung lập</li>
+                  <li><span class="dot-num">4</span> Đồng ý</li>
+                  <li><span class="dot-num">5</span> Hoàn toàn đồng ý</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>2) Đánh giá theo mức độ thời lượng</h3>
+                <ul class="scale-list">
+                  <li><span class="dot-num">1</span> Quá ít</li>
+                  <li><span class="dot-num">2</span> Hơi ít</li>
+                  <li><span class="dot-num">3</span> <strong>Phù hợp (mức cân đối)</strong></li>
+                  <li><span class="dot-num">4</span> Hơi nhiều</li>
+                  <li><span class="dot-num">5</span> Quá nhiều</li>
+                </ul>
+              </div>
+            </div>
+            <p style="margin-top: 10px">
+              <strong>3) Đánh giá bằng văn bản (Câu hỏi mở):</strong> Nhập nhận xét khách quan bằng tiếng Việt về những
+              điểm hài lòng và đề xuất cải tiến môn học. Tránh ghi thông tin cá nhân để bảo đảm tính ẩn danh.
+            </p>
+          </li>
+          <li>
+            <strong>Lưu nháp hoặc Nộp khảo sát:</strong>
+            <ul>
+              <li>
+                <strong>Lưu nháp:</strong> Lưu tạm câu trả lời đang nhập (trạng thái <em>Đang làm</em>) để tiếp tục sau
+                khi đợt khảo sát còn hạn.
+              </li>
+              <li>
+                <strong>Nộp khảo sát:</strong> Gửi phiếu chính thức. Sau khi nộp, phiếu chuyển sang trạng thái
+                <em>Đã hoàn thành</em> và khóa chỉnh sửa (chỉ xem lại).
+              </li>
+            </ul>
+          </li>
+        </ol>
+
+        <h2><span class="badge-num">3</span> Mô phỏng quy trình đánh giá (Thử ngay)</h2>
+        <div class="sim-box" aria-label="Mô phỏng quy trình đánh giá khảo sát">
+          <div class="sim-head">
+            <div>
+              <h3>Bảng thực hành mô phỏng phiếu khảo sát</h3>
+              <p>Dữ liệu thử nghiệm tại chỗ — không ảnh hưởng tới phiếu thật trong hệ thống.</p>
+            </div>
+            <div class="sim-progress-wrap">
+              <span id="simProgressText">Tiến độ: 0/3 câu</span>
+              <div class="sim-progress-bar">
+                <div id="simProgressFill" class="sim-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-body">
+            <div>
+              <div class="sim-step-label">Bước 1 · Chọn học phần mẫu</div>
+              <div class="course-picks">
+                <button type="button" class="course-pick active" data-course="XLA_DA23TTB">
+                  <div class="cp-title">Xử lý ảnh số (XLA_DA23TTB)</div>
+                  <div class="cp-meta">GV: TS. Nguyễn Nhứt Lam • Trạng thái mẫu: Chưa làm</div>
+                </button>
+                <button type="button" class="course-pick" data-course="LTW_DA23TTB">
+                  <div class="cp-title">Lập trình Web (LTW_DA23TTB)</div>
+                  <div class="cp-meta">GV: ThS. Trần Minh Hoàng • Trạng thái mẫu: Chưa làm</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-step-label">Bước 2 · Đánh giá theo mức độ</div>
+              <div class="sim-question" style="margin-bottom: 10px">
+                <p class="sim-q-title">
+                  Câu 1 (Mức độ đồng ý): Phương pháp giảng dạy đa dạng, dễ hiểu và thu hút sinh viên.
+                </p>
+                <div class="rating-row" data-q="q1">
+                  <button type="button" class="rate-btn" data-val="1"><strong>1</strong>Hoàn toàn không đồng ý</button>
+                  <button type="button" class="rate-btn" data-val="2"><strong>2</strong>Không đồng ý</button>
+                  <button type="button" class="rate-btn" data-val="3"><strong>3</strong>Trung lập</button>
+                  <button type="button" class="rate-btn" data-val="4"><strong>4</strong>Đồng ý</button>
+                  <button type="button" class="rate-btn" data-val="5"><strong>5</strong>Hoàn toàn đồng ý</button>
+                </div>
+              </div>
+
+              <div class="sim-question">
+                <p class="sim-q-title">
+                  Câu 2 (Khối lượng học tập): Thời lượng dành cho thực hành của học phần.
+                </p>
+                <div class="rating-row" data-q="q2">
+                  <button type="button" class="rate-btn" data-val="1"><strong>1</strong>Quá ít</button>
+                  <button type="button" class="rate-btn" data-val="2"><strong>2</strong>Hơi ít</button>
+                  <button type="button" class="rate-btn" data-val="3"><strong>3</strong>Phù hợp</button>
+                  <button type="button" class="rate-btn" data-val="4"><strong>4</strong>Hơi nhiều</button>
+                  <button type="button" class="rate-btn" data-val="5"><strong>5</strong>Quá nhiều</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-step-label">Bước 3 · Đánh giá bằng văn bản</div>
+              <div class="sim-question">
+                <p class="sim-q-title">
+                  Câu 3 (Câu hỏi mở): Chia sẻ điều bạn hài lòng hoặc góp ý cải tiến cho môn học này.
+                </p>
+                <textarea
+                  id="simText"
+                  class="sim-textarea"
+                  placeholder="Ví dụ: Giảng viên hướng dẫn rất nhiệt tình, đề xuất bổ sung thêm bài tập thực hành mẫu..."
+                ></textarea>
+                <div class="sample-pills">
+                  <button
+                    type="button"
+                    class="sample-pill"
+                    data-sample="Giảng viên giảng bài dễ hiểu, ví dụ trực quan, hỗ trợ sinh viên nhiệt tình."
+                  >
+                    + Điền mẫu tích cực
+                  </button>
+                  <button
+                    type="button"
+                    class="sample-pill"
+                    data-sample="Nội dung môn học hay nhưng mong thầy/cô bổ sung thêm tài liệu hướng dẫn thực hành."
+                  >
+                    + Điền mẫu góp ý cải tiến
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="simStatus" class="sim-status" role="status"></div>
+
+            <div class="sim-actions">
+              <button type="button" id="simResetBtn" class="btn-reset">Làm lại mô phỏng</button>
+              <div class="sim-btn-group">
+                <button type="button" id="simDraftBtn" class="btn-draft">Lưu nháp</button>
+                <button type="button" id="simSubmitBtn" class="btn-submit">Nộp khảo sát</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2><span class="badge-num">4</span> Cần hỗ trợ thêm?</h2>
+        <p>
+          Nếu danh sách học phần bị thiếu hoặc sai thông tin giảng viên, hãy vào mục <strong>Gửi hỗ trợ</strong> ngay trên
+          hệ thống để gửi phản ánh tới Quản trị viên, hoặc liên hệ bộ phận kỹ thuật qua thông tin bên dưới.
+        </p>
+      </div>
+
+      <footer class="footer">
+        <span>© Trường Kỹ thuật và Công nghệ – Đại học Trà Vinh</span>
+        <span>Hỗ trợ kỹ thuật: ktcn@tvu.edu.vn • (0299) 9999 248</span>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var state = { course: 'XLA_DA23TTB', q1: null, q2: null, text: '', submitted: false };
+
+        var progressText = document.getElementById('simProgressText');
+        var progressFill = document.getElementById('simProgressFill');
+        var simText = document.getElementById('simText');
+        var simStatus = document.getElementById('simStatus');
+        var draftBtn = document.getElementById('simDraftBtn');
+        var submitBtn = document.getElementById('simSubmitBtn');
+        var resetBtn = document.getElementById('simResetBtn');
+        var courseBtns = document.querySelectorAll('.course-pick');
+        var sampleBtns = document.querySelectorAll('.sample-pill');
+
+        function setStatus(type, msg) {
+          simStatus.className = 'sim-status show ' + type;
+          simStatus.textContent = msg;
+        }
+
+        function updateProgress() {
+          var done = 0;
+          if (state.q1 !== null) done++;
+          if (state.q2 !== null) done++;
+          if (state.text.trim().length > 0) done++;
+          progressText.textContent = 'Tiến độ: ' + done + '/3 câu';
+          progressFill.style.width = Math.round((done / 3) * 100) + '%';
+        }
+
+        function syncDisabled() {
+          var locked = state.submitted;
+          document.querySelectorAll('.rate-btn').forEach(function (b) {
+            b.disabled = locked;
+          });
+          simText.disabled = locked;
+          sampleBtns.forEach(function (b) {
+            b.disabled = locked;
+          });
+          draftBtn.disabled = locked;
+          submitBtn.disabled = locked;
+        }
+
+        function resetForm(keepCourse) {
+          if (!keepCourse) state.course = 'XLA_DA23TTB';
+          state.q1 = null;
+          state.q2 = null;
+          state.text = '';
+          state.submitted = false;
+          simText.value = '';
+          document.querySelectorAll('.rate-btn').forEach(function (b) {
+            b.classList.remove('selected');
+          });
+          simStatus.className = 'sim-status';
+          simStatus.textContent = '';
+          syncDisabled();
+          updateProgress();
+        }
+
+        courseBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            courseBtns.forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            state.course = btn.getAttribute('data-course');
+            resetForm(true);
+          });
+        });
+
+        document.querySelectorAll('.rating-row').forEach(function (row) {
+          var qKey = row.getAttribute('data-q');
+          row.querySelectorAll('.rate-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (state.submitted) return;
+              row.querySelectorAll('.rate-btn').forEach(function (b) {
+                b.classList.remove('selected');
+              });
+              btn.classList.add('selected');
+              state[qKey] = Number(btn.getAttribute('data-val'));
+              updateProgress();
+            });
+          });
+        });
+
+        simText.addEventListener('input', function () {
+          state.text = simText.value;
+          updateProgress();
+        });
+
+        sampleBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.submitted) return;
+            simText.value = btn.getAttribute('data-sample');
+            state.text = simText.value;
+            updateProgress();
+          });
+        });
+
+        draftBtn.addEventListener('click', function () {
+          setStatus(
+            'draft',
+            'Đã lưu nháp mô phỏng cho học phần ' +
+              state.course +
+              '. Trạng thái chuyển sang "Đang làm" để bạn tiếp tục hoàn thiện sau.'
+          );
+        });
+
+        submitBtn.addEventListener('click', function () {
+          if (state.q1 === null || state.q2 === null) {
+            setStatus(
+              'error',
+              'Vui lòng chọn đủ 2 câu đánh giá theo mức độ (Bước 2) trước khi nộp mô phỏng.'
+            );
+            return;
+          }
+          state.submitted = true;
+          syncDisabled();
+          setStatus(
+            'done',
+            'Nộp khảo sát mô phỏng thành công cho học phần ' +
+              state.course +
+              '! Phiếu chuyển sang "Đã hoàn thành" và khóa chỉnh sửa.'
+          );
+        });
+
+        resetBtn.addEventListener('click', function () {
+          resetForm(true);
+        });
+      })();
+    </script>
+  </body>
+</html>
