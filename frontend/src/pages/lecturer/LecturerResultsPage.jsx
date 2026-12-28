@@ -178,6 +178,31 @@ export default function LecturerResultsPage() {
   ];
 
   const sentiments = overview?.phanbo_camxuc || [];
+  const totalNlpCount = overview?.da_phantich_nlp || 0;
+
+  const centerTextPlugin = useMemo(
+    () => ({
+      id: 'centerNlpCounter',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0B3B2C';
+        ctx.font = '800 24px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(String(totalNlpCount), centerX, centerY - 8);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('nhận xét', centerX, centerY + 12);
+        ctx.restore();
+      },
+    }),
+    [totalNlpCount]
+  );
+
   const doughnutData = {
     labels: sentiments.map((s) => s.tencamxuc),
     datasets: [
@@ -192,14 +217,17 @@ export default function LecturerResultsPage() {
   const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '66%',
+    cutout: '68%',
     plugins: {
-      legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+      legend: { display: false },
       tooltip: {
+        backgroundColor: '#0B3B2C',
+        padding: 10,
+        cornerRadius: 8,
         callbacks: {
           label(ctx) {
             const item = sentiments[ctx.dataIndex];
-            return ` ${item?.tencamxuc}: ${item?.soluong || 0} (${item?.tyle || 0}%)`;
+            return ` ${item?.tencamxuc}: ${item?.soluong || 0} nhận xét (${item?.tyle || 0}%)`;
           },
         },
       },
@@ -210,16 +238,23 @@ export default function LecturerResultsPage() {
   const topicChartData = {
     labels: topics.map((t) => t.tenchude),
     datasets: [
-      { label: 'Tích cực', data: topics.map((t) => t.tichcuc), backgroundColor: '#10b981', borderRadius: 4 },
-      { label: 'Trung tính', data: topics.map((t) => t.trungtinh), backgroundColor: '#f59e0b', borderRadius: 4 },
-      { label: 'Tiêu cực', data: topics.map((t) => t.tieucuc), backgroundColor: '#ef4444', borderRadius: 4 },
+      { label: 'Tích cực', data: topics.map((t) => t.tichcuc), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 22 },
+      { label: 'Trung tính', data: topics.map((t) => t.trungtinh), backgroundColor: '#f59e0b', borderRadius: 4, maxBarThickness: 22 },
+      { label: 'Tiêu cực', data: topics.map((t) => t.tieucuc), backgroundColor: '#ef4444', borderRadius: 4, maxBarThickness: 22 },
     ],
   };
   const topicChartOptions = {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 12 } } },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 14, font: { size: 11 } } },
+      tooltip: {
+        backgroundColor: '#0B3B2C',
+        padding: 10,
+        cornerRadius: 8,
+      },
+    },
     scales: {
       x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f7' } },
       y: { stacked: true, grid: { display: false } },
@@ -295,7 +330,20 @@ export default function LecturerResultsPage() {
       ) : (
         <>
           {/* KHỐI 1: ĐÁNH GIÁ ĐỊNH LƯỢNG THEO TỪNG PHẦN CỦA PHIẾU KHẢO SÁT */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1.5 rounded-full bg-[#167A59]" />
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[#0B3B2C]">
+                  1. Đánh giá định lượng theo từng phần khảo sát
+                </h2>
+              </div>
+              <span className="text-xs font-medium text-slate-500">
+                {overview.tong_phieu} phiếu đã ghi nhận
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
             {/* CÁC PHẦN THANG ĐO ĐỒNG Ý (1 → 5) */}
             {(groupedSections.length > 0 || groupedWorkloads.length === 0) && (
               <div
@@ -458,128 +506,166 @@ export default function LecturerResultsPage() {
                 ))}
               </div>
             )}
+            </div>
           </div>
 
-          {/* KHỐI 2: PHÂN TÍCH NLP PHẢN HỒI VĂN BẢN (PHẦN D) */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-            <div className="xl:col-span-5">
-              <Panel
-                title="Phân bố cảm xúc"
-              
-              >
-                <div className="relative mx-auto h-72 max-w-sm">
+          {/* KHỐI 2: PHÂN TÍCH PHẢN HỒI VĂN BẢN CỦA SINH VIÊN (NLP + AI) */}
+          <section className="space-y-5 pt-2">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#CBE9D9] pb-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 h-6 w-1.5 shrink-0 rounded-full bg-[#167A59]" />
+                <div>
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-[#0B3B2C]">
+                    2. Phân tích phản hồi văn bản của sinh viên
+                  </h2>
+                  
+                </div>
+              </div>
+
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              <div className="xl:col-span-5">
+                <Panel
+                  title="Phân bố cảm xúc (PhoBERT)"
+                  subtitle="Tỷ lệ phản hồi tích cực, trung tính và tiêu cực."
+                >
                   {overview.da_phantich_nlp > 0 ? (
-                    <>
-                      <div className="pointer-events-none absolute inset-x-0 top-[38%] z-0 text-center">
-                        <p className="text-2xl font-black text-[#0B3B2C]">{overview.da_phantich_nlp}</p>
-                        <p className="text-[11px] font-medium text-slate-500">nhận xét</p>
+                    <div className="space-y-4">
+                      <div className="mx-auto h-52 max-w-[260px]">
+                        <Doughnut
+                          data={doughnutData}
+                          options={doughnutOptions}
+                          plugins={[centerTextPlugin]}
+                        />
                       </div>
-                      <div className="relative z-10 h-full">
-                        <Doughnut data={doughnutData} options={doughnutOptions} />
+
+                      <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3.5 text-center">
+                        {sentiments.map((s) => (
+                          <div
+                            key={s.tencamxuc}
+                            className="rounded-xl bg-slate-50/80 px-2 py-2.5"
+                          >
+                            <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-600">
+                              <span
+                                className="h-2 w-2 rounded-full"
+                                style={{ backgroundColor: SENTIMENT_COLORS[s.tencamxuc] || '#94a3b8' }}
+                              />
+                              <span>{s.tencamxuc}</span>
+                            </div>
+                            <p
+                              className="mt-1 text-sm font-extrabold"
+                              style={{ color: SENTIMENT_COLORS[s.tencamxuc] || '#0B3B2C' }}
+                            >
+                              {s.tyle}%
+                            </p>
+                            <p className="text-[10px] text-slate-400">{s.soluong} nhận xét</p>
+                          </div>
+                        ))}
                       </div>
-                    </>
+                    </div>
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                    <div className="flex h-72 items-center justify-center text-xs text-slate-400">
                       Chưa có nhận xét nào được phân tích NLP.
                     </div>
                   )}
-                </div>
-              </Panel>
+                </Panel>
+              </div>
+
+              <div className="xl:col-span-7">
+                <Panel
+                  title="Chủ đề được nhắc tới theo cảm xúc (mDeBERTa-v3)"
+                  subtitle="Số lượt đề cập từng chủ đề tách theo 3 mức cảm xúc."
+                >
+                  <div className="h-72">
+                    {topics.some((t) => t.tong_luot > 0) ? (
+                      <Bar data={topicChartData} options={topicChartOptions} />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                        Chưa có dữ liệu phân loại chủ đề.
+                      </div>
+                    )}
+                  </div>
+                </Panel>
+              </div>
             </div>
 
-            <div className="xl:col-span-7">
-              <Panel
-                title="Chủ đề được nhắc tới theo cảm xúc"
-               
-              >
-                <div className="h-72">
-                  {topics.some((t) => t.tong_luot > 0) ? (
-                    <Bar data={topicChartData} options={topicChartOptions} />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                      Chưa có dữ liệu phân loại chủ đề.
+            {/* GỢI Ý CẢI THIỆN (GEMINI AI) */}
+            <Panel
+              title="Gợi ý cải thiện cho học phần"
+              
+              rightSlot={
+                <button
+                  type="button"
+                  onClick={handleGenerateAi}
+                  disabled={loadingAi || overview.tong_phieu === 0}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                >
+                  <span>{loadingAi ? 'Đang phân tích...' : 'Tạo gợi ý cải thiện'}</span>
+                </button>
+              }
+            >
+              {aiError && (
+                <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                  <AlertCircle size={16} />
+                  <span>{aiError}</span>
+                </div>
+              )}
+
+              {!aiResult ? (
+                <div className="rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-6 text-center text-xs text-slate-600">
+                  Nhấn nút tạo gợi ý cải thiện để nhận kết quả đề xuất giải pháp cụ thể
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                        <CheckCircle2 size={15} />
+                        Điểm mạnh nổi bật
+                      </h3>
+                      <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
+                        {aiResult.diem_manh.map((item, idx) => (
+                          <li key={idx}>• {item}</li>
+                        ))}
+                      </ul>
                     </div>
-                  )}
-                </div>
-              </Panel>
-            </div>
-          </div>
 
-          {/* KHỐI 3: GỢI Ý CẢI THIỆN (GEMINI AI) */}
-          <Panel
-            title="Gợi ý cải thiện cho học phần"
-           
-            rightSlot={
-              <button
-                type="button"
-                onClick={handleGenerateAi}
-                disabled={loadingAi || overview.tong_phieu === 0}
-                className="inline-flex items-center justify-center rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-              >
-                <span>{loadingAi ? 'Đang phân tích...' : 'Tạo gợi ý cải thiện'}</span>
-              </button>
-            }
-          >
-            {aiError && (
-              <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                <AlertCircle size={16} />
-                <span>{aiError}</span>
-              </div>
-            )}
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
+                      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-800">
+                        <TrendingDown size={15} />
+                        Vấn đề cần lưu ý
+                      </h3>
+                      <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
+                        {aiResult.van_de_can_luu_y.length > 0 ? (
+                          aiResult.van_de_can_luu_y.map((item, idx) => <li key={idx}>• {item}</li>)
+                        ) : (
+                          <li className="text-slate-500">Chưa ghi nhận vấn đề cần lưu ý nổi bật.</li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
 
-            {!aiResult ? (
-              <div className="rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-6 text-center text-xs text-slate-600">
-                Nhấn nút tạo gợi ý cải thiện để nhận kết quả đề xuất giải pháp cụ thể
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-                    <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                      <CheckCircle2 size={15} />
-                      Điểm mạnh nổi bật
+                  <div>
+                    <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">
+                      <Lightbulb size={15} className="text-[#167A59]" />
+                      Đề xuất hành động cải thiện
                     </h3>
-                    <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
-                      {aiResult.diem_manh.map((item, idx) => (
-                        <li key={idx}>• {item}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
-                    <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-800">
-                      <TrendingDown size={15} />
-                      Vấn đề cần lưu ý
-                    </h3>
-                    <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
-                      {aiResult.van_de_can_luu_y.length > 0 ? (
-                        aiResult.van_de_can_luu_y.map((item, idx) => <li key={idx}>• {item}</li>)
-                      ) : (
-                        <li className="text-slate-500">Chưa ghi nhận vấn đề cần lưu ý nổi bật.</li>
-                      )}
-                    </ul>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                      <ul className="space-y-2 text-xs leading-5 text-[#0B3B2C]">
+                        {aiResult.de_xuat_cai_thien.map((act, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span className="mt-0.5 font-bold text-[#167A59]">•</span>
+                            <span>{act.noidung || act.tieude}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-
-                <div>
-                  <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">
-                    <Lightbulb size={15} className="text-[#167A59]" />
-                    Đề xuất hành động cải thiện
-                  </h3>
-                  <div className="rounded-xl border border-slate-200 bg-white p-4">
-                    <ul className="space-y-2 text-xs leading-5 text-[#0B3B2C]">
-                      {aiResult.de_xuat_cai_thien.map((act, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-0.5 font-bold text-[#167A59]">•</span>
-                          <span>{act.noidung || act.tieude}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            )}
-          </Panel>
+              )}
+            </Panel>
+          </section>
         </>
       )}
     </div>
