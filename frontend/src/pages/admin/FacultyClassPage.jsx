@@ -136,30 +136,8 @@ export default function FacultyClassPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Khoa và Lớp</h1>
-          <p className="text-xs text-slate-500">Thêm, sửa, xóa danh mục khoa và lớp hành chính.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            tab === 'khoa'
-              ? setKhoaModal({ mode: 'add', data: { makhoa: '', tenkhoa: '', trangthai: 'hoatdong' } })
-              : setLopModal({
-                  mode: 'add',
-                  data: { malop: '', tenlop: '', makhoa: khoas[0]?.makhoa || '', trangthailop: 'hoatdong' },
-                })
-          }
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
-        >
-          <Plus size={15} />
-          <span>{tab === 'khoa' ? 'Thêm khoa mới' : 'Thêm lớp mới'}</span>
-        </button>
-      </div>
-
-      {/* TABS + SEARCH */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs md:flex-row md:items-center md:justify-between">
+      {/* TABS + SEARCH + ADD */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold w-fit">
           <button
             type="button"
@@ -181,7 +159,7 @@ export default function FacultyClassPage() {
           </button>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {tab === 'lop' && (
             <select
               value={filterKhoa}
@@ -205,6 +183,21 @@ export default function FacultyClassPage() {
               className="w-full sm:w-64 rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
             />
           </div>
+          <button
+            type="button"
+            onClick={() =>
+              tab === 'khoa'
+                ? setKhoaModal({ mode: 'add', data: { makhoa: '', tenkhoa: '', trangthai: 'hoatdong' } })
+                : setLopModal({
+                    mode: 'add',
+                    data: { malop: '', tenlop: '', makhoa: khoas[0]?.makhoa || '', trangthailop: 'hoatdong' },
+                  })
+            }
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#116146] cursor-pointer"
+          >
+            <Plus size={15} />
+            <span>{tab === 'khoa' ? 'Thêm khoa mới' : 'Thêm lớp mới'}</span>
+          </button>
         </div>
       </div>
 
@@ -213,7 +206,7 @@ export default function FacultyClassPage() {
         <div className="overflow-x-auto">
           {tab === 'khoa' ? (
             <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-5 py-3.5">Mã khoa</th>
                   <th className="px-5 py-3.5">Tên khoa</th>
@@ -233,7 +226,7 @@ export default function FacultyClassPage() {
                       </td>
                       <td className="px-5 py-3.5 text-center">
                         <span className={`font-semibold ${k.trangthai === 'hoatdong' ? 'text-emerald-700' : 'text-slate-500'}`}>
-                          ● {k.trangthai === 'hoatdong' ? 'Hoạt động' : 'Ngưng'}
+                        {k.trangthai === 'hoatdong' ? 'Hoạt động' : 'Ngưng'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-right space-x-2">
@@ -260,7 +253,7 @@ export default function FacultyClassPage() {
             </table>
           ) : (
             <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-5 py-3.5">Mã lớp</th>
                   <th className="px-5 py-3.5">Tên lớp</th>
@@ -280,7 +273,7 @@ export default function FacultyClassPage() {
                       <td className="px-5 py-3.5 text-center font-bold text-[#0B3B2C]">{l.sosinhvien}</td>
                       <td className="px-5 py-3.5 text-center">
                         <span className={`font-semibold ${l.trangthailop === 'hoatdong' ? 'text-emerald-700' : 'text-slate-500'}`}>
-                          ● {l.trangthailop === 'hoatdong' ? 'Hoạt động' : 'Ngưng'}
+                        {l.trangthailop === 'hoatdong' ? 'Hoạt động' : 'Ngưng'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 text-right space-x-2">

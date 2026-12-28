@@ -274,59 +274,14 @@ export default function TermCoursePage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Học kỳ & Học phần</h1>
-          <p className="text-xs text-slate-500">
-            Học kỳ thêm/sửa bằng form; Học phần hỗ trợ thêm trực tiếp hoặc Import Excel/CSV theo học kỳ đã chọn.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {tab === 'hocphan' && (
-            <button
-              type="button"
-              onClick={() => {
-                setImportOpen(true);
-                setImportReport(null);
-                setImportFile(null);
-                if (!importTerm && terms[0]?.mahocky) setImportTerm(terms[0].mahocky);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-4 py-2.5 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]/60"
-            >
-              <UploadCloud size={15} /> Import học phần
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() =>
-              tab === 'hocky'
-                ? setTermModal({ mode: 'add', data: { ...EMPTY_TERM } })
-                : setCourseModal({
-                    mode: 'add',
-                    data: {
-                      ...EMPTY_COURSE,
-                      mahocky: filterTerm || terms[0]?.mahocky || '',
-                      makhoa: filterKhoa || khoas[0]?.makhoa || '',
-                      magiangvien: filterGv || lecturers[0]?.manguoidung || '',
-                    },
-                  })
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
-          >
-            <Plus size={15} />
-            <span>{tab === 'hocky' ? 'Thêm học kỳ' : 'Thêm học phần'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* TABS + BỘ LỌC */}
+      {/* TABS + TÌM KIẾM + NÚT THÊM / IMPORT */}
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex w-fit items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setTab('hocky')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition cursor-pointer ${
                 tab === 'hocky' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
@@ -335,7 +290,7 @@ export default function TermCoursePage() {
             <button
               type="button"
               onClick={() => setTab('hocphan')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition cursor-pointer ${
                 tab === 'hocphan' ? 'bg-[#167A59] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3B2C]'
               }`}
             >
@@ -343,14 +298,53 @@ export default function TermCoursePage() {
             </button>
           </div>
 
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={tab === 'hocky' ? 'Tìm mã, tên học kỳ, năm học...' : 'Tìm mã hoặc tên học phần...'}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 sm:w-72"
-            />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={tab === 'hocky' ? 'Tìm mã, tên học kỳ, năm học...' : 'Tìm mã hoặc tên học phần...'}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30 sm:w-64"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {tab === 'hocphan' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportOpen(true);
+                    setImportReport(null);
+                    setImportFile(null);
+                    if (!importTerm && terms[0]?.mahocky) setImportTerm(terms[0].mahocky);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-white px-4 py-2 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]/60 transition cursor-pointer"
+                >
+                  <UploadCloud size={15} /> Import học phần
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  tab === 'hocky'
+                    ? setTermModal({ mode: 'add', data: { ...EMPTY_TERM } })
+                    : setCourseModal({
+                        mode: 'add',
+                        data: {
+                          ...EMPTY_COURSE,
+                          mahocky: filterTerm || terms[0]?.mahocky || '',
+                          makhoa: filterKhoa || khoas[0]?.makhoa || '',
+                          magiangvien: filterGv || lecturers[0]?.manguoidung || '',
+                        },
+                      })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] transition cursor-pointer"
+              >
+                <Plus size={15} />
+                <span>{tab === 'hocky' ? 'Thêm học kỳ' : 'Thêm học phần'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -401,7 +395,7 @@ export default function TermCoursePage() {
         <div className="overflow-x-auto">
           {tab === 'hocky' ? (
             <table className="w-full min-w-[760px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-5 py-3.5">Mã học kỳ</th>
                   <th className="px-5 py-3.5">Tên học kỳ</th>
@@ -469,7 +463,7 @@ export default function TermCoursePage() {
             </table>
           ) : (
             <table className="w-full min-w-[920px] text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-5 py-3.5">Mã học phần</th>
                   <th className="px-5 py-3.5">Tên học phần</th>
@@ -755,7 +749,8 @@ export default function TermCoursePage() {
               <div>
                 <h3 className="text-base font-bold text-[#0B3B2C]">Import học phần từ Excel / CSV</h3>
                 <p className="text-[11px] text-slate-500">
-                  Cột bắt buộc: <code>mahocphan</code>, <code>tenhocphan</code>, <code>makhoa</code>, <code>magiangvien</code> (tùy chọn: <code>mota</code>).
+                  Cột trong file mẫu: <strong>Mã học phần</strong>, <strong>Tên học phần</strong>,{' '}
+                  <strong>Mã khoa</strong>, <strong>Mã giảng viên</strong> (tùy chọn: <strong>Mô tả</strong>).
                 </p>
               </div>
               <button type="button" onClick={() => setImportOpen(false)} className="text-slate-400 hover:text-slate-600">

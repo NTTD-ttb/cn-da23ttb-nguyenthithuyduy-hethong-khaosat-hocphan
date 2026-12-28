@@ -20,7 +20,7 @@ from app.schemas.admin_v2 import (
     ImportReportOut,
 )
 from app.services.lecturer_service import extract_class_code
-from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet
+from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet, pick_col
 
 router = APIRouter(prefix="/admin", tags=["Admin - Học kỳ & Học phần"])
 
@@ -197,7 +197,7 @@ def list_hocphan(
 
 @router.get("/hocphan/import-template")
 def download_hocphan_template(_: NguoiDung = Depends(require_quantrivien)):
-    headers = ["mahocphan", "tenhocphan", "makhoa", "magiangvien", "mota"]
+    headers = ["Mã học phần", "Tên học phần", "Mã khoa", "Mã giảng viên", "Mô tả"]
     samples = [
         ["DA23TTB_12627_01", "Cơ sở dữ liệu nâng cao", "CNTT", "GV001", "Học phần chuyên ngành CNTT"],
         ["DA23TTD_12627_02", "Lập trình Python", "CNTT", "GV002", ""],
@@ -237,14 +237,20 @@ async def import_hocphan(
     errors: list[ImportErrorItem] = []
 
     for idx, row in enumerate(rows, start=2):
-        code = row.get("mahocphan", "").strip()
-        name = row.get("tenhocphan", "").strip()
-        makhoa = row.get("makhoa", "").strip()
-        magv = row.get("magiangvien", "").strip()
-        mota = row.get("mota", "").strip() or None
+        code = pick_col(row, ["mã học phần", "ma hoc phan", "mahocphan"]).strip()
+        name = pick_col(row, ["tên học phần", "ten hoc phan", "tenhocphan"]).strip()
+        makhoa = pick_col(row, ["mã khoa", "ma khoa", "makhoa", "khoa"]).strip()
+        magv = pick_col(row, ["mã giảng viên", "ma giang vien", "magiangvien", "giảng viên"]).strip()
+        mota = pick_col(row, ["mô tả", "mo ta", "mota"]).strip() or None
 
         if not code or not name or not makhoa or not magv:
-            errors.append(ImportErrorItem(row=idx, reason="Thiếu mahocphan, tenhocphan, makhoa hoặc magiangvien.", data=row))
+            errors.append(
+                ImportErrorItem(
+                    row=idx,
+                    reason="Thiếu Mã học phần, Tên học phần, Mã khoa hoặc Mã giảng viên.",
+                    data=row,
+                )
+            )
             continue
         if code in existing_hps:
             skipped += 1

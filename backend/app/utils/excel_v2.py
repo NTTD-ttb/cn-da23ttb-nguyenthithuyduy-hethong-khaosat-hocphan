@@ -2,12 +2,22 @@
 
 import csv
 import io
+import unicodedata
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
 
 def _clean_header(value: object) -> str:
-    return str(value or "").strip().lower()
+    return unicodedata.normalize("NFC", str(value or "")).strip().lower()
+
+
+def pick_col(row: dict[str, str], aliases: list[str]) -> str:
+    """Lấy giá trị cột theo danh sách tên cột tiếng Việt hoặc tên kỹ thuật."""
+    for key in aliases:
+        norm = _clean_header(key)
+        if norm in row and row[norm] != "":
+            return row[norm]
+    return ""
 
 
 def _clean_cell(value: object) -> str:
@@ -68,7 +78,7 @@ def build_xlsx_template(headers: list[str], sample_rows: list[list[object]]) -> 
     ws = wb.active
     ws.title = "MauImport"
 
-    header_fill = PatternFill(start_color="087F8C", end_color="087F8C", fill_type="solid")
+    header_fill = PatternFill(start_color="167A59", end_color="167A59", fill_type="solid")
     header_font = Font(color="FFFFFF", bold=True)
 
     ws.append(headers)

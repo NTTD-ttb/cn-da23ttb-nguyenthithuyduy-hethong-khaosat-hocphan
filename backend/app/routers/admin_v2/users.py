@@ -19,7 +19,7 @@ from app.schemas.admin_v2 import (
     UserStatusUpdate,
     UserUpdate,
 )
-from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet
+from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet, pick_col
 from app.utils.security import hash_password
 
 router = APIRouter(prefix="/admin/users", tags=["Admin - Quản lý Người dùng"])
@@ -106,12 +106,34 @@ def list_users(
     return [_to_user_out(u, lop_map, khoa_map) for u in users]
 
 
+ROLE_IMPORT_ALIASES = {
+    "sinhvien": "sinhvien",
+    "sinh viên": "sinhvien",
+    "sv": "sinhvien",
+    "giangvien": "giangvien",
+    "giảng viên": "giangvien",
+    "gv": "giangvien",
+    "quantrivien": "quantrivien",
+    "quản trị viên": "quantrivien",
+    "admin": "quantrivien",
+}
+
+
 @router.get("/import-template")
 def download_users_template(_: NguoiDung = Depends(require_quantrivien)):
-    headers = ["manguoidung", "tennguoidung", "email", "matkhau", "quyen", "sdt", "malop", "makhoa"]
+    headers = [
+        "Mã người dùng",
+        "Họ và tên",
+        "Email",
+        "Mật khẩu",
+        "Vai trò",
+        "Số điện thoại",
+        "Mã lớp",
+        "Mã khoa",
+    ]
     samples = [
-        ["110123090", "Nguyễn Văn An", "110123090@st.tvu.edu.vn", "123456", "sinhvien", "0909000111", "DA23TTB", "CNTT"],
-        ["GV003", "ThS. Lê Thị Hoa", "lthoa@tvu.edu.vn", "123456", "giangvien", "0909000222", "", "CNTT"],
+        ["110123090", "Nguyễn Văn An", "110123090@st.tvu.edu.vn", "123456", "Sinh viên", "0909000111", "DA23TTB", "CNTT"],
+        ["GV003", "ThS. Lê Thị Hoa", "lthoa@tvu.edu.vn", "123456", "Giảng viên", "0909000222", "", "CNTT"],
     ]
     data = build_xlsx_template(headers, samples)
     return Response(
@@ -144,20 +166,33 @@ async def import_users(
     errors: list[ImportErrorItem] = []
 
     for idx, row in enumerate(rows, start=2):
-        uid = row.get("manguoidung", "").strip()
-        name = row.get("tennguoidung", "").strip()
-        email = row.get("email", "").strip()
-        pw = row.get("matkhau", "").strip()
-        quyen = row.get("quyen", "").strip().lower()
-        sdt = row.get("sdt", "").strip() or None
-        malop = row.get("malop", "").strip() or None
-        makhoa = row.get("makhoa", "").strip() or None
+        uid = pick_col(row, ["mã người dùng", "ma nguoi dung", "manguoidung", "mã sv", "mssv"]).strip()
+        name = pick_col(row, ["họ và tên", "ho va ten", "tên người dùng", "ten nguoi dung", "tennguoidung", "họ tên"]).strip()
+        email = pick_col(row, ["email", "địa chỉ email"]).strip()
+        pw = pick_col(row, ["mật khẩu", "mat khau", "matkhau"]).strip()
+        raw_quyen = pick_col(row, ["vai trò", "vai tro", "quyền", "quyen"]).strip().lower()
+        quyen = ROLE_IMPORT_ALIASES.get(raw_quyen, raw_quyen)
+        sdt = pick_col(row, ["số điện thoại", "so dien thoai", "sdt", "điện thoại"]).strip() or None
+        malop = pick_col(row, ["mã lớp", "ma lop", "malop", "lớp"]).strip() or None
+        makhoa = pick_col(row, ["mã khoa", "ma khoa", "makhoa", "khoa"]).strip() or None
 
         if not uid or not name or not email or not quyen:
-            errors.append(ImportErrorItem(row=idx, reason="Thiếu manguoidung, tennguoidung, email hoặc quyen.", data=row))
+            errors.append(
+                ImportErrorItem(
+                    row=idx,
+                    reason="Thiếu Mã người dùng, Họ và tên, Email hoặc Vai trò.",
+                    data=row,
+                )
+            )
             continue
         if quyen not in ("sinhvien", "giangvien", "quantrivien"):
-            errors.append(ImportErrorItem(row=idx, reason=f"Quyền '{quyen}' không hợp lệ (sinhvien/giangvien/quantrivien).", data=row))
+            errors.append(
+                ImportErrorItem(
+                    row=idx,
+                    reason=f"Vai trò '{raw_quyen}' không hợp lệ (Sinh viên / Giảng viên / Quản trị viên).",
+                    data=row,
+                )
+            )
             continue
         if uid in existing_ids or email.lower() in existing_emails:
             skipped += 1
