@@ -448,12 +448,13 @@ def get_lecturer_results_overview(
                 )
             )
 
-    # --- KHỐI 1B: Phân bố Phần C (loaich = 'thoiluong', thang 1..5) ---
+    # --- KHỐI 1B: Phân bố câu hỏi thời lượng (loaich = 'thoiluong', thang 1..5) ---
     khoiluong_hoctap: list[WorkloadQuestionStat] = []
     if ph_ids:
         wl_rows = (
             db.query(
                 CauHoi.macauhoi,
+                CauHoi.phan,
                 CauHoi.kyhieuch,
                 CauHoi.noidungch,
                 CauHoi.thutuch,
@@ -467,16 +468,16 @@ def get_lecturer_results_overview(
             )
             .all()
         )
-        wl_meta: dict[int, tuple[str, str, int]] = {}
+        wl_meta: dict[int, tuple[str, str, str, int]] = {}
         wl_counts: dict[int, dict[int, int]] = defaultdict(lambda: {i: 0 for i in range(1, 6)})
 
-        for macauhoi, kyhieuch, noidungch, thutuch, diem in wl_rows:
-            wl_meta[macauhoi] = (kyhieuch, noidungch, thutuch)
+        for macauhoi, phan, kyhieuch, noidungch, thutuch, diem in wl_rows:
+            wl_meta[macauhoi] = (phan, kyhieuch, noidungch, thutuch)
             if 1 <= int(diem) <= 5:
                 wl_counts[macauhoi][int(diem)] += 1
 
-        for macauhoi in sorted(wl_meta.keys(), key=lambda mid: wl_meta[mid][2]):
-            kyhieuch, noidungch, _ = wl_meta[macauhoi]
+        for macauhoi in sorted(wl_meta.keys(), key=lambda mid: wl_meta[mid][3]):
+            phan, kyhieuch, noidungch, _ = wl_meta[macauhoi]
             counts = wl_counts[macauhoi]
             total = sum(counts.values())
             phanbo = [
@@ -490,6 +491,7 @@ def get_lecturer_results_overview(
             ]
             khoiluong_hoctap.append(
                 WorkloadQuestionStat(
+                    phan=phan,
                     macauhoi=macauhoi,
                     kyhieuch=kyhieuch,
                     noidungch=noidungch,

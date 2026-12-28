@@ -83,6 +83,7 @@ class WorkloadLevelItem(BaseModel):
 
 
 class WorkloadQuestionStat(BaseModel):
+    phan: str = ""
     macauhoi: int
     kyhieuch: str
     noidungch: str

@@ -100,9 +100,7 @@ export default function LecturerHomePage() {
             </span>
             <div>
               <h2 className="text-base font-bold text-[#0B3B2C]">Thông báo từ Nhà trường</h2>
-              <p className="text-xs text-slate-500">
-                Nhấn vào từng thông báo để xem đầy đủ nội dung chi tiết.
-              </p>
+              
             </div>
           </div>
           <span className="text-xs font-semibold text-slate-500">

@@ -14,31 +14,32 @@ Module Phân loại Đa nhãn Chủ đề (Multi-label Topic Classification) b�
 from typing import Any
 from transformers import pipeline
 
-from app.nlp.preprocessing.text_cleaner import clean_text
+from app.nlp.preprocessing.text_cleaner import clean_text, is_no_opinion
 
 ZERO_SHOT_MODEL = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+VI_HYPOTHESIS_TEMPLATE = "Nhận xét này nói về {}."
 
+# 6 chủ đề cụ thể (nhãn "Khác" chỉ dùng làm fallback khi không có chủ đề nào đạt ngưỡng)
 TOPIC_CANDIDATES = [
-    "phương pháp giảng dạy của giảng viên",
-    "nội dung kiến thức môn học và chương trình học",
+    "phương pháp giảng dạy trên lớp",
+    "nội dung và kiến thức môn học",
     "tài liệu học tập, giáo trình và slide bài giảng",
-    "kiểm tra, thi cử và chấm điểm đánh giá",
-    "khối lượng học tập, bài tập và thời lượng học",
-    "tác phong, thái độ nhiệt tình và hỗ trợ sinh viên của giảng viên",
-    "vấn đề khác",
+    "kiểm tra, thi cử và chấm điểm",
+    "khối lượng bài tập và thời lượng học",
+    "thái độ và hỗ trợ sinh viên của giảng viên",
 ]
 
 TOPIC_LABEL_MAPPING = {
-    "phương pháp giảng dạy của giảng viên": "Phương pháp giảng dạy",
-    "nội dung kiến thức môn học và chương trình học": "Nội dung học phần",
+    "phương pháp giảng dạy trên lớp": "Phương pháp giảng dạy",
+    "nội dung và kiến thức môn học": "Nội dung học phần",
     "tài liệu học tập, giáo trình và slide bài giảng": "Tài liệu học tập",
-    "kiểm tra, thi cử và chấm điểm đánh giá": "Kiểm tra và đánh giá",
-    "khối lượng học tập, bài tập và thời lượng học": "Khối lượng học tập",
-    "tác phong, thái độ nhiệt tình và hỗ trợ sinh viên của giảng viên": "Tác phong và hỗ trợ sinh viên",
-    "vấn đề khác": "Khác",
+    "kiểm tra, thi cử và chấm điểm": "Kiểm tra và đánh giá",
+    "khối lượng bài tập và thời lượng học": "Khối lượng học tập",
+    "thái độ và hỗ trợ sinh viên của giảng viên": "Tác phong và hỗ trợ sinh viên",
 }
 
-CONFIDENCE_THRESHOLD = 0.35
+CONFIDENCE_THRESHOLD = 0.70
+MAX_TOPICS = 3
 
 
 class TopicClassifier:
@@ -72,9 +73,13 @@ class TopicClassifier:
         if not cleaned:
             return []
 
+        if is_no_opinion(cleaned):
+            return [{"topic_name": "Khác", "confidence": 1.0}]
+
         result = self._classifier(
             cleaned,
             candidate_labels=TOPIC_CANDIDATES,
+            hypothesis_template=VI_HYPOTHESIS_TEMPLATE,
             multi_label=True,
         )
 
@@ -91,12 +96,17 @@ class TopicClassifier:
                         "confidence": round(float(score), 4),
                     }
                 )
+                if len(detected_topics) >= MAX_TOPICS:
+                    break
 
-        if not detected_topics and labels:
+        if not detected_topics and scores:
+            # Không có chủ đề cụ thể nào đạt ngưỡng → xếp vào "Khác"
+            top_score = float(scores[0])
+            fallback_conf = round(max(0.5, 1.0 - top_score), 4)
             detected_topics.append(
                 {
                     "topic_name": "Khác",
-                    "confidence": round(float(scores[-1]), 4),
+                    "confidence": fallback_conf,
                 }
             )
 

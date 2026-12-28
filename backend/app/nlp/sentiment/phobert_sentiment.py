@@ -10,8 +10,9 @@ Module Phân tích Cảm xúc Phản hồi Sinh viên sử dụng Mô hình PhoB
 
 from typing import Any
 from transformers import pipeline
+from underthesea import word_tokenize
 
-from app.nlp.preprocessing.text_cleaner import clean_text
+from app.nlp.preprocessing.text_cleaner import clean_text, is_no_opinion
 
 # Tên mô hình PhoBERT chuyên về phân tích cảm xúc tiếng Việt trên Hugging Face
 MODEL_NAME = "wonrax/phobert-base-vietnamese-sentiment"
@@ -66,16 +67,18 @@ class PhoBertSentimentClassifier:
 
         # 1. Làm sạch văn bản bằng text_cleaner ở Tuần 9
         cleaned = clean_text(raw_text)
-        if not cleaned:
+        if not cleaned or is_no_opinion(cleaned):
             return {
                 "sentiment_code": "neutral",
-                "confidence": 0.0,
-                "cleaned_text": "",
+                "confidence": 1.0 if cleaned else 0.0,
+                "cleaned_text": cleaned,
             }
 
-        # 2. Đưa câu đã làm sạch vào mô hình PhoBERT
-        # PhoBERT xử lý tối đa 256 tokens cho câu ngắn để tốc độ nhanh nhất
-        results = self._classifier(cleaned, truncation=True, max_length=256)
+        # 2. Tách từ tiếng Việt (word segmentation) đúng chuẩn đầu vào của PhoBERT (vd: 'dễ_hiểu', 'nhiệt_tình')
+        segmented_text = word_tokenize(cleaned, format="text")
+
+        # 3. Đưa câu đã tách từ vào mô hình PhoBERT (tối đa 256 tokens)
+        results = self._classifier(segmented_text, truncation=True, max_length=256)
         top_result = results[0]
 
         # 3. Chuyển đổi nhãn về chuẩn CSDL

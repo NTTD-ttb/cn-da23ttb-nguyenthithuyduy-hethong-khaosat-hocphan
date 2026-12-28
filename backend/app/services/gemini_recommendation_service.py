@@ -152,9 +152,6 @@ def generate_lecturer_recommendations(
             "mahocphan": mahocphan or "Tất cả học phần phụ trách",
         },
         "tong_quan": {
-            "tong_phieu": overview.tong_phieu,
-            "tong_siso": overview.tong_siso,
-            "tyle_thamgia": f"{overview.tyle_thamgia}%",
             "diem_tb_phan_A_B": overview.diem_tb_chung,
             "tong_nhanxet_vanban": overview.tong_nhanxet_vanban,
             "da_phantich_nlp": overview.da_phantich_nlp,
@@ -189,14 +186,16 @@ def generate_lecturer_recommendations(
         "và chủ đề mDeBERTa-v3, cùng các nhận xét mở câu 4.1 và 4.2 của sinh viên). "
         "Trả về DUY NHẤT một đối tượng JSON hợp lệ bằng tiếng Việt theo đúng cấu trúc:\n"
         "{\n"
-        '  "tomtat": "1 đoạn tóm tắt ngắn gọn tình hình chung (2-3 câu)",\n'
-        '  "diem_manh": ["2-3 điểm mạnh cụ thể"],\n'
-        '  "van_de_can_luu_y": ["1-3 vấn đề cần lưu ý (nếu có)"],\n'
+        '  "tomtat": "",\n'
+        '  "diem_manh": ["2-3 điểm mạnh cụ thể về giảng dạy, nội dung, tài liệu hoặc hỗ trợ sinh viên"],\n'
+        '  "van_de_can_luu_y": ["1-3 vấn đề chuyên môn, học liệu, thời lượng hoặc thực hành cần lưu ý (nếu có)"],\n'
         '  "de_xuat_cai_thien": [\n'
-        '    {"tieude": "Tiêu đề ngắn gọn", "noidung": "Gợi ý hành động cụ thể, khả thi", "mucdo_uutien": "Cao | Trung bình | Thấp"}\n'
+        '    {"tieude": "", "noidung": "Một đề xuất hành động cụ thể, trực tiếp, khả thi (1-2 câu rõ ràng, không cần tiêu đề chung chung)", "mucdo_uutien": "Trung bình"}\n'
         "  ]\n"
         "}\n"
-        "Yêu cầu: đưa ra 3 đến 5 mục đề xuất cải thiện, tuyệt đối khách quan, bám sát dữ liệu cung cấp, không bịa số liệu.\n\n"
+        "Yêu cầu bắt buộc:\n"
+        "- TUYỆT ĐỐI KHÔNG nhận xét hay liệt kê vấn đề về số lượng phiếu ít, sĩ số lớp hoặc tỷ lệ sinh viên tham gia khảo sát (ví dụ: không viết về 'tỷ lệ tham gia còn hạn chế/thấp' hay 'tính đại diện dữ liệu'). Chỉ tập trung vào chất lượng giảng dạy, học liệu, bài tập, thực hành, kiểm tra đánh giá và góp ý của sinh viên.\n"
+        "- Đưa ra 3 đến 5 ý đề xuất cải thiện cụ thể, đi thẳng vào việc cần làm cho môn học, tuyệt đối khách quan, bám sát dữ liệu cung cấp, không bịa số liệu.\n\n"
         f"DỮ LIỆU KHẢO SÁT:\n{json.dumps(summary_payload, ensure_ascii=False)}"
     )
 
@@ -240,22 +239,31 @@ def generate_lecturer_recommendations(
 
             actions: list[AiActionItem] = []
             for item in parsed.get("de_xuat_cai_thien", [])[:5]:
-                if isinstance(item, dict) and item.get("tieude") and item.get("noidung"):
+                if isinstance(item, dict) and (item.get("noidung") or item.get("tieude")):
                     priority = str(item.get("mucdo_uutien", "Trung bình")).strip()
                     if priority not in ("Cao", "Trung bình", "Thấp"):
                         priority = "Trung bình"
                     actions.append(
                         AiActionItem(
-                            tieude=str(item["tieude"]),
-                            noidung=str(item["noidung"]),
+                            tieude=str(item.get("tieude") or ""),
+                            noidung=str(item.get("noidung") or item.get("tieude") or ""),
                             mucdo_uutien=priority,
                         )
                     )
 
+            van_de_filtered = [
+                str(x)
+                for x in parsed.get("van_de_can_luu_y", [])
+                if x
+                and "tỷ lệ" not in str(x).lower()
+                and "tham gia khảo sát" not in str(x).lower()
+                and "tính đại diện" not in str(x).lower()
+            ][:5]
+
             return AiRecommendationResponse(
-                tomtat=str(parsed.get("tomtat") or "Đã hoàn tất phân tích đề xuất cải thiện."),
+                tomtat=str(parsed.get("tomtat") or ""),
                 diem_manh=[str(x) for x in parsed.get("diem_manh", []) if x][:5],
-                van_de_can_luu_y=[str(x) for x in parsed.get("van_de_can_luu_y", []) if x][:5],
+                van_de_can_luu_y=van_de_filtered,
                 de_xuat_cai_thien=actions,
                 nguon="gemini",
                 model_name=model_name,

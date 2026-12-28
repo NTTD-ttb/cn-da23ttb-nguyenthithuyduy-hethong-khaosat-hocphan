@@ -16,16 +16,12 @@ import unicodedata
 TEENCODE_DICT: dict[str, str] = {
     # Danh từ đào tạo
     "gv": "giảng viên",
-    "thầy": "giảng viên",
-    "cô": "giảng viên",
     "sv": "sinh viên",
     "hp": "học phần",
     "mh": "môn học",
     "bt": "bài tập",
     "btl": "bài tập lớn",
     "kt": "kiểm tra",
-    "thi": "kiểm tra",
-    "slide": "tài liệu",
     "doc": "tài liệu",
     "lab": "thực hành",
     "th": "thực hành",
@@ -69,6 +65,37 @@ TEENCODE_DICT: dict[str, str] = {
     "support": "hỗ trợ",
     "tâm huyết": "nhiệt tình",
 }
+
+
+NO_OPINION_PHRASES = {
+    "không",
+    "không có",
+    "không có gì",
+    "không có ý kiến",
+    "không ý kiến",
+    "không có góp ý",
+    "không góp ý",
+    "không có đề xuất",
+    "không đề xuất",
+    "chưa có",
+    "chưa có ý kiến",
+    "chưa có góp ý",
+    "bình thường",
+    "ổn",
+    "tạm ổn",
+    "tất cả đều ổn",
+    "hết",
+    "none",
+    "no",
+    "no comment",
+}
+
+
+def is_no_opinion(cleaned_text: str) -> bool:
+    """Kiểm tra câu nhận xét rỗng nghĩa / không có góp ý (tránh PhoBERT đoán nhầm Tiêu cực)."""
+    normalized = re.sub(r"[.,!?]+", "", (cleaned_text or "").strip().lower())
+    normalized = re.sub(r"\s+", " ", normalized).strip()
+    return normalized in NO_OPINION_PHRASES
 
 
 def normalize_unicode(text: str) -> str:
