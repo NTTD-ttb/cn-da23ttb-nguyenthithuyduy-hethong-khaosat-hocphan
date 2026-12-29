@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FileSpreadsheet,
   Search,
@@ -13,6 +15,8 @@ import {
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
+const PAGE_SIZE = 10;
+
 export default function EnrollmentImportPage() {
   const fileInputRef = useRef(null);
 
@@ -20,6 +24,7 @@ export default function EnrollmentImportPage() {
   const [enrollments, setEnrollments] = useState([]);
   const [filterTerm, setFilterTerm] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [loadingList, setLoadingList] = useState(true);
 
   const [selectedFile, setSelectedFile] = useState(null);
@@ -67,6 +72,7 @@ export default function EnrollmentImportPage() {
   }, []);
 
   useEffect(() => {
+    setPage(1);
     const t = setTimeout(loadEnrollments, search.trim() ? 250 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,8 +124,11 @@ export default function EnrollmentImportPage() {
       const res = await axiosClient.post('/admin/enrollments/import', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setImportReport(res);
-      showToast(`Đã nhập ${res.imported_count} lượt đăng ký hợp lệ.`);
+      showToast(
+        `Đã nhập thành công ${res.imported_count} lượt đăng ký (bỏ qua ${res.skipped_count} trùng, ${res.errors?.length || 0} lỗi).`
+      );
+      setPage(1);
+      handleResetUpload();
       await loadEnrollments();
     } catch (err) {
       showToast(err.response?.data?.detail || 'Lỗi xác nhận import.', true);
@@ -164,6 +173,12 @@ export default function EnrollmentImportPage() {
   }, [preview, previewFilter, previewSearch]);
 
   const currentStep = importReport ? 3 : preview ? 2 : 1;
+  const totalPages = Math.max(1, Math.ceil(enrollments.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedEnrollments = useMemo(
+    () => enrollments.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [enrollments, safePage]
+  );
 
   return (
     <div className="space-y-5 pb-10">
@@ -185,9 +200,7 @@ export default function EnrollmentImportPage() {
             <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
               Nhập dữ liệu đăng ký học phần
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              File Excel/CSV chỉ cần 2 cột <code>mahocphan</code> và <code>masv</code> — hệ thống tự động đối soát tên sinh viên, học phần, học kỳ và giảng viên phụ trách.
-            </p>
+
           </div>
           <button
             type="button"
@@ -200,9 +213,9 @@ export default function EnrollmentImportPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
-            { num: 1, title: 'Tải lên tệp dữ liệu', desc: 'Excel (.xlsx) hoặc CSV' },
-            { num: 2, title: 'Xem trước & Kiểm tra hợp lệ', desc: 'Đối soát MSSV & Mã học phần' },
-            { num: 3, title: 'Xác nhận & Kết quả', desc: 'Lưu các bản ghi hợp lệ' },
+            { num: 1, title: 'Tải lên tệp dữ liệu' },
+            { num: 2, title: 'Xem trước và Kiểm tra hợp lệ' },
+            { num: 3, title: 'Xác nhận và Kết quả'  },
           ].map((s) => {
             const done = currentStep > s.num;
             const active = currentStep === s.num;
@@ -274,7 +287,7 @@ export default function EnrollmentImportPage() {
               Kéo thả tệp Excel/CSV vào đây hoặc nhấn để chọn tệp
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Cấu trúc chuẩn gồm 2 cột: <code>mahocphan</code>, <code>masv</code>
+              Cấu trúc chuẩn gồm 2 cột: <strong>Mã học phần</strong>, <strong>Mã số sinh viên</strong>
             </p>
           </div>
         ) : (
@@ -474,11 +487,9 @@ export default function EnrollmentImportPage() {
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-sm font-bold text-[#0B3B2C]">
-              Danh sách sinh viên đã đăng ký học phần ({enrollments.length})
+              Danh sách sinh viên đã đăng ký học phần 
             </h2>
-            <p className="text-[11px] text-slate-500">
-              Tra cứu quan hệ sinh viên – học phần – giảng viên hiện có trong CSDL.
-            </p>
+            
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <select
@@ -507,7 +518,7 @@ export default function EnrollmentImportPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+            <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
               <tr>
                 <th className="px-5 py-3.5">MSSV</th>
                 <th className="px-5 py-3.5">Họ tên sinh viên</th>
@@ -533,7 +544,7 @@ export default function EnrollmentImportPage() {
                   </td>
                 </tr>
               ) : (
-                enrollments.map((row) => (
+                paginatedEnrollments.map((row) => (
                   <tr key={`${row.masv}-${row.mahocphan}`} className="hover:bg-[#F4FAF6]">
                     <td className="px-5 py-3 font-mono font-bold text-[#0B3B2C]">{row.masv}</td>
                     <td className="px-5 py-3 font-semibold text-[#0B3B2C]">{row.tensv}</td>
@@ -549,7 +560,7 @@ export default function EnrollmentImportPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteEnrollment(row.masv, row.mahocphan)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         title="Xóa đăng ký"
                       >
                         <Trash2 size={14} />
@@ -560,6 +571,39 @@ export default function EnrollmentImportPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+          <span>
+            {enrollments.length > 0
+              ? `Hiển thị ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(
+                  safePage * PAGE_SIZE,
+                  enrollments.length
+                )} / ${enrollments.length} lượt đăng ký`
+              : '0 lượt đăng ký'}
+            {' · '}
+            Trang <strong className="text-[#0B3B2C]">{safePage}</strong> / {totalPages}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Trang trước"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Trang tiếp theo"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#CBE9D9] bg-white text-[#167A59] transition hover:bg-[#E5F4EC] disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white cursor-pointer"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

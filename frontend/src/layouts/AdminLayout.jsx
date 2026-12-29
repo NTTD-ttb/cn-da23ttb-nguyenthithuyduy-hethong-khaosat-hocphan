@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  BookOpen,
   BrainCircuit,
   Building2,
   CalendarRange,
@@ -13,7 +12,6 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
-  ShieldCheck,
   UploadCloud,
   Users,
   X,
@@ -262,17 +260,7 @@ export default function AdminLayout() {
         <span className="font-medium text-[#167A59]">
           © Hệ thống khảo sát học phần | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
         </span>
-        <div className="hidden items-center gap-3 sm:flex">
-          <span className="inline-flex items-center gap-1">
-            <BookOpen size={12} />
-            Phân hệ Quản trị v2.0
-          </span>
-          <span>•</span>
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck size={12} />
-            db_khaosathocphan
-          </span>
-        </div>
+        <span className="hidden text-slate-500 sm:inline">Phiên bản 2.0</span>
       </footer>
     </div>
   );

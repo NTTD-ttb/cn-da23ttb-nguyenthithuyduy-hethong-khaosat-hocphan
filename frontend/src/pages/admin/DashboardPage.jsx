@@ -247,7 +247,7 @@ export default function DashboardPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-[#0B3B2C]">Phân bố cảm xúc toàn hệ thống</h2>
-              <p className="mt-0.5 text-xs text-slate-500">Tổng hợp phân tích PhoBERT.</p>
+            
             </div>
             <button
               type="button"
@@ -300,7 +300,7 @@ export default function DashboardPage() {
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-[#0B3B2C]">Đợt khảo sát gần đây</h2>
-              <p className="mt-0.5 text-xs text-slate-500">Theo dõi trạng thái và số phiếu đã nộp.</p>
+              
             </div>
             <button
               type="button"
@@ -334,7 +334,7 @@ export default function DashboardPage() {
                         {d.sohocphan_apdung} / <strong>{d.sophieu_danop}</strong>
                       </td>
                       <td className={`py-3 pl-3 text-right font-semibold whitespace-nowrap ${st.cls}`}>
-                        ● {st.label}
+                      {st.label}
                       </td>
                     </tr>
                   );

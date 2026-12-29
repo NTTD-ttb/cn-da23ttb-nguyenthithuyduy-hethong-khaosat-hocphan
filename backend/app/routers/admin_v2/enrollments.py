@@ -16,24 +16,26 @@ from app.schemas.admin_v2 import (
     ImportReportOut,
 )
 from app.services.lecturer_service import extract_class_code
-from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet
+from app.utils.excel_v2 import build_xlsx_template, parse_spreadsheet, pick_col
 
 router = APIRouter(prefix="/admin/enrollments", tags=["Admin - Đăng ký học phần"])
 
 
 def _extract_enrollment_pair(row: dict[str, str]) -> tuple[str, str]:
-    mahp = (
-        row.get("mahocphan")
-        or row.get("ma_hoc_phan")
-        or row.get("ma hoc phan")
-        or ""
-    ).strip()
-    masv = (
-        row.get("masv")
-        or row.get("ma_sv")
-        or row.get("mssv")
-        or row.get("manguoidung")
-        or ""
+    mahp = pick_col(row, ["mã học phần", "ma hoc phan", "ma_hoc_phan", "mahocphan"]).strip()
+    masv = pick_col(
+        row,
+        [
+            "mã số sinh viên",
+            "ma so sinh vien",
+            "mã sinh viên",
+            "ma sinh vien",
+            "mssv",
+            "masv",
+            "ma_sv",
+            "mã người dùng",
+            "manguoidung",
+        ],
     ).strip()
     return mahp, masv
 
@@ -103,7 +105,7 @@ def list_enrollments(
 
 @router.get("/import-template")
 def download_enrollment_template(_: NguoiDung = Depends(require_quantrivien)):
-    headers = ["mahocphan", "masv"]
+    headers = ["Mã học phần", "Mã số sinh viên"]
     samples = [
         ["XLA_DA23TTD", "110123081"],
         ["LTW_DA23TTB", "110123082"],

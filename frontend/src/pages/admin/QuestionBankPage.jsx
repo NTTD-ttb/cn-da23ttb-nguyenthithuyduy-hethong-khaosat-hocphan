@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  ClipboardList,
   Edit2,
   Plus,
   Trash2,
@@ -37,6 +36,7 @@ export default function QuestionBankPage() {
 
   const [bankModal, setBankModal] = useState(null);
   const [qModal, setQModal] = useState(null);
+  const [activePart, setActivePart] = useState('all');
 
   const showToast = (message, isError = false) => {
     setToast({ message, isError });
@@ -84,6 +84,7 @@ export default function QuestionBankPage() {
   }, []);
 
   useEffect(() => {
+    setActivePart('all');
     loadQuestions(selectedBankId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedBankId]);
@@ -94,14 +95,33 @@ export default function QuestionBankPage() {
   );
 
   const groupedQuestions = useMemo(() => {
-    const map = new Map();
+    const partMap = new Map();
     for (const q of questions) {
-      const key = q.phan || 'Khác';
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(q);
+      const partKey = q.phan || 'Khác';
+      if (!partMap.has(partKey)) {
+        partMap.set(partKey, { total: 0, groupMap: new Map() });
+      }
+      const partEntry = partMap.get(partKey);
+      partEntry.total += 1;
+      const groupKey = q.nhomch || '';
+      if (!partEntry.groupMap.has(groupKey)) {
+        partEntry.groupMap.set(groupKey, []);
+      }
+      partEntry.groupMap.get(groupKey).push(q);
     }
-    return Array.from(map.entries());
+    return Array.from(partMap.entries()).map(([phan, entry]) => [
+      phan,
+      {
+        total: entry.total,
+        groups: Array.from(entry.groupMap.entries()),
+      },
+    ]);
   }, [questions]);
+
+  const visibleGroups = useMemo(() => {
+    if (activePart === 'all') return groupedQuestions;
+    return groupedQuestions.filter(([phan]) => phan === activePart);
+  }, [groupedQuestions, activePart]);
 
   // --- BỘ CÂU HỎI CRUD ---
   const handleSaveBank = async (e) => {
@@ -194,35 +214,28 @@ export default function QuestionBankPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Bộ câu hỏi khảo sát</h1>
-          <p className="text-xs text-slate-500">
-            Chọn một bộ câu hỏi ở cột trái để thêm, sửa, xóa và sắp xếp các câu hỏi bên phải.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setBankModal({ mode: 'add', data: { ...EMPTY_BANK } })}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146]"
-        >
-          <Plus size={15} /> Thêm bộ câu hỏi
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         {/* CỘT TRÁI: DANH SÁCH BỘ CÂU HỎI */}
-        <div className="space-y-3 lg:col-span-4">
+        <div className="lg:col-span-4 lg:sticky lg:top-20 lg:self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-              <ClipboardList size={15} className="text-[#167A59]" /> Bộ câu hỏi ({banks.length})
-            </h2>
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-[#0B3B2C]">
+                Bộ câu hỏi ({banks.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setBankModal({ mode: 'add', data: { ...EMPTY_BANK } })}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#167A59] px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#116146]"
+              >
+                <Plus size={13} /> Thêm bộ
+              </button>
+            </div>
 
             {loadingBanks ? (
               <div className="py-8 text-center text-xs text-slate-400">Đang tải...</div>
             ) : banks.length === 0 ? (
               <div className="rounded-xl bg-[#F4FAF6] p-6 text-center text-xs text-slate-500">
-                Chưa có bộ câu hỏi nào. Nhấn &ldquo;Thêm bộ câu hỏi&rdquo; để bắt đầu.
+                Chưa có bộ câu hỏi nào. Nhấn &ldquo;Thêm bộ&rdquo; để bắt đầu.
               </div>
             ) : (
               <div className="space-y-2">
@@ -240,17 +253,17 @@ export default function QuestionBankPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className={`text-xs font-bold ${active ? 'text-[#167A59]' : 'text-[#0B3B2C]'}`}>
+                          <p className={`text-xs font-bold leading-5 ${active ? 'text-[#167A59]' : 'text-[#0B3B2C]'}`}>
                             {b.tenboch}
                           </p>
                           {b.mota && (
-                            <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">{b.mota}</p>
+                            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{b.mota}</p>
                           )}
                           <p className="mt-2 text-[11px] font-semibold text-slate-600">
-                            Mã #{b.maboch} • {b.socauhoi} câu hỏi
+                            Mã #{b.maboch} · {b.socauhoi} câu hỏi
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-0.5">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -286,16 +299,11 @@ export default function QuestionBankPage() {
         {/* CỘT PHẢI: DANH SÁCH CÂU HỎI */}
         <div className="lg:col-span-8">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-sm font-bold text-[#0B3B2C]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold text-[#0B3B2C]">
                   {selectedBank ? selectedBank.tenboch : 'Chưa chọn bộ câu hỏi'}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {selectedBank
-                    ? `${questions.length} câu hỏi • ${selectedBank.mota || 'Không có mô tả'}`
-                    : 'Chọn một bộ câu hỏi bên trái để xem chi tiết.'}
-                </p>
               </div>
               {selectedBank && (
                 <button
@@ -306,12 +314,46 @@ export default function QuestionBankPage() {
                       data: { ...EMPTY_QUESTION, thutuch: questions.length + 1 },
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116146]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#116146]"
                 >
                   <Plus size={14} /> Thêm câu hỏi
                 </button>
               )}
             </div>
+
+            {selectedBank && groupedQuestions.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActivePart('all')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    activePart === 'all'
+                      ? 'bg-[#167A59] text-white'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F4FAF6]'
+                  }`}
+                >
+                  Tất cả 
+                </button>
+                {groupedQuestions.map(([phan, entry]) => {
+                  const shortLabel = phan.split('.')[0] || phan;
+                  const isActive = activePart === phan;
+                  return (
+                    <button
+                      key={phan}
+                      type="button"
+                      onClick={() => setActivePart(phan)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        isActive
+                          ? 'bg-[#167A59] text-white'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F4FAF6]'
+                      }`}
+                    >
+                      {shortLabel} 
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {!selectedBank ? (
               <div className="py-12 text-center text-xs text-slate-400">
@@ -324,46 +366,68 @@ export default function QuestionBankPage() {
                 Bộ câu hỏi này chưa có câu hỏi nào.
               </div>
             ) : (
-              <div className="space-y-5">
-                {groupedQuestions.map(([phan, items]) => (
-                  <div key={phan} className="space-y-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-[#167A59]">
-                      {phan} ({items.length})
-                    </h3>
-                    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                      {items.map((q) => (
-                        <div key={q.macauhoi} className="flex flex-col gap-2 p-3.5 hover:bg-[#F4FAF6] sm:flex-row sm:items-start sm:justify-between">
-                          <div className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                              <span className="font-mono font-bold text-[#167A59]">#{q.thutuch} · {q.kyhieuch}</span>
-                              <span className="text-slate-300">•</span>
-                              <span className="font-semibold text-slate-600">{LOAI_CH_LABELS[q.loaich] || q.loaich}</span>
-                              {q.batbuoc && (
-                                <span className="font-semibold text-rose-600">• Bắt buộc</span>
-                              )}
+              <div className="space-y-4">
+                {visibleGroups.map(([phan, entry]) => (
+                  <div key={phan} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <div className="flex items-center justify-between gap-2 bg-[#167A59] px-4 py-2.5 text-white">
+                      <h3 className="text-xs font-bold uppercase tracking-wide">{phan}</h3>
+                      <span className="shrink-0 text-[11px] font-semibold text-white/90">
+                        {entry.total} câu
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-slate-100">
+                      {entry.groups.map(([nhomch, items]) => (
+                        <div key={nhomch || '_default'}>
+                          {nhomch && (
+                            <div className="border-b border-slate-100 bg-[#E5F4EC]/70 px-4 py-2 text-xs font-bold text-[#0B3B2C]">
+                              {nhomch}
                             </div>
-                            {q.nhomch && (
-                              <p className="text-[11px] font-medium text-slate-500">{q.nhomch}</p>
-                            )}
-                            <p className="text-xs leading-5 text-[#0B3B2C]">{q.noidungch}</p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
-                            <button
-                              type="button"
-                              onClick={() => setQModal({ mode: 'edit', data: { ...q, nhomch: q.nhomch || '' } })}
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-[#E5F4EC] hover:text-[#167A59]"
-                              title="Sửa câu hỏi"
-                            >
-                              <Edit2 size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteQuestion(q.macauhoi)}
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                              title="Xóa câu hỏi"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                          )}
+                          <div className="divide-y divide-slate-100">
+                            {items.map((q) => (
+                              <div
+                                key={q.macauhoi}
+                                className="flex items-start justify-between gap-3 px-4 py-3 transition hover:bg-[#F4FAF6]"
+                              >
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+                                    <span className="font-mono font-bold text-[#167A59]">
+                                      #{q.thutuch} · {q.kyhieuch}
+                                    </span>
+                                    <span className="text-slate-300">•</span>
+                                    <span className="font-medium text-slate-500">
+                                      {LOAI_CH_LABELS[q.loaich] || q.loaich}
+                                    </span>
+                                    {q.batbuoc && (
+                                      <>
+                                        <span className="text-slate-300">•</span>
+                                        <span className="font-semibold text-rose-600">Bắt buộc</span>
+                                      </>
+                                    )}
+                                  </div>
+                                  <p className="text-xs leading-5 text-[#0B3B2C]">{q.noidungch}</p>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setQModal({ mode: 'edit', data: { ...q, nhomch: q.nhomch || '' } })}
+                                    className="rounded-lg p-1.5 text-slate-500 hover:bg-[#E5F4EC] hover:text-[#167A59]"
+                                    title="Sửa câu hỏi"
+                                  >
+                                    <Edit2 size={14} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteQuestion(q.macauhoi)}
+                                    className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                                    title="Xóa câu hỏi"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       ))}

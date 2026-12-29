@@ -10,13 +10,13 @@ Nguyên tắc:
 import json
 import re
 import requests
+from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.schemas.lecturer import (
     AiActionItem,
     AiRecommendationResponse,
-    LecturerResultsOverviewResponse,
 )
 from app.services import lecturer_service
 
@@ -41,7 +41,7 @@ def _extract_json_block(raw_text: str) -> dict | None:
 
 
 def _build_rule_based_fallback(
-    overview: LecturerResultsOverviewResponse,
+    overview: Any,
     reason_note: str | None = None,
 ) -> AiRecommendationResponse:
     diem_manh: list[str] = []
@@ -55,10 +55,10 @@ def _build_rule_based_fallback(
             van_de.append(f"{grp.nhomch} có điểm trung bình còn thấp ({grp.diem_tb:.2f}/5).")
             de_xuat.append(
                 AiActionItem(
-                    tieude=f"Cải thiện nhóm {grp.nhomch}",
+                    tieude="",
                     noidung=(
                         f"Rà soát nội dung và cách triển khai liên quan đến {grp.nhomch} "
-                        "dựa trên các phản hồi ẩn danh của sinh viên để nâng điểm hài lòng."
+                        "dựa trên các phản hồi ẩn danh của sinh viên để nâng mức độ hài lòng."
                     ),
                     mucdo_uutien="Cao" if grp.diem_tb < 3.0 else "Trung bình",
                 )
@@ -71,9 +71,9 @@ def _build_rule_based_fallback(
             )
             de_xuat.append(
                 AiActionItem(
-                    tieude=f"Tập trung xử lý chủ đề {topic.tenchude}",
+                    tieude="",
                     noidung=(
-                        f"Đọc kỹ các nhận xét ẩn danh gắn chủ đề {topic.tenchude} "
+                        f"Tập trung rà soát các phản hồi ẩn danh thuộc chủ đề {topic.tenchude} "
                         "và điều chỉnh kế hoạch giảng dạy, học liệu hoặc hỗ trợ sinh viên phù hợp."
                     ),
                     mucdo_uutien="Cao",
@@ -83,7 +83,7 @@ def _build_rule_based_fallback(
     if not de_xuat:
         de_xuat.append(
             AiActionItem(
-                tieude="Duy trì chất lượng hiện tại",
+                tieude="",
                 noidung=(
                     "Tiếp tục phát huy các điểm mạnh đang được sinh viên đánh giá cao "
                     "và thường xuyên cập nhật tài liệu, ví dụ thực tế."
@@ -102,43 +102,27 @@ def _build_rule_based_fallback(
     return AiRecommendationResponse(
         tomtat=tomtat,
         diem_manh=diem_manh or ["Chưa đủ dữ liệu nổi bật về điểm mạnh."],
-        van_de_can_luu_y=van_de or ["Chưa phát hiện vấn đề nghiêm trọng."],
+        van_de_can_luu_y=van_de,
         de_xuat_cai_thien=de_xuat[:5],
         nguon="rule_based",
         model_name=None,
     )
 
 
-def generate_lecturer_recommendations(
-    db: Session,
-    magiangvien: str,
-    mahocky: str | None = None,
-    mahocphan: str | None = None,
+def generate_recommendations_from_data(
+    overview: Any,
+    feedback_items: list[Any],
+    pham_vi: dict[str, Any],
 ) -> AiRecommendationResponse:
-    overview = lecturer_service.get_lecturer_results_overview(
-        db=db,
-        magiangvien=magiangvien,
-        mahocky=mahocky,
-        mahocphan=mahocphan,
-    )
-
     if overview.tong_phieu == 0:
         return AiRecommendationResponse(
-            tomtat="Chưa có phiếu khảo sát nào được sinh viên nộp trong phạm vi đã chọn.",
+            tomtat="",
             diem_manh=[],
             van_de_can_luu_y=[],
             de_xuat_cai_thien=[],
             nguon="rule_based",
             model_name=None,
         )
-
-    feedback_res = lecturer_service.get_lecturer_anonymous_feedbacks(
-        db=db,
-        magiangvien=magiangvien,
-        mahocky=mahocky,
-        mahocphan=mahocphan,
-        limit=25,
-    )
 
     api_key = (settings.GEMINI_API_KEY or "").strip()
     if not api_key:
@@ -147,10 +131,7 @@ def generate_lecturer_recommendations(
         )
 
     summary_payload = {
-        "pham_vi": {
-            "mahocky": mahocky or "Tất cả học kỳ",
-            "mahocphan": mahocphan or "Tất cả học phần phụ trách",
-        },
+        "pham_vi": pham_vi,
         "tong_quan": {
             "diem_tb_phan_A_B": overview.diem_tb_chung,
             "tong_nhanxet_vanban": overview.tong_nhanxet_vanban,
@@ -175,7 +156,7 @@ def generate_lecturer_recommendations(
                 "chu_de": [c.tenchude for c in fb.chudes],
                 "noi_dung": fb.noidungvanban,
             }
-            for fb in feedback_res.items
+            for fb in feedback_items
         ],
     }
 
@@ -195,7 +176,7 @@ def generate_lecturer_recommendations(
         "}\n"
         "Yêu cầu bắt buộc:\n"
         "- TUYỆT ĐỐI KHÔNG nhận xét hay liệt kê vấn đề về số lượng phiếu ít, sĩ số lớp hoặc tỷ lệ sinh viên tham gia khảo sát (ví dụ: không viết về 'tỷ lệ tham gia còn hạn chế/thấp' hay 'tính đại diện dữ liệu'). Chỉ tập trung vào chất lượng giảng dạy, học liệu, bài tập, thực hành, kiểm tra đánh giá và góp ý của sinh viên.\n"
-        "- Đưa ra 3 đến 5 ý đề xuất cải thiện cụ thể, đi thẳng vào việc cần làm cho môn học, tuyệt đối khách quan, bám sát dữ liệu cung cấp, không bịa số liệu.\n\n"
+        "- Đưa ra 3 đến 5 ý đề xuất cải thiện cụ thể, đi thẳng vào việc cần làm, tuyệt đối khách quan, bám sát dữ liệu cung cấp, không bịa số liệu.\n\n"
         f"DỮ LIỆU KHẢO SÁT:\n{json.dumps(summary_payload, ensure_ascii=False)}"
     )
 
@@ -273,4 +254,44 @@ def generate_lecturer_recommendations(
 
     return _build_rule_based_fallback(
         overview, f"Tạm chuyển sang Rule-based do Gemini API lỗi: {last_error}"
+    )
+
+
+def generate_lecturer_recommendations(
+    db: Session,
+    magiangvien: str,
+    mahocky: str | None = None,
+    mahocphan: str | None = None,
+) -> AiRecommendationResponse:
+    overview = lecturer_service.get_lecturer_results_overview(
+        db=db,
+        magiangvien=magiangvien,
+        mahocky=mahocky,
+        mahocphan=mahocphan,
+    )
+    if overview.tong_phieu == 0:
+        return AiRecommendationResponse(
+            tomtat="",
+            diem_manh=[],
+            van_de_can_luu_y=[],
+            de_xuat_cai_thien=[],
+            nguon="rule_based",
+            model_name=None,
+        )
+
+    feedback_res = lecturer_service.get_lecturer_anonymous_feedbacks(
+        db=db,
+        magiangvien=magiangvien,
+        mahocky=mahocky,
+        mahocphan=mahocphan,
+        limit=25,
+    )
+
+    return generate_recommendations_from_data(
+        overview=overview,
+        feedback_items=feedback_res.items,
+        pham_vi={
+            "mahocky": mahocky or "Tất cả học kỳ",
+            "mahocphan": mahocphan or "Tất cả học phần phụ trách",
+        },
     )

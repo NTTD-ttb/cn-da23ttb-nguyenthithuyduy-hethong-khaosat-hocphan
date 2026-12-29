@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  ShieldCheck,
   User,
   X,
 } from 'lucide-react';
@@ -391,16 +390,7 @@ export default function LecturerLayout() {
         <span className="font-medium text-[#167A59]">
           © Hệ thống khảo sát học phần | Trường Kỹ thuật và Công nghệ - Đại học Trà Vinh
         </span>
-        <div className="hidden items-center gap-3 sm:flex">
-          <span>Hỗ trợ kỹ thuật: ktcn@tvu.edu.vn</span>
-          <span aria-hidden="true">•</span>
-          <span>(0299) 9999 248</span>
-          <span aria-hidden="true">•</span>
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck size={12} />
-            Dữ liệu ẩn danh
-          </span>
-        </div>
+        <span className="hidden text-slate-500 sm:inline">Phiên bản 2.0</span>
       </footer>
     </div>
   );

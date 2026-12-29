@@ -1,13 +1,9 @@
 """Service tổng hợp Kết quả khảo sát, NLP & Gemini AI cho Quản trị viên v2."""
 
 from collections import defaultdict
-import json
-import re
-import requests
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.models.v2 import (
     CauHoi,
     CauTraLoi,
@@ -31,7 +27,6 @@ from app.schemas.admin_v2 import (
     LecturerSummaryRow,
 )
 from app.schemas.lecturer import (
-    AiActionItem,
     AiRecommendationResponse,
     AnonymousFeedbackItem,
     AnonymousFeedbackListResponse,
@@ -42,6 +37,7 @@ from app.schemas.lecturer import (
     WorkloadLevelItem,
     WorkloadQuestionStat,
 )
+from app.services import gemini_recommendation_service
 from app.services.lecturer_service import SENTIMENT_ORDER, WORKLOAD_LABELS, extract_class_code
 
 
@@ -589,25 +585,6 @@ def get_admin_anonymous_feedbacks(
     return AnonymousFeedbackListResponse(total=total, items=items)
 
 
-def _extract_json(raw_text: str) -> dict | None:
-    cleaned = raw_text.strip()
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
-        cleaned = re.sub(r"\s*```$", "", cleaned)
-    try:
-        d = json.loads(cleaned)
-        return d if isinstance(d, dict) else None
-    except json.JSONDecodeError:
-        m = re.search(r"\{.*\}", cleaned, re.DOTALL)
-        if not m:
-            return None
-        try:
-            d = json.loads(m.group(0))
-            return d if isinstance(d, dict) else None
-        except json.JSONDecodeError:
-            return None
-
-
 def generate_admin_ai_recommendations(
     db: Session,
     makhoa: str | None = None,
@@ -617,111 +594,17 @@ def generate_admin_ai_recommendations(
     madotks: int | None = None,
 ) -> AiRecommendationResponse:
     overview = get_admin_results_overview(db, makhoa, mahocky, magiangvien, mahocphan, madotks)
-    if overview.tong_phieu == 0:
-        return AiRecommendationResponse(
-            tomtat="Chưa có phiếu khảo sát nào trong phạm vi đã chọn.",
-            diem_manh=[],
-            van_de_can_luu_y=[],
-            de_xuat_cai_thien=[],
-            nguon="rule_based",
-            model_name=None,
-        )
-
     fb_res = get_admin_anonymous_feedbacks(
         db, makhoa, mahocky, magiangvien, mahocphan, limit=30, madotks=madotks
     )
-    api_key = (settings.GEMINI_API_KEY or "").strip()
-
-    if api_key:
-        summary_payload = {
-            "pham_vi": {
-                "madotks": madotks or "Tất cả đợt",
-                "makhoa": makhoa or "Tất cả khoa",
-                "mahocky": mahocky or "Tất cả học kỳ",
-                "magiangvien": magiangvien or "Tất cả giảng viên",
-                "mahocphan": mahocphan or "Tất cả học phần",
-            },
-            "tong_quan": {
-                "tong_phieu": overview.tong_phieu,
-                "tong_siso": overview.tong_siso,
-                "tyle_thamgia": f"{overview.tyle_thamgia}%",
-                "diem_tb_phan_A_B": overview.diem_tb_chung,
-            },
-            "diem_tb_nhom_A_B": [g.model_dump() for g in overview.nhom_tieuchi],
-            "phan_C_thang_3_la_phu_hop": [
-                {"muc": w.noidungch, "phanbo": [p.model_dump() for p in w.phanbo]}
-                for w in overview.khoiluong_hoctap
-            ],
-            "cam_xuc_phobert": [s.model_dump() for s in overview.phanbo_camxuc],
-            "chu_de_mdeberta": [t.model_dump() for t in overview.chude_camxuc if t.tong_luot > 0],
-            "nhan_xet_an_danh": [
-                {
-                    "cau_hoi": f.kyhieuch,
-                    "cam_xuc": f.tencamxuc,
-                    "chu_de": [c.tenchude for c in f.chudes],
-                    "noi_dung": f.noidungvanban,
-                }
-                for f in fb_res.items
-            ],
-        }
-        prompt = (
-            "Bạn là chuyên gia đảm bảo chất lượng đào tạo đại học hỗ trợ Ban Quản trị. "
-            "Phân tích dữ liệu khảo sát ẩn danh dưới đây và trả về DUY NHẤT JSON hợp lệ bằng tiếng Việt:\n"
-            '{"tomtat": "...", "diem_manh": ["..."], "van_de_can_luu_y": ["..."], '
-            '"de_xuat_cai_thien": [{"tieude": "...", "noidung": "...", "mucdo_uutien": "Cao | Trung bình | Thấp"}]}\n'
-            "Yêu cầu 3-5 đề xuất hành động cụ thể, khách quan, bám sát số liệu.\n\n"
-            f"DỮ LIỆU:\n{json.dumps(summary_payload, ensure_ascii=False)}"
-        )
-        for model_name in [settings.GEMINI_MODEL or "gemini-3.1-flash-lite", "gemini-3-flash-preview"]:
-            try:
-                resp = requests.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}",
-                    json={
-                        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                        "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"},
-                    },
-                    timeout=25,
-                )
-                if resp.status_code != 200:
-                    continue
-                text_out = (
-                    resp.json().get("candidates", [{}])[0]
-                    .get("content", {}).get("parts", [{}])[0].get("text", "")
-                )
-                parsed = _extract_json(text_out)
-                if not parsed:
-                    continue
-                actions = []
-                for item in parsed.get("de_xuat_cai_thien", [])[:5]:
-                    if isinstance(item, dict) and item.get("tieude") and item.get("noidung"):
-                        pr = str(item.get("mucdo_uutien", "Trung bình")).strip()
-                        if pr not in ("Cao", "Trung bình", "Thấp"):
-                            pr = "Trung bình"
-                        actions.append(AiActionItem(tieude=str(item["tieude"]), noidung=str(item["noidung"]), mucdo_uutien=pr))
-                return AiRecommendationResponse(
-                    tomtat=str(parsed.get("tomtat") or "Hoàn tất phân tích."),
-                    diem_manh=[str(x) for x in parsed.get("diem_manh", []) if x][:5],
-                    van_de_can_luu_y=[str(x) for x in parsed.get("van_de_can_luu_y", []) if x][:5],
-                    de_xuat_cai_thien=actions,
-                    nguon="gemini",
-                    model_name=model_name,
-                )
-            except Exception:
-                continue
-
-    return AiRecommendationResponse(
-        tomtat=f"Tổng hợp từ {overview.tong_phieu} phiếu khảo sát (điểm TB: {overview.diem_tb_chung or 'chưa có'}/5).",
-        diem_manh=[f"{g.nhomch}: {g.diem_tb}/5" for g in overview.nhom_tieuchi if g.diem_tb >= 4.2]
-        or ["Chưa đủ dữ liệu điểm mạnh nổi bật."],
-        van_de_can_luu_y=[f"Chủ đề '{t.tenchude}' có {t.tyle_tieucuc}% phản hồi tiêu cực." for t in overview.chude_camxuc if t.tong_luot > 0 and t.tyle_tieucuc >= 30]
-        or ["Chưa phát hiện vấn đề nghiêm trọng."],
-        de_xuat_cai_thien=[
-            AiActionItem(
-                tieude="Rà soát phản hồi ẩn danh tiêu cực",
-                noidung="Tập trung đọc các nhận xét có nhãn Tiêu cực để xác định nguyên nhân và phối hợp với giảng viên cải thiện.",
-                mucdo_uutien="Trung bình",
-            )
-        ],
-        nguon="rule_based",
-        model_name=None,
+    return gemini_recommendation_service.generate_recommendations_from_data(
+        overview=overview,
+        feedback_items=fb_res.items,
+        pham_vi={
+            "madotks": madotks or "Tất cả đợt",
+            "makhoa": makhoa or "Tất cả khoa",
+            "mahocky": mahocky or "Tất cả học kỳ",
+            "magiangvien": magiangvien or "Tất cả giảng viên",
+            "mahocphan": mahocphan or "Tất cả học phần",
+        },
     )

@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
   CalendarClock,
   CheckCircle2,
-  ClipboardCheck,
-  Clock,
   Edit2,
   Eye,
-  FileText,
   Lock,
   Play,
   Plus,
@@ -20,10 +16,10 @@ import {
 import axiosClient from '../../api/axiosClient';
 
 const STATUS_META = {
-  nhap: { label: 'Bản nháp', color: 'text-slate-600', badge: 'bg-slate-100 text-slate-600 border-slate-200' },
-  lenlich: { label: 'Lên lịch', color: 'text-sky-700', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
-  dangmo: { label: 'Đang mở', color: 'text-emerald-700', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  dadong: { label: 'Đã đóng', color: 'text-rose-700', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+  nhap: { label: 'Bản nháp', color: 'text-slate-600' },
+  lenlich: { label: 'Lên lịch', color: 'text-sky-700' },
+  dangmo: { label: 'Đang mở', color: 'text-emerald-700' },
+  dadong: { label: 'Đã đóng', color: 'text-rose-700' },
 };
 
 const EMPTY_CAMPAIGN = {
@@ -83,7 +79,6 @@ function getTimeHint(startStr, endStr, status) {
 }
 
 export default function SurveyCampaignPage() {
-  const [allCampaigns, setAllCampaigns] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
   const [terms, setTerms] = useState([]);
   const [banks, setBanks] = useState([]);
@@ -107,14 +102,12 @@ export default function SurveyCampaignPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const loadLookupsAndAll = async () => {
+  const loadLookups = async () => {
     try {
-      const [cAll, tRes, bRes] = await Promise.all([
-        axiosClient.get('/admin/dotkhaosat'),
+      const [tRes, bRes] = await Promise.all([
         axiosClient.get('/admin/hocky'),
         axiosClient.get('/admin/bocauhoi'),
       ]);
-      setAllCampaigns(Array.isArray(cAll) ? cAll : []);
       setTerms(Array.isArray(tRes) ? tRes : []);
       setBanks(Array.isArray(bRes) ? bRes : []);
     } catch (err) {
@@ -139,7 +132,7 @@ export default function SurveyCampaignPage() {
   };
 
   useEffect(() => {
-    loadLookupsAndAll();
+    loadLookups();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -150,7 +143,7 @@ export default function SurveyCampaignPage() {
   }, [filterTerm, filterStatus, search]);
 
   const refreshAll = async () => {
-    await Promise.all([loadLookupsAndAll(), loadCampaigns()]);
+    await loadCampaigns();
   };
 
   const loadCoursesByTerm = async (mahocky) => {
@@ -272,14 +265,6 @@ export default function SurveyCampaignPage() {
     }
   };
 
-  const kpi = useMemo(() => {
-    const dangmo = allCampaigns.filter((c) => c.trangthai === 'dangmo').length;
-    const lenlich = allCampaigns.filter((c) => c.trangthai === 'lenlich').length;
-    const tongPhieu = allCampaigns.reduce((s, c) => s + (c.sophieu_danop || 0), 0);
-    const tongDk = allCampaigns.reduce((s, c) => s + (c.tong_luot_dangky || 0), 0);
-    return { total: allCampaigns.length, dangmo, lenlich, tongPhieu, tongDk };
-  }, [allCampaigns]);
-
   const totalPreviewSiso = useMemo(
     () => termCourses.reduce((sum, hp) => sum + (hp.siso || 0), 0),
     [termCourses]
@@ -300,76 +285,7 @@ export default function SurveyCampaignPage() {
         </div>
       )}
 
-      {/* HEADER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Quản lý Đợt khảo sát</h1>
-          <p className="text-xs text-slate-500">
-            Đồng bộ bảng <code>dotkhaosat</code> — theo dõi tiến độ nộp phiếu, phạm vi học phần và mở/đóng đợt khảo sát.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146] transition shadow-2xs"
-        >
-          <Plus size={15} /> Tạo đợt khảo sát
-        </button>
-      </div>
-
-      {/* 4 KPI CARDS */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tổng đợt khảo sát</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <ClipboardCheck size={16} />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{kpi.total}</p>
-          <p className="mt-0.5 text-[11px] text-slate-400">Hiển thị {campaigns.length} theo bộ lọc</p>
-        </div>
-
-        <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700">Đang mở</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <Play size={16} />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-600">{kpi.dangmo}</p>
-          <p className="mt-0.5 text-[11px] text-slate-400">Sinh viên đang có thể nộp phiếu</p>
-        </div>
-
-        <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-sky-700">Lên lịch</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              <Clock size={16} />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-sky-600">{kpi.lenlich}</p>
-          <p className="mt-0.5 text-[11px] text-slate-400">Chờ đến thời điểm mở đợt</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tổng phiếu đã nộp</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <FileText size={16} />
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#167A59]">
-            {kpi.tongPhieu}{' '}
-            <span className="text-base font-medium text-slate-400">/ {kpi.tongDk}</span>
-          </p>
-          <p className="mt-0.5 text-[11px] text-slate-400">
-            Tỷ lệ chung: {kpi.tongDk > 0 ? ((kpi.tongPhieu / kpi.tongDk) * 100).toFixed(1) : '0.0'}%
-          </p>
-        </div>
-      </div>
-
-      {/* BỘ LỌC */}
+      {/* BỘ LỌC + HÀNH ĐỘNG */}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -380,7 +296,7 @@ export default function SurveyCampaignPage() {
             className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white focus:ring-2 focus:ring-[#CBE9D9]/30"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={filterTerm}
             onChange={(e) => setFilterTerm(e.target.value)}
@@ -417,6 +333,13 @@ export default function SurveyCampaignPage() {
               <RotateCcw size={14} /> Đặt lại
             </button>
           )}
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white transition shadow-2xs hover:bg-[#116146] cursor-pointer"
+          >
+            <Plus size={15} /> Tạo đợt khảo sát
+          </button>
         </div>
       </div>
 
@@ -438,43 +361,24 @@ export default function SurveyCampaignPage() {
             return (
               <div
                 key={c.madotks}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#CBE9D9] space-y-4"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#CBE9D9] space-y-3.5"
               >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-mono font-bold text-[#167A59]">#{c.madotks}</span>
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-bold ${st.badge}`}>
-                        {st.label}
-                      </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="font-semibold text-slate-600">
-                        {c.tenhocky} ({c.namhoc})
-                      </span>
-                      {timeHint && (
-                        <>
-                          <span className="text-slate-300">•</span>
-                          <span className={timeHint.cls}>{timeHint.text}</span>
-                        </>
-                      )}
-                    </div>
-
-                    <h2 className="text-base font-bold text-[#0B3B2C]">{c.tendotks}</h2>
-                    {c.mota && <p className="text-xs leading-5 text-slate-500">{c.mota}</p>}
-
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5 text-[11px] text-slate-600">
-                      <span className="inline-flex items-center gap-1.5">
-                        <CalendarClock size={13} className="text-[#167A59]" />
-                        {formatDateTime(c.tgbatdau)} → {formatDateTime(c.tgketthuc)}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <BookOpen size={13} className="text-[#167A59]" />
-                        Bộ câu hỏi: <strong>{c.tenboch}</strong> ({c.socauhoi} câu)
-                      </span>
-                      <span>
-                        Phạm vi: <strong>{c.sohocphan_apdung}</strong> học phần có SV đăng ký
-                      </span>
-                    </div>
+                {/* HÀNG TRÊN: THÔNG TIN TÓM TẮT + HÀNH ĐỘNG */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-bold text-[#167A59]">#{c.madotks}</span>
+                    <span className="text-slate-300">•</span>
+                    <span className={`font-bold ${st.color}`}>{st.label}</span>
+                    <span className="text-slate-300">•</span>
+                    <span className="font-semibold text-slate-600">
+                      {c.tenhocky} ({c.namhoc})
+                    </span>
+                    {timeHint && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span className={timeHint.cls}>{timeHint.text}</span>
+                      </>
+                    )}
                   </div>
 
                   {/* HÀNH ĐỘNG */}
@@ -482,18 +386,18 @@ export default function SurveyCampaignPage() {
                     <button
                       type="button"
                       onClick={() => openCoursesModal(c)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-[#F4FAF6] px-3 py-2 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBE9D9] bg-[#F4FAF6] px-3 py-1.5 text-xs font-bold text-[#167A59] hover:bg-[#E5F4EC]"
                     >
                       <Eye size={14} /> Xem học phần
                     </button>
 
-                    {c.trangthai !== 'dangmo' && c.trangthai !== 'dadong' && (
+                    {c.trangthai !== 'dangmo' && (
                       <button
                         type="button"
                         onClick={() => handleStatusChange(c, 'dangmo')}
-                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
                       >
-                        <Play size={13} /> Mở đợt
+                        <Play size={13} /> {c.trangthai === 'dadong' ? 'Mở lại đợt' : 'Mở đợt'}
                       </button>
                     )}
 
@@ -501,7 +405,7 @@ export default function SurveyCampaignPage() {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(c, 'dadong')}
-                        className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700"
+                        className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
                       >
                         <Lock size={13} /> Đóng đợt
                       </button>
@@ -510,7 +414,7 @@ export default function SurveyCampaignPage() {
                     <select
                       value={c.trangthai}
                       onChange={(e) => handleStatusChange(c, e.target.value)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59]"
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59]"
                       title="Đổi trạng thái"
                     >
                       <option value="nhap">Bản nháp</option>
@@ -522,7 +426,7 @@ export default function SurveyCampaignPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(c)}
-                      className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
+                      className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                       title="Sửa đợt khảo sát"
                     >
                       <Edit2 size={15} />
@@ -530,11 +434,24 @@ export default function SurveyCampaignPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(c.madotks)}
-                      className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
                       title="Xóa đợt khảo sát"
                     >
                       <Trash2 size={15} />
                     </button>
+                  </div>
+                </div>
+
+                {/* NỘI DUNG CHÍNH */}
+                <div className="space-y-1.5">
+                  <h2 className="text-base font-bold text-[#0B3B2C]">{c.tendotks}</h2>
+                  {c.mota && <p className="text-xs leading-5 text-slate-500">{c.mota}</p>}
+                  <div className="flex items-center gap-1.5 pt-0.5 text-xs text-slate-600">
+                    <CalendarClock size={14} className="shrink-0 text-[#167A59]" />
+                    <span>
+                      Thời gian khảo sát: <strong className="text-[#0B3B2C]">{formatDateTime(c.tgbatdau)}</strong> →{' '}
+                      <strong className="text-[#0B3B2C]">{formatDateTime(c.tgketthuc)}</strong>
+                    </span>
                   </div>
                 </div>
 
@@ -646,9 +563,7 @@ export default function SurveyCampaignPage() {
                 <h3 className="text-base font-bold text-[#0B3B2C]">
                   {modal.mode === 'add' ? 'Tạo đợt khảo sát mới' : `Cập nhật đợt khảo sát #${modal.data.madotks}`}
                 </h3>
-                <p className="text-[11px] text-slate-500">
-                  Tên đợt không được trùng trong cùng một học kỳ (ràng buộc <code>uq_dotks_ten_hocky</code>).
-                </p>
+                
               </div>
               <button type="button" onClick={() => setModal(null)} className="text-slate-400 hover:text-slate-600">
                 <X size={18} />

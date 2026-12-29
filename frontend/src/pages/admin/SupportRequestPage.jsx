@@ -2,17 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Bell,
-  Building2,
   CheckCircle2,
-  Clock,
+  ChevronLeft,
+  ChevronRight,
   Edit2,
   Eye,
   EyeOff,
-  GraduationCap,
   LifeBuoy,
-  Mail,
   MessageSquareReply,
-  Phone,
   Plus,
   RotateCcw,
   Search,
@@ -22,16 +19,16 @@ import {
 import axiosClient from '../../api/axiosClient';
 
 const TARGET_META = {
-  tatca: { label: 'Tất cả người dùng', badge: 'bg-[#E5F4EC] text-[#167A59] border-[#CBE9D9]/60' },
-  sinhvien: { label: 'Sinh viên', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  giangvien: { label: 'Giảng viên', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
-  canhan: { label: 'Cá nhân', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+  tatca: 'Tất cả người dùng',
+  sinhvien: 'Sinh viên',
+  giangvien: 'Giảng viên',
+  canhan: 'Cá nhân',
 };
 
 const SUPPORT_STATUS = {
-  cho_xu_ly: { label: 'Chờ xử lý', color: 'text-amber-700', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-  dang_xu_ly: { label: 'Đang xử lý', color: 'text-sky-700', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
-  da_xu_ly: { label: 'Đã xử lý', color: 'text-emerald-700', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  cho_xu_ly: { label: 'Chờ xử lý', color: 'text-amber-700' },
+  dang_xu_ly: { label: 'Đang xử lý', color: 'text-sky-700' },
+  da_xu_ly: { label: 'Đã xử lý', color: 'text-emerald-700' },
 };
 
 const QUICK_REPLIES = [
@@ -60,6 +57,8 @@ const EMPTY_TB = {
   manguoinhan: '',
 };
 
+const PAGE_SIZE = 6;
+
 function formatDateTime(val) {
   if (!val) return '—';
   const d = new Date(val);
@@ -71,6 +70,35 @@ function formatDateTime(val) {
     month: '2-digit',
     year: 'numeric',
   });
+}
+
+function PaginationBar({ total, unitLabel, page, pageCount, onPageChange }) {
+  if (total === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-500 shadow-2xs">
+      <span>
+        {total} {unitLabel} · Trang {page + 1} / {pageCount}
+      </span>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={page === 0}
+          onClick={() => onPageChange(Math.max(0, page - 1))}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-slate-50"
+        >
+          <ChevronLeft size={14} /> Trước
+        </button>
+        <button
+          type="button"
+          disabled={page + 1 >= pageCount}
+          onClick={() => onPageChange(Math.min(pageCount - 1, page + 1))}
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed hover:bg-slate-50"
+        >
+          Sau <ChevronRight size={14} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function SupportRequestPage() {
@@ -86,11 +114,13 @@ export default function SupportRequestPage() {
   const [tbTargetFilter, setTbTargetFilter] = useState('');
   const [tbStatusFilter, setTbStatusFilter] = useState('');
   const [tbSearch, setTbSearch] = useState('');
+  const [tbPage, setTbPage] = useState(0);
 
   // Filters Hỗ trợ
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [ycPage, setYcPage] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -259,6 +289,14 @@ export default function SupportRequestPage() {
   const hasTbFilters = Boolean(tbTargetFilter || tbStatusFilter || tbSearch.trim());
   const hasYcFilters = Boolean(statusFilter || typeFilter || search.trim());
 
+  const tbPageCount = Math.max(1, Math.ceil(thongbaos.length / PAGE_SIZE));
+  const safeTbPage = Math.min(tbPage, tbPageCount - 1);
+  const pagedThongbaos = thongbaos.slice(safeTbPage * PAGE_SIZE, (safeTbPage + 1) * PAGE_SIZE);
+
+  const ycPageCount = Math.max(1, Math.ceil(yeucaus.length / PAGE_SIZE));
+  const safeYcPage = Math.min(ycPage, ycPageCount - 1);
+  const pagedYeucaus = yeucaus.slice(safeYcPage * PAGE_SIZE, (safeYcPage + 1) * PAGE_SIZE);
+
   return (
     <div className="space-y-5 pb-8">
       {toast && (
@@ -272,34 +310,10 @@ export default function SupportRequestPage() {
         </div>
       )}
 
-      {/* HEADER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">Thông báo & Hỗ trợ sinh viên</h1>
-          <p className="text-xs text-slate-500">
-            Đồng bộ bảng <code>thongbao</code> và <code>yeucauhotro</code> — phát thông báo theo đối tượng và xử lý phản ánh từ sinh viên.
-          </p>
-        </div>
-        {tab === 'thongbao' && (
-          <button
-            type="button"
-            onClick={() => setTbModal({ mode: 'add', data: { ...EMPTY_TB } })}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116146] transition shadow-2xs"
-          >
-            <Plus size={15} /> Tạo thông báo mới
-          </button>
-        )}
-      </div>
-
       {/* 4 KPI CARDS */}
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tổng thông báo</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <Bell size={16} />
-            </span>
-          </div>
+          <span className="text-xs font-semibold text-slate-500">Tổng thông báo</span>
           <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{kpi.tbTotal}</p>
           <p className="mt-0.5 text-[11px] text-slate-500">
             <span className="text-emerald-700 font-semibold">{kpi.tbShow} hiển thị</span> · {kpi.tbHide} đang ẩn
@@ -307,34 +321,19 @@ export default function SupportRequestPage() {
         </div>
 
         <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-700">Chờ xử lý</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Clock size={16} />
-            </span>
-          </div>
+          <span className="text-xs font-semibold text-amber-700">Chờ xử lý</span>
           <p className="mt-2 text-2xl font-extrabold text-amber-600">{kpi.ycWait}</p>
           <p className="mt-0.5 text-[11px] text-slate-400">Yêu cầu sinh viên mới gửi</p>
         </div>
 
         <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-sky-700">Đang xử lý</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              <LifeBuoy size={16} />
-            </span>
-          </div>
+          <span className="text-xs font-semibold text-sky-700">Đang xử lý</span>
           <p className="mt-2 text-2xl font-extrabold text-sky-600">{kpi.ycProg}</p>
           <p className="mt-0.5 text-[11px] text-slate-400">Đang phối hợp kiểm tra</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-700">Đã xử lý</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <CheckCircle2 size={16} />
-            </span>
-          </div>
+          <span className="text-xs font-semibold text-emerald-700">Đã xử lý</span>
           <p className="mt-2 text-2xl font-extrabold text-emerald-600">{kpi.ycDone}</p>
           <p className="mt-0.5 text-[11px] text-slate-400">Trên tổng {kpi.ycTotal} yêu cầu</p>
         </div>
@@ -369,35 +368,49 @@ export default function SupportRequestPage() {
             </button>
           </div>
 
-          {tab === 'thongbao' ? (
-            hasTbFilters && (
+          <div className="flex flex-wrap items-center gap-2">
+            {tab === 'thongbao' ? (
+              hasTbFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTbTargetFilter('');
+                    setTbStatusFilter('');
+                    setTbSearch('');
+                    setTbPage(0);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  <RotateCcw size={13} /> Đặt lại lọc
+                </button>
+              )
+            ) : (
+              hasYcFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('');
+                    setTypeFilter('');
+                    setSearch('');
+                    setYcPage(0);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  <RotateCcw size={13} /> Đặt lại lọc
+                </button>
+              )
+            )}
+
+            {tab === 'thongbao' && (
               <button
                 type="button"
-                onClick={() => {
-                  setTbTargetFilter('');
-                  setTbStatusFilter('');
-                  setTbSearch('');
-                }}
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 md:self-auto"
+                onClick={() => setTbModal({ mode: 'add', data: { ...EMPTY_TB } })}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] transition shadow-2xs cursor-pointer"
               >
-                <RotateCcw size={13} /> Đặt lại lọc
+                <Plus size={15} /> Tạo thông báo mới
               </button>
-            )
-          ) : (
-            hasYcFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatusFilter('');
-                  setTypeFilter('');
-                  setSearch('');
-                }}
-                className="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 md:self-auto"
-              >
-                <RotateCcw size={13} /> Đặt lại lọc
-              </button>
-            )
-          )}
+            )}
+          </div>
         </div>
 
         {tab === 'thongbao' ? (
@@ -406,14 +419,20 @@ export default function SupportRequestPage() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={tbSearch}
-                onChange={(e) => setTbSearch(e.target.value)}
+                onChange={(e) => {
+                  setTbSearch(e.target.value);
+                  setTbPage(0);
+                }}
                 placeholder="Tìm theo tiêu đề hoặc nội dung thông báo..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white"
               />
             </div>
             <select
               value={tbTargetFilter}
-              onChange={(e) => setTbTargetFilter(e.target.value)}
+              onChange={(e) => {
+                setTbTargetFilter(e.target.value);
+                setTbPage(0);
+              }}
               className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả đối tượng</option>
@@ -424,7 +443,10 @@ export default function SupportRequestPage() {
             </select>
             <select
               value={tbStatusFilter}
-              onChange={(e) => setTbStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setTbStatusFilter(e.target.value);
+                setTbPage(0);
+              }}
               className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả trạng thái</option>
@@ -438,14 +460,20 @@ export default function SupportRequestPage() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setYcPage(0);
+                }}
                 placeholder="Tìm MSSV, tên sinh viên, tiêu đề hoặc nội dung..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs outline-none focus:border-[#167A59] focus:bg-white"
               />
             </div>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setYcPage(0);
+              }}
               className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả trạng thái</option>
@@ -455,7 +483,10 @@ export default function SupportRequestPage() {
             </select>
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
+              onChange={(e) => {
+                setTypeFilter(e.target.value);
+                setYcPage(0);
+              }}
               className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium outline-none focus:border-[#167A59]"
             >
               <option value="">Tất cả loại yêu cầu</option>
@@ -481,46 +512,24 @@ export default function SupportRequestPage() {
               Không có thông báo phù hợp với bộ lọc.
             </div>
           ) : (
-            thongbaos.map((tb) => {
-              const tgt = TARGET_META[tb.doituongnhan] || {
-                label: tb.doituongnhan,
-                badge: 'bg-slate-100 text-slate-600 border-slate-200',
-              };
+            pagedThongbaos.map((tb) => {
+              const targetLabel = TARGET_META[tb.doituongnhan] || tb.doituongnhan;
               const isVisible = tb.trangthai === 'hienthi';
               return (
                 <article
                   key={tb.matb}
-                  className={`rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-[#CBE9D9] ${
+                  className={`rounded-2xl border bg-white p-5 shadow-2xs transition hover:border-[#CBE9D9] space-y-2.5 ${
                     isVisible ? 'border-slate-200' : 'border-dashed border-slate-300 opacity-85'
                   }`}
                 >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="font-mono font-bold text-[#167A59]">#{tb.matb}</span>
-                        <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${tgt.badge}`}>
-                          {tgt.label}
-                          {tb.doituongnhan === 'canhan' && tb.ten_nguoinhan
-                            ? `: ${tb.ten_nguoinhan} (${tb.manguoinhan})`
-                            : ''}
-                        </span>
-                        <span className={isVisible ? 'font-bold text-emerald-700' : 'font-semibold text-slate-400'}>
-                          ● {isVisible ? 'Hiển thị' : 'Đang ẩn'}
-                        </span>
-                        <span className="text-slate-300">•</span>
-                        <span className="text-slate-500">{formatDateTime(tb.thoidiemtb)}</span>
-                      </div>
-                      <h2 className="text-sm font-bold text-[#0B3B2C]">{tb.tieudetb}</h2>
-                      <p className="whitespace-pre-line text-xs leading-6 text-slate-600">{tb.noidungtb}</p>
-                      <p className="text-[11px] text-slate-400">
-                        Người tạo: <strong className="text-slate-500">{tb.ten_nguoitao || tb.nguoitao}</strong>
-                      </p>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="min-w-0 flex-1 text-sm font-bold text-[#0B3B2C]">{tb.tieudetb}</h2>
+
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleToggleTbStatus(tb)}
-                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-[11px] font-bold transition ${
+                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-bold transition ${
                           isVisible
                             ? 'border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700'
                             : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -545,7 +554,7 @@ export default function SupportRequestPage() {
                             },
                           })
                         }
-                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
+                        className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-[#E5F4EC] hover:text-[#167A59]"
                         title="Sửa thông báo"
                       >
                         <Edit2 size={14} />
@@ -553,17 +562,45 @@ export default function SupportRequestPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTb(tb.matb)}
-                        className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
                         title="Xóa thông báo"
                       >
                         <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
+
+                  <p className="whitespace-pre-line text-xs leading-6 text-slate-600">{tb.noidungtb}</p>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-slate-500">
+                    <span>
+                      Người tạo: <strong className="text-slate-700">{tb.ten_nguoitao || tb.nguoitao}</strong>
+                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>
+                      Đối tượng nhận:{' '}
+                      <strong className="text-[#167A59]">
+                        {targetLabel}
+                        {tb.doituongnhan === 'canhan' && tb.ten_nguoinhan
+                          ? ` (${tb.ten_nguoinhan} - ${tb.manguoinhan})`
+                          : ''}
+                      </strong>
+                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>{formatDateTime(tb.thoidiemtb)}</span>
+                  </div>
                 </article>
               );
             })
           )}
+
+          <PaginationBar
+            total={thongbaos.length}
+            unitLabel="thông báo"
+            page={safeTbPage}
+            pageCount={tbPageCount}
+            onPageChange={setTbPage}
+          />
         </div>
       ) : (
         <div className="space-y-3">
@@ -572,50 +609,15 @@ export default function SupportRequestPage() {
               Không có yêu cầu hỗ trợ nào phù hợp với bộ lọc.
             </div>
           ) : (
-            yeucaus.map((yc) => {
+            pagedYeucaus.map((yc) => {
               const st = SUPPORT_STATUS[yc.trangthaixuly] || SUPPORT_STATUS.cho_xu_ly;
               return (
                 <article
                   key={yc.mayc}
                   className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3 hover:border-[#CBE9D9] transition"
                 >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="font-mono font-bold text-[#167A59]">#{yc.mayc}</span>
-                        <span className={`rounded-full border px-2.5 py-0.5 font-bold ${st.badge}`}>
-                          {st.label}
-                        </span>
-                        <span className="font-semibold text-slate-600">{yc.loaiyc}</span>
-                        <span className="text-slate-300">•</span>
-                        <span className="text-slate-500">{formatDateTime(yc.thoidiemyc)}</span>
-                      </div>
-                      <h2 className="text-sm font-bold text-[#0B3B2C]">{yc.tieudeyc}</h2>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          <GraduationCap size={13} className="text-[#167A59]" />
-                          <strong className="text-[#0B3B2C]">{yc.tensv || yc.masv}</strong> ({yc.masv})
-                        </span>
-                        {(yc.malop_sv || yc.tenkhoa_sv) && (
-                          <span className="inline-flex items-center gap-1">
-                            <Building2 size={13} className="text-slate-400" />
-                            {[yc.malop_sv, yc.tenkhoa_sv].filter(Boolean).join(' · ')}
-                          </span>
-                        )}
-                        {yc.email_sv && (
-                          <span className="inline-flex items-center gap-1">
-                            <Mail size={13} className="text-slate-400" />
-                            {yc.email_sv}
-                          </span>
-                        )}
-                        {yc.sdt_sv && (
-                          <span className="inline-flex items-center gap-1">
-                            <Phone size={13} className="text-slate-400" />
-                            {yc.sdt_sv}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="min-w-0 flex-1 text-sm font-bold text-[#0B3B2C]">{yc.tieudeyc}</h2>
                     <button
                       type="button"
                       onClick={() =>
@@ -631,7 +633,7 @@ export default function SupportRequestPage() {
                           noidungphanhoi: yc.noidungphanhoi || '',
                         })
                       }
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116146]"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#167A59] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116146] cursor-pointer"
                     >
                       <MessageSquareReply size={14} /> Phản hồi / Cập nhật
                     </button>
@@ -650,10 +652,52 @@ export default function SupportRequestPage() {
                       <p className="whitespace-pre-line leading-6 text-[#0B3B2C]">{yc.noidungphanhoi}</p>
                     </div>
                   )}
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-slate-500">
+                    <span>
+                      Người gửi: <strong className="text-[#0B3B2C]">{yc.tensv || yc.masv}</strong> ({yc.masv})
+                    </span>
+                    {(yc.malop_sv || yc.tenkhoa_sv) && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span>{[yc.malop_sv, yc.tenkhoa_sv].filter(Boolean).join(' · ')}</span>
+                      </>
+                    )}
+                    {yc.email_sv && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span>{yc.email_sv}</span>
+                      </>
+                    )}
+                    {yc.sdt_sv && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span>{yc.sdt_sv}</span>
+                      </>
+                    )}
+                    <span className="text-slate-300">•</span>
+                    <span>
+                      Loại: <strong className="text-slate-700">{yc.loaiyc}</strong>
+                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>
+                      Trạng thái: <strong className={st.color}>{st.label}</strong>
+                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>{formatDateTime(yc.thoidiemyc)}</span>
+                  </div>
                 </article>
               );
             })
           )}
+
+          <PaginationBar
+            total={yeucaus.length}
+            unitLabel="yêu cầu hỗ trợ"
+            page={safeYcPage}
+            pageCount={ycPageCount}
+            onPageChange={setYcPage}
+          />
         </div>
       )}
 

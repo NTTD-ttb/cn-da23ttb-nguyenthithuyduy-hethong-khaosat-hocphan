@@ -3,24 +3,15 @@ import {
   AlertCircle,
   AlertTriangle,
   Award,
-  BarChart3,
   BookOpen,
-  BrainCircuit,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Eye,
-  EyeOff,
-  FileText,
-  Filter,
   Lightbulb,
-  MessageSquareText,
   Play,
   RotateCcw,
   Search,
-  Sparkles,
-  Star,
   TrendingDown,
   Users,
 } from 'lucide-react';
@@ -44,21 +35,24 @@ const SENTIMENT_COLORS = {
   'Tiêu cực': '#ef4444',
 };
 
-const WORKLOAD_COLORS = {
-  1: '#0ea5e9',
-  2: '#CBE9D9',
-  3: '#10b981',
-  4: '#f59e0b',
-  5: '#ef4444',
-};
+const DONGY_LEVELS = [
+  { muc: 1, short: '1. Hoàn toàn không đồng ý', color: '#ef4444' },
+  { muc: 2, short: '2. Không đồng ý', color: '#f97316' },
+  { muc: 3, short: '3. Phân vân', color: '#f59e0b' },
+  { muc: 4, short: '4. Đồng ý', color: '#10b981' },
+  { muc: 5, short: '5. Hoàn toàn đồng ý', color: '#167A59' },
+];
 
-const PRIORITY_STYLES = {
-  Cao: 'text-rose-700 bg-rose-50 border-rose-200',
-  'Trung bình': 'text-amber-700 bg-amber-50 border-amber-200',
-  Thấp: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-};
+const WORKLOAD_LEVELS = [
+  { muc: 1, short: '1. Quá ít', color: '#0ea5e9' },
+  { muc: 2, short: '2. Hơi ít', color: '#A7F3D0' },
+  { muc: 3, short: '3. Phù hợp', color: '#10b981' },
+  { muc: 4, short: '4. Hơi nhiều', color: '#f59e0b' },
+  { muc: 5, short: '5. Quá nhiều', color: '#ef4444' },
+];
 
 const PAGE_SIZE = 10;
+const COMPARE_PAGE_SIZE = 5;
 
 function getOverallGrade(score) {
   if (score === null || score === undefined) return { label: 'Chưa đủ dữ liệu', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
@@ -89,20 +83,13 @@ function formatDateTime(val) {
   });
 }
 
-function Panel({ title, subtitle, icon: Icon, rightSlot, children }) {
+function Panel({ title, subtitle, rightSlot, children }) {
   return (
     <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          {Icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-              <Icon size={18} />
-            </span>
-          )}
-          <div>
-            <h2 className="text-sm font-bold text-[#0B3B2C]">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
-          </div>
+        <div>
+          <h2 className="text-sm font-bold text-[#0B3B2C]">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
         </div>
         {rightSlot}
       </div>
@@ -127,7 +114,7 @@ export default function NlpAnalysisPage() {
   const [mahocphan, setMahocphan] = useState('');
 
   const [compareTab, setCompareTab] = useState('giangvien'); // 'giangvien' | 'hocphan'
-  const [showProcessed, setShowProcessed] = useState(false);
+  const [comparePage, setComparePage] = useState(0);
 
   const [overview, setOverview] = useState(null);
   const [feedbacks, setFeedbacks] = useState({ total: 0, items: [] });
@@ -295,90 +282,76 @@ export default function NlpAnalysisPage() {
     setMakhoa('');
     setMagiangvien('');
     setMahocphan('');
+    setComparePage(0);
     setPage(0);
   };
 
-  // --- CHARTS ---
-  const groupScores = overview?.nhom_tieuchi || [];
-  const scoreChartData = {
-    labels: groupScores.map((g) => (g.nhomch.length > 42 ? `${g.nhomch.slice(0, 42)}…` : g.nhomch)),
-    datasets: [
-      {
-        label: 'Điểm trung bình (/5.0)',
-        data: groupScores.map((g) => g.diem_tb),
-        backgroundColor: '#167A59',
-        borderRadius: 6,
-        maxBarThickness: 28,
-      },
-    ],
-  };
-  const scoreChartOptions = {
-    indexAxis: 'y',
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          title(items) {
-            return groupScores[items[0].dataIndex]?.nhomch || '';
-          },
-          label(ctx) {
-            const g = groupScores[ctx.dataIndex];
-            return ` Điểm TB: ${g?.diem_tb}/5.0 (${g?.soluot_danhgia} lượt đánh giá)`;
-          },
-        },
-      },
-    },
-    scales: {
-      x: { min: 0, max: 5, ticks: { stepSize: 1 }, grid: { color: '#eef2f7' } },
-      y: { grid: { display: false } },
-    },
+  // --- HELPERS NHÓM TIÊU CHÍ (PHẦN ĐỊNH LƯỢNG) & CHARTS ---
+  const groupScores = useMemo(() => overview?.nhom_tieuchi || [], [overview]);
+  const groupedSections = useMemo(() => {
+    const map = new Map();
+    for (const item of groupScores) {
+      const sectionName = item.phan || 'Khác';
+      if (!map.has(sectionName)) {
+        map.set(sectionName, []);
+      }
+      map.get(sectionName).push(item);
+    }
+    return Array.from(map.entries()).map(([phan, items]) => {
+      const totalWeighted = items.reduce((acc, it) => acc + it.diem_tb * it.soluot_danhgia, 0);
+      const totalVotes = items.reduce((acc, it) => acc + it.soluot_danhgia, 0);
+      const avg = totalVotes > 0 ? totalWeighted / totalVotes : 0;
+      return { phan, items, avg, totalVotes };
+    });
+  }, [groupScores]);
+
+  const getScoreBarClass = (score) => {
+    if (score >= 4.5) return 'bg-[#167A59]';
+    if (score >= 3.5) return 'bg-emerald-500';
+    if (score >= 2.5) return 'bg-amber-500';
+    if (score >= 1.5) return 'bg-orange-500';
+    return 'bg-rose-500';
   };
 
-  const workloads = overview?.khoiluong_hoctap || [];
-  const workloadChartData = {
-    labels: workloads.map((w) => w.noidungch),
-    datasets: [1, 2, 3, 4, 5].map((muc) => ({
-      label:
-        muc === 1
-          ? '1. Quá ít'
-          : muc === 2
-          ? '2. Hơi ít'
-          : muc === 3
-          ? '3. Phù hợp'
-          : muc === 4
-          ? '4. Hơi nhiều'
-          : '5. Quá nhiều',
-      data: workloads.map((w) => w.phanbo.find((p) => p.muc === muc)?.tyle || 0),
-      backgroundColor: WORKLOAD_COLORS[muc],
-      maxBarThickness: 26,
-    })),
-  };
-  const workloadChartOptions = {
-    indexAxis: 'y',
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { position: 'top', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
-      tooltip: {
-        callbacks: {
-          label(ctx) {
-            const wl = workloads[ctx.dataIndex];
-            const muc = ctx.datasetIndex + 1;
-            const lv = wl?.phanbo.find((p) => p.muc === muc);
-            return ` ${ctx.dataset.label}: ${lv?.tyle || 0}% (${lv?.soluong || 0} phiếu)`;
-          },
-        },
-      },
-    },
-    scales: {
-      x: { stacked: true, min: 0, max: 100, ticks: { callback: (v) => `${v}%` }, grid: { color: '#eef2f7' } },
-      y: { stacked: true, grid: { display: false } },
-    },
-  };
+  const groupedWorkloads = useMemo(() => {
+    const workloads = overview?.khoiluong_hoctap || [];
+    const map = new Map();
+    for (const item of workloads) {
+      const sectionName = item.phan || 'Đánh giá thời lượng học tập';
+      if (!map.has(sectionName)) {
+        map.set(sectionName, []);
+      }
+      map.get(sectionName).push(item);
+    }
+    return Array.from(map.entries()).map(([phan, items]) => ({ phan, items }));
+  }, [overview]);
 
   const sentiments = overview?.phanbo_camxuc || [];
+  const totalNlpCount = overview?.da_phantich_nlp || 0;
+
+  const centerTextPlugin = useMemo(
+    () => ({
+      id: 'adminCenterNlpCounter',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0B3B2C';
+        ctx.font = '800 24px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(String(totalNlpCount), centerX, centerY - 8);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('nhận xét', centerX, centerY + 12);
+        ctx.restore();
+      },
+    }),
+    [totalNlpCount]
+  );
+
   const doughnutData = {
     labels: sentiments.map((s) => s.tencamxuc),
     datasets: [
@@ -393,14 +366,17 @@ export default function NlpAnalysisPage() {
   const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '66%',
+    cutout: '68%',
     plugins: {
-      legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+      legend: { display: false },
       tooltip: {
+        backgroundColor: '#0B3B2C',
+        padding: 10,
+        cornerRadius: 8,
         callbacks: {
           label(ctx) {
             const item = sentiments[ctx.dataIndex];
-            return ` ${item?.tencamxuc}: ${item?.soluong || 0} (${item?.tyle || 0}%)`;
+            return ` ${item?.tencamxuc}: ${item?.soluong || 0} nhận xét (${item?.tyle || 0}%)`;
           },
         },
       },
@@ -411,21 +387,37 @@ export default function NlpAnalysisPage() {
   const topicChartData = {
     labels: topics.map((t) => t.tenchude),
     datasets: [
-      { label: 'Tích cực', data: topics.map((t) => t.tichcuc), backgroundColor: '#10b981', borderRadius: 4 },
-      { label: 'Trung tính', data: topics.map((t) => t.trungtinh), backgroundColor: '#f59e0b', borderRadius: 4 },
-      { label: 'Tiêu cực', data: topics.map((t) => t.tieucuc), backgroundColor: '#ef4444', borderRadius: 4 },
+      { label: 'Tích cực', data: topics.map((t) => t.tichcuc), backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 22 },
+      { label: 'Trung tính', data: topics.map((t) => t.trungtinh), backgroundColor: '#f59e0b', borderRadius: 4, maxBarThickness: 22 },
+      { label: 'Tiêu cực', data: topics.map((t) => t.tieucuc), backgroundColor: '#ef4444', borderRadius: 4, maxBarThickness: 22 },
     ],
   };
   const topicChartOptions = {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 12 } } },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 14, font: { size: 11 } } },
+      tooltip: {
+        backgroundColor: '#0B3B2C',
+        padding: 10,
+        cornerRadius: 8,
+      },
+    },
     scales: {
       x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f7' } },
       y: { stacked: true, grid: { display: false } },
     },
   };
+
+  const compareList =
+    compareTab === 'giangvien' ? overview?.bang_giangvien || [] : overview?.bang_hocphan || [];
+  const comparePageCount = Math.max(1, Math.ceil(compareList.length / COMPARE_PAGE_SIZE));
+  const safeComparePage = Math.min(comparePage, comparePageCount - 1);
+  const pagedCompareList = compareList.slice(
+    safeComparePage * COMPARE_PAGE_SIZE,
+    (safeComparePage + 1) * COMPARE_PAGE_SIZE
+  );
 
   const pageCount = Math.max(1, Math.ceil((feedbacks.total || 0) / PAGE_SIZE));
   const pendingNlp = overview?.so_phieu_chua_nlp || 0;
@@ -454,12 +446,9 @@ export default function NlpAnalysisPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-[#0B3B2C] sm:text-2xl">
-              Kết quả khảo sát & Phân tích AI
+              Kết quả khảo sát 
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Lọc theo Học kỳ, Đợt khảo sát, Khoa, Giảng viên và Học phần. Phản hồi văn bản được{' '}
-              <strong>ẩn danh 100%</strong> (tuyệt đối không hiển thị MSSV).
-            </p>
+            
           </div>
           <div className="flex flex-wrap gap-2">
             {hasFilters && (
@@ -497,6 +486,7 @@ export default function NlpAnalysisPage() {
                 setMahocky(e.target.value);
                 setMadotks('');
                 setMahocphan('');
+                setComparePage(0);
                 setPage(0);
               }}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white"
@@ -516,6 +506,7 @@ export default function NlpAnalysisPage() {
               value={madotks}
               onChange={(e) => {
                 setMadotks(e.target.value);
+                setComparePage(0);
                 setPage(0);
               }}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white"
@@ -537,6 +528,7 @@ export default function NlpAnalysisPage() {
                 setMakhoa(e.target.value);
                 setMagiangvien('');
                 setMahocphan('');
+                setComparePage(0);
                 setPage(0);
               }}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white"
@@ -557,6 +549,7 @@ export default function NlpAnalysisPage() {
               onChange={(e) => {
                 setMagiangvien(e.target.value);
                 setMahocphan('');
+                setComparePage(0);
                 setPage(0);
               }}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white"
@@ -576,6 +569,7 @@ export default function NlpAnalysisPage() {
               value={mahocphan}
               onChange={(e) => {
                 setMahocphan(e.target.value);
+                setComparePage(0);
                 setPage(0);
               }}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-[#0B3B2C] outline-none focus:border-[#167A59] focus:bg-white"
@@ -711,161 +705,278 @@ export default function NlpAnalysisPage() {
             </section>
           )}
 
-          {/* KHỐI 1: KPI + BIỂU ĐỒ ĐỊNH LƯỢNG */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Tổng số phiếu đã nộp</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-                  <FileText size={18} />
-                </span>
+          {/* KHỐI 1: ĐÁNH GIÁ ĐỊNH LƯỢNG THEO TỪNG PHẦN KHẢO SÁT */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1.5 rounded-full bg-[#167A59]" />
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[#0B3B2C]">
+                  1. Đánh giá định lượng theo từng phần khảo sát
+                </h2>
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">{overview.tong_phieu}</p>
-              <p className="mt-1 text-[11px] text-slate-500">
-                Trên {overview.tong_siso} lượt đăng ký
-                {overview.so_phieu_nhap > 0 ? ` · ${overview.so_phieu_nhap} phiếu nháp` : ''}
-              </p>
+              <span className="text-xs font-medium text-slate-500">
+                {overview.tong_phieu} phiếu đã ghi nhận
+              </span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Tỷ lệ tham gia</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <Users size={18} />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-extrabold text-emerald-600">{overview.tyle_thamgia}%</p>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              {/* CÁC PHẦN THANG ĐO ĐỒNG Ý (1 → 5) */}
+              {(groupedSections.length > 0 || groupedWorkloads.length === 0) && (
                 <div
-                  className="h-full rounded-full bg-emerald-500"
-                  style={{ width: `${Math.min(100, overview.tyle_thamgia)}%` }}
-                />
-              </div>
-            </div>
+                  className={`space-y-5 ${
+                    groupedWorkloads.length > 0 ? 'xl:col-span-6' : 'xl:col-span-12'
+                  }`}
+                >
+                  {groupedSections.length > 0 ? (
+                    groupedSections.map((sec) => (
+                      <Panel
+                        key={sec.phan}
+                        title={sec.phan}
+                        rightSlot={
+                          <span className="font-mono text-xs font-extrabold text-[#167A59]">
+                            TB: {sec.avg.toFixed(2)}
+                            <span className="font-normal text-slate-400"> / 5.0</span>
+                          </span>
+                        }
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px]">
+                            <span className="shrink-0 font-semibold text-rose-600 whitespace-nowrap">
+                              1 · Hoàn toàn không đồng ý
+                            </span>
+                            <div className="flex min-w-[56px] flex-1 items-center gap-1">
+                              {DONGY_LEVELS.map((lv) => (
+                                <span
+                                  key={lv.muc}
+                                  title={lv.short}
+                                  className="h-1.5 flex-1 rounded-full cursor-help"
+                                  style={{ backgroundColor: lv.color }}
+                                />
+                              ))}
+                            </div>
+                            <span className="shrink-0 font-semibold text-[#167A59] whitespace-nowrap">
+                              5 · Hoàn toàn đồng ý
+                            </span>
+                          </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Điểm TB (Phần A–B)</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                  <Star size={18} />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#167A59]">
-                {overview.diem_tb_chung !== null ? `${overview.diem_tb_chung.toFixed(2)} / 5.0` : '—'}
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500">Thang mức độ đồng ý (1 → 5)</p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Phản hồi văn bản (NLP)</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5F4EC] text-[#167A59]">
-                  <BrainCircuit size={18} />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-extrabold text-[#0B3B2C]">
-                {overview.da_phantich_nlp}{' '}
-                <span className="text-base font-medium text-slate-400">/ {overview.tong_nhanxet_vanban}</span>
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {pendingNlp > 0 ? `${pendingNlp} phiếu chưa hoàn tất NLP` : 'Tất cả phiếu đã phân tích NLP'}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            <Panel
-              title="Điểm trung bình theo nhóm tiêu chí (Phần A & B)"
-              subtitle="Thang điểm từ 1.0 đến 5.0."
-              icon={BarChart3}
-            >
-              <div className="h-72">
-                {groupScores.length > 0 ? (
-                  <Bar data={scoreChartData} options={scoreChartOptions} />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                    Chưa có dữ liệu định lượng Phần A–B.
-                  </div>
-                )}
-              </div>
-            </Panel>
-
-            <Panel
-              title="Phân bố khối lượng học tập (Phần C)"
-              subtitle="Lưu ý: mức 3 (Phù hợp) là lý tưởng nhất, không phải càng cao càng tốt."
-              icon={Filter}
-            >
-              <div className="h-72">
-                {workloads.length > 0 ? (
-                  <Bar data={workloadChartData} options={workloadChartOptions} />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                    Chưa có dữ liệu Phần C.
-                  </div>
-                )}
-              </div>
-            </Panel>
-          </div>
-
-          {/* KHỐI 2: NLP CẢM XÚC & CHỦ ĐỀ */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-            <div className="xl:col-span-5">
-              <Panel
-                title="Phân bố cảm xúc phản hồi (PhoBERT)"
-                subtitle="Tỷ lệ % nhận xét văn bản từ câu 4.1 và 4.2."
-                icon={MessageSquareText}
-              >
-                <div className="relative mx-auto h-72 max-w-sm">
-                  {overview.da_phantich_nlp > 0 ? (
-                    <>
-                      <Doughnut data={doughnutData} options={doughnutOptions} />
-                      <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center">
-                        <p className="text-2xl font-black text-[#0B3B2C]">{overview.da_phantich_nlp}</p>
-                        <p className="text-[11px] font-medium text-slate-500">nhận xét</p>
-                      </div>
-                    </>
+                          <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white">
+                            {sec.items.map((item) => {
+                              const barCls = getScoreBarClass(item.diem_tb);
+                              const pct = Math.min(100, Math.max(0, (item.diem_tb / 5) * 100));
+                              return (
+                                <div key={`${item.phan}-${item.nhomch}`} className="p-3.5 sm:px-4">
+                                  <div className="flex items-start justify-between gap-3">
+                                    <p className="min-w-0 flex-1 text-xs font-semibold text-[#0B3B2C] leading-snug">
+                                      {item.nhomch}
+                                    </p>
+                                    <span className="shrink-0 whitespace-nowrap font-mono text-xs font-extrabold text-[#0B3B2C]">
+                                      {item.diem_tb.toFixed(2)}
+                                      <span className="font-normal text-slate-400"> / 5.0</span>
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-300 ${barCls}`}
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </Panel>
+                    ))
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                    <Panel title="Kết quả đánh giá định lượng">
+                      <div className="flex h-40 items-center justify-center text-xs text-slate-400">
+                        Chưa có dữ liệu định lượng cho bộ lọc hiện tại.
+                      </div>
+                    </Panel>
+                  )}
+                </div>
+              )}
+
+              {/* CÁC PHẦN THANG ĐO THỜI LƯỢNG */}
+              {groupedWorkloads.length > 0 && (
+                <div
+                  className={`space-y-5 ${
+                    groupedSections.length > 0 ? 'xl:col-span-6' : 'xl:col-span-12'
+                  }`}
+                >
+                  {groupedWorkloads.map((sec) => (
+                    <Panel key={sec.phan} title={sec.phan}>
+                      <div className="space-y-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px]">
+                          {WORKLOAD_LEVELS.map((lv) => (
+                            <span
+                              key={lv.muc}
+                              className="inline-flex items-center gap-1.5 font-medium text-slate-700 whitespace-nowrap"
+                            >
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: lv.color }}
+                              />
+                              {lv.short}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="space-y-3">
+                          {sec.items.map((wl) => (
+                            <div
+                              key={wl.macauhoi}
+                              className="rounded-xl border border-slate-200/80 bg-[#F4FAF6]/50 p-3.5"
+                            >
+                              <p className="text-xs font-bold text-[#0B3B2C] leading-snug">
+                                <span className="mr-1.5 font-mono text-[#167A59]">
+                                  {wl.kyhieuch}.
+                                </span>
+                                {wl.noidungch}
+                              </p>
+
+                              <div className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                                {WORKLOAD_LEVELS.map((lv) => {
+                                  const found = wl.phanbo.find((p) => p.muc === lv.muc);
+                                  if (!found || found.tyle <= 0) return null;
+                                  return (
+                                    <div
+                                      key={lv.muc}
+                                      title={`${lv.short}: ${found.tyle}% (${found.soluong} phiếu)`}
+                                      style={{ width: `${found.tyle}%`, backgroundColor: lv.color }}
+                                      className="h-full transition-all duration-300"
+                                    />
+                                  );
+                                })}
+                              </div>
+
+                              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                  {wl.phanbo
+                                    .filter((p) => p.soluong > 0)
+                                    .map((p) => {
+                                      const meta = WORKLOAD_LEVELS.find((l) => l.muc === p.muc);
+                                      return (
+                                        <span key={p.muc} className="inline-flex items-center gap-1">
+                                          <span
+                                            className="h-2 w-2 rounded-full"
+                                            style={{ backgroundColor: meta?.color || '#94a3b8' }}
+                                          />
+                                          <span>
+                                            {meta?.short}: <strong>{p.tyle}%</strong>
+                                          </span>
+                                        </span>
+                                      );
+                                    })}
+                                </div>
+                                <span className="shrink-0 text-[10px] text-slate-400">
+                                  Tổng: {wl.tong_luot} phiếu
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </Panel>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* KHỐI 2: PHÂN TÍCH PHẢN HỒI VĂN BẢN CỦA SINH VIÊN (NLP) */}
+          <section className="space-y-5 pt-2">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#CBE9D9] pb-3">
+              <div className="flex items-center gap-2.5">
+                <span className="h-5 w-1.5 shrink-0 rounded-full bg-[#167A59]" />
+                <h2 className="text-sm font-bold uppercase tracking-wide text-[#0B3B2C]">
+                  2. Phân tích phản hồi văn bản của sinh viên
+                </h2>
+              </div>
+              <span className="text-xs font-medium text-slate-500">
+                {overview.da_phantich_nlp} / {overview.tong_nhanxet_vanban} nhận xét đã phân tích NLP
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              <div className="xl:col-span-5">
+                <Panel
+                  title="Phân bố cảm xúc (PhoBERT)"
+                  subtitle="Tỷ lệ phản hồi tích cực, trung tính và tiêu cực."
+                >
+                  {overview.da_phantich_nlp > 0 ? (
+                    <div className="space-y-4">
+                      <div className="mx-auto h-52 max-w-[260px]">
+                        <Doughnut
+                          data={doughnutData}
+                          options={doughnutOptions}
+                          plugins={[centerTextPlugin]}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3.5 text-center">
+                        {sentiments.map((s) => (
+                          <div
+                            key={s.tencamxuc}
+                            className="rounded-xl bg-slate-50/80 px-2 py-2.5"
+                          >
+                            <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-600">
+                              <span
+                                className="h-2 w-2 rounded-full"
+                                style={{ backgroundColor: SENTIMENT_COLORS[s.tencamxuc] || '#94a3b8' }}
+                              />
+                              <span>{s.tencamxuc}</span>
+                            </div>
+                            <p
+                              className="mt-1 text-sm font-extrabold"
+                              style={{ color: SENTIMENT_COLORS[s.tencamxuc] || '#0B3B2C' }}
+                            >
+                              {s.tyle}%
+                            </p>
+                            <p className="text-[10px] text-slate-400">{s.soluong} nhận xét</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex h-72 items-center justify-center text-xs text-slate-400">
                       Chưa có nhận xét nào được phân tích NLP.
                     </div>
                   )}
-                </div>
-              </Panel>
-            </div>
+                </Panel>
+              </div>
 
-            <div className="xl:col-span-7">
-              <Panel
-                title="Chủ đề theo cảm xúc (mDeBERTa-v3)"
-                subtitle="7 chủ đề trong danhmuc_chude tách theo Tích cực / Trung tính / Tiêu cực."
-                icon={BrainCircuit}
-              >
-                <div className="h-72">
-                  {topics.some((t) => t.tong_luot > 0) ? (
-                    <Bar data={topicChartData} options={topicChartOptions} />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                      Chưa có dữ liệu phân loại chủ đề.
-                    </div>
-                  )}
-                </div>
-              </Panel>
+              <div className="xl:col-span-7">
+                <Panel
+                  title="Chủ đề được nhắc tới theo cảm xúc (mDeBERTa-v3)"
+                  subtitle="Số lượt đề cập từng chủ đề tách theo 3 mức cảm xúc."
+                >
+                  <div className="h-72">
+                    {topics.some((t) => t.tong_luot > 0) ? (
+                      <Bar data={topicChartData} options={topicChartOptions} />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                        Chưa có dữ liệu phân loại chủ đề.
+                      </div>
+                    )}
+                  </div>
+                </Panel>
+              </div>
             </div>
-          </div>
+          </section>
 
           {/* BẢNG SO SÁNH 2 TAB: THEO GIẢNG VIÊN / THEO HỌC PHẦN */}
           <Panel
             title="Bảng so sánh chi tiết"
-            subtitle={
-              compareTab === 'giangvien'
-                ? 'Nhấn vào một dòng giảng viên để lọc sâu dữ liệu của giảng viên đó.'
-                : 'Nhấn vào một dòng học phần để mở Phiếu đánh giá chi tiết ở đầu trang.'
-            }
-            icon={compareTab === 'giangvien' ? Users : BookOpen}
+            
             rightSlot={
               <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
                 <button
                   type="button"
-                  onClick={() => setCompareTab('giangvien')}
+                  onClick={() => {
+                    setCompareTab('giangvien');
+                    setComparePage(0);
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition ${
                     compareTab === 'giangvien'
                       ? 'bg-[#167A59] text-white shadow-xs'
@@ -876,7 +987,10 @@ export default function NlpAnalysisPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCompareTab('hocphan')}
+                  onClick={() => {
+                    setCompareTab('hocphan');
+                    setComparePage(0);
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition ${
                     compareTab === 'hocphan'
                       ? 'bg-[#167A59] text-white shadow-xs'
@@ -891,7 +1005,7 @@ export default function NlpAnalysisPage() {
             <div className="overflow-x-auto">
               {compareTab === 'giangvien' ? (
                 <table className="w-full min-w-[700px] text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+                  <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                     <tr>
                       <th className="px-4 py-3">Giảng viên</th>
                       <th className="px-4 py-3">Khoa</th>
@@ -902,8 +1016,8 @@ export default function NlpAnalysisPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {overview.bang_giangvien?.length ? (
-                      overview.bang_giangvien.map((gv) => {
+                    {pagedCompareList.length > 0 ? (
+                      pagedCompareList.map((gv) => {
                         const active = magiangvien === gv.magiangvien;
                         return (
                           <tr
@@ -911,6 +1025,7 @@ export default function NlpAnalysisPage() {
                             onClick={() => {
                               setMagiangvien(active ? '' : gv.magiangvien);
                               setMahocphan('');
+                              setComparePage(0);
                               setPage(0);
                             }}
                             className={`cursor-pointer transition ${
@@ -948,7 +1063,7 @@ export default function NlpAnalysisPage() {
                 </table>
               ) : (
                 <table className="w-full min-w-[820px] text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase text-slate-500">
+                  <thead className="border-b border-[#116146] bg-[#167A59] text-[11px] font-bold uppercase tracking-wider text-white">
                     <tr>
                       <th className="px-4 py-3">Học phần</th>
                       <th className="px-4 py-3">Lớp</th>
@@ -960,14 +1075,15 @@ export default function NlpAnalysisPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {overview.bang_hocphan?.length ? (
-                      overview.bang_hocphan.map((hp) => {
+                    {pagedCompareList.length > 0 ? (
+                      pagedCompareList.map((hp) => {
                         const active = mahocphan === hp.mahocphan;
                         return (
                           <tr
                             key={hp.mahocphan}
                             onClick={() => {
                               setMahocphan(active ? '' : hp.mahocphan);
+                              setComparePage(0);
                               setPage(0);
                               window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
@@ -1009,22 +1125,46 @@ export default function NlpAnalysisPage() {
                 </table>
               )}
             </div>
+
+            {compareList.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <span>
+                  {compareList.length} {compareTab === 'giangvien' ? 'giảng viên' : 'học phần'} · Trang{' '}
+                  {safeComparePage + 1} / {comparePageCount}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeComparePage === 0}
+                    onClick={() => setComparePage((p) => Math.max(0, p - 1))}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft size={14} /> Trước
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeComparePage + 1 >= comparePageCount}
+                    onClick={() => setComparePage((p) => Math.min(comparePageCount - 1, p + 1))}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    Sau <ChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
           </Panel>
 
-          {/* KHỐI 3: GEMINI AI */}
+          {/* KHỐI 3: GỢI Ý CẢI THIỆN (GEMINI AI) */}
           <Panel
-            title="Gợi ý cải thiện (Gemini AI)"
-            subtitle="Tổng hợp số liệu định lượng và phản hồi ẩn danh để đề xuất hành động cải thiện cho Ban Quản trị."
-            icon={Sparkles}
+            title="Gợi ý cải thiện"
             rightSlot={
               <button
                 type="button"
                 onClick={handleGenerateAi}
                 disabled={loadingAi || overview.tong_phieu === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-xl bg-[#167A59] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#116146] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
-                <Sparkles size={14} className={loadingAi ? 'animate-spin' : ''} />
-                <span>{loadingAi ? 'Đang phân tích...' : 'Tạo gợi ý cải thiện bằng Gemini AI'}</span>
+                <span>{loadingAi ? 'Đang phân tích...' : 'Tạo gợi ý cải thiện'}</span>
               </button>
             }
           >
@@ -1034,26 +1174,18 @@ export default function NlpAnalysisPage() {
                 <span>{aiError}</span>
               </div>
             )}
+
             {!aiResult ? (
               <div className="rounded-xl border border-dashed border-[#CBE9D9] bg-[#F4FAF6] p-6 text-center text-xs text-slate-600">
-                Nhấn <strong>Tạo gợi ý cải thiện bằng Gemini AI</strong> để AI phân tích phạm vi dữ liệu đang lọc (tuyệt đối không gửi MSSV).
+                Nhấn nút tạo gợi ý cải thiện để nhận kết quả đề xuất giải pháp cụ thể
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-[#CBE9D9]/70 bg-[#E5F4EC]/60 p-4">
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#167A59]">Tóm tắt nhận định</span>
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      Nguồn: {aiResult.nguon === 'gemini' ? `Gemini AI (${aiResult.model_name})` : 'Rule-based dự phòng'}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-6 text-[#0B3B2C]">{aiResult.tomtat}</p>
-                </div>
-
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
                     <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                      <CheckCircle2 size={15} /> Điểm mạnh nổi bật
+                      <CheckCircle2 size={15} />
+                      Điểm mạnh nổi bật
                     </h3>
                     <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
                       {aiResult.diem_manh.map((item, idx) => (
@@ -1064,36 +1196,33 @@ export default function NlpAnalysisPage() {
 
                   <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
                     <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-800">
-                      <TrendingDown size={15} /> Vấn đề cần lưu ý
+                      <TrendingDown size={15} />
+                      Vấn đề cần lưu ý
                     </h3>
                     <ul className="space-y-1.5 text-xs leading-5 text-[#0B3B2C]">
-                      {aiResult.van_de_can_luu_y.map((item, idx) => (
-                        <li key={idx}>• {item}</li>
-                      ))}
+                      {aiResult.van_de_can_luu_y.length > 0 ? (
+                        aiResult.van_de_can_luu_y.map((item, idx) => <li key={idx}>• {item}</li>)
+                      ) : (
+                        <li className="text-slate-500">Chưa ghi nhận vấn đề cần lưu ý nổi bật.</li>
+                      )}
                     </ul>
                   </div>
                 </div>
 
                 <div>
                   <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">
-                    <Lightbulb size={15} className="text-[#167A59]" /> Đề xuất hành động cải thiện
+                    <Lightbulb size={15} className="text-[#167A59]" />
+                    Đề xuất hành động cải thiện
                   </h3>
-                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                    {aiResult.de_xuat_cai_thien.map((act, idx) => (
-                      <div key={idx} className="rounded-xl border border-slate-200 bg-white p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-xs font-bold text-[#0B3B2C]">{act.tieude}</h4>
-                          <span
-                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                              PRIORITY_STYLES[act.mucdo_uutien] || PRIORITY_STYLES['Trung bình']
-                            }`}
-                          >
-                            Ưu tiên: {act.mucdo_uutien}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-xs leading-5 text-slate-600">{act.noidung}</p>
-                      </div>
-                    ))}
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <ul className="space-y-2 text-xs leading-5 text-[#0B3B2C]">
+                      {aiResult.de_xuat_cai_thien.map((act, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-0.5 font-bold text-[#167A59]">•</span>
+                          <span>{act.noidung || act.tieude}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -1101,25 +1230,7 @@ export default function NlpAnalysisPage() {
           </Panel>
 
           {/* KHỐI 4: DANH SÁCH PHẢN HỒI ẨN DANH */}
-          <Panel
-            title="Phản hồi văn bản ẩn danh (Câu 4.1 & 4.2)"
-            subtitle="Không hiển thị MSSV hay thông tin định danh sinh viên."
-            icon={FileText}
-            rightSlot={
-              <button
-                type="button"
-                onClick={() => setShowProcessed((s) => !s)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition ${
-                  showProcessed
-                    ? 'border-[#167A59] bg-[#E5F4EC] text-[#167A59]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                {showProcessed ? <EyeOff size={13} /> : <Eye size={13} />}
-                <span>{showProcessed ? 'Ẩn văn bản tiền xử lý' : 'Xem văn bản tiền xử lý'}</span>
-              </button>
-            }
-          >
+          <Panel title="Nội dung các phản hồi văn bản">
             <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
               <div className="relative xl:col-span-2">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1171,10 +1282,7 @@ export default function NlpAnalysisPage() {
                   <article key={fb.macautraloi} className="rounded-xl border border-slate-200/90 p-4 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-bold text-[#167A59]">{fb.mahocphan}</span>
-                        <span className="text-slate-300">•</span>
                         <span className="font-semibold text-[#0B3B2C]">{fb.tenhocphan}</span>
-                        <span className="text-[11px] text-slate-400">(Câu {fb.kyhieuch})</span>
                         {fb.thoigiangui && (
                           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
                             <Clock size={11} /> {formatDateTime(fb.thoigiangui)}
@@ -1195,13 +1303,6 @@ export default function NlpAnalysisPage() {
                     </div>
 
                     <p className="text-sm leading-6 text-[#0B3B2C]">{fb.noidungvanban}</p>
-
-                    {showProcessed && fb.noidung_daxuly && (
-                      <div className="rounded-lg border border-dashed border-[#CBE9D9] bg-[#F4FAF6] px-3 py-2 text-[11px] text-slate-600">
-                        <span className="font-bold text-[#167A59]">Văn bản tiền xử lý (NLP): </span>
-                        {fb.noidung_daxuly}
-                      </div>
-                    )}
 
                     {fb.chudes?.length > 0 && (
                       <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
